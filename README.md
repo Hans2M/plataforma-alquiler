@@ -217,6 +217,8 @@ docker compose exec -T db psql -v ON_ERROR_STOP=1 -U alquiler_app -d alquiler_db
 
 En un volumen nuevo, `05` y `06` se ejecutan automáticamente después de `04`.
 
+El detalle completo de tablas, columnas, relaciones, restricciones, índices y datos cargados está en [`documentacion/CAMBIOS_REALIZADOS.md`](documentacion/CAMBIOS_REALIZADOS.md).
+
 ## 5. Endpoints principales (Swagger: /docs)
 
 | Método / ruta | Acceso | Estado inicial |
