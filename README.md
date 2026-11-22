@@ -10,7 +10,7 @@ Proyecto académico de **Diseño Detallado de Software — 2026-II**. La platafo
 
 La aplicación centraliza la oferta y demanda de alojamientos en una sola plataforma. Los arrendadores publican sus inmuebles y los interesados pueden buscar por ubicación, precio, tipo y características. Además, los buscadores pueden crear un perfil de convivencia y recibir coincidencias según sus hábitos, preferencias y presupuesto.
 
-El sistema se organiza en un **monolito modular en capas**: presentación → API → servicios → repositorios → modelos → PostgreSQL.
+El sistema usa una **arquitectura en capas**: presentación → API → servicios → repositorios → modelos → PostgreSQL.
 
 ---
 
