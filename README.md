@@ -107,9 +107,3 @@ docker compose down
 ```
 
 > **Importante:** no uses `docker compose down -v`; elimina los volúmenes de base de datos y archivos.
-
----
-
-## Alcance
-
-Esta versión es una base funcional para el desarrollo del informe académico. No incluye pagos, reservas ni contratos digitales. Antes de un uso real se deben reforzar la seguridad, los respaldos, el despliegue con HTTPS y las políticas de privacidad.
