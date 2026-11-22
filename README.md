@@ -18,8 +18,16 @@ El sistema está dirigido al **público general**. Un **visitante** puede buscar
 
 ### Levantar en Docker
 
-1. Copia `.env.example` a `.env`. En PowerShell: `Copy-Item .env.example .env`; en Linux/WSL: `cp .env.example .env`.
-2. Edita `.env` y cambia `POSTGRES_PASSWORD` y `SECRET_KEY` por valores aleatorios fuertes; no los subas a Git.
+1. Crea un archivo `.env` en la raíz (no lo subas a Git) con las variables obligatorias:
+
+   ```dotenv
+   POSTGRES_DB=alquiler_db
+   POSTGRES_USER=alquiler_app
+   POSTGRES_PASSWORD=una_clave_fuerte
+   SECRET_KEY=una_cadena_aleatoria_larga
+   ```
+
+2. Opcionalmente ajusta `ACCESS_TOKEN_MINUTES` (60), `CORS_ORIGINS` (`http://localhost:5173`) y `MAX_UPLOAD_MB` (5).
 3. Desde la raíz ejecuta:
 
    ```bash
@@ -94,7 +102,6 @@ docker compose exec -T db psql -v ON_ERROR_STOP=1 -U alquiler_app -d alquiler_db
 ```text
 PLATAFORMA_ALQUILER/
 ├── README.md                        # Instalación, requerimientos, pruebas y pendientes
-├── .env.example                     # Ejemplo de variables de entorno
 ├── .gitignore / .dockerignore       # Exclusiones del repositorio y las imágenes
 ├── compose.yaml                     # Servicios frontend, backend, db; volúmenes y red
 ├── sql/
@@ -130,7 +137,6 @@ PLATAFORMA_ALQUILER/
 │   ├── configuracion/               # Entorno y unidad de trabajo PostgreSQL
 │   ├── scripts/                     # Creación interactiva del administrador
 │   └── pruebas/                     # Pruebas de servicios con dobles y de API
-└── documentacion/                   # Decisiones, requisitos y cambios de base de datos
 ```
 
 La estructura **conserva los módulos y capas del Capítulo III**. Se añaden archivos técnicos imprescindibles (`main.py`, `package.json`, `esquemas/`, `seguridad/`, etc.) para que funcione la versión inicial. Los modelos de comodidades e imágenes se agregan para corresponder con las diez tablas del Capítulo IV. El administrador sigue siendo un **rol de `usuarios`**, no una tabla separada.
@@ -213,8 +219,6 @@ docker compose exec -T db psql -v ON_ERROR_STOP=1 -U alquiler_app -d alquiler_db
 ```
 
 En un volumen nuevo, `05` y `06` se ejecutan automáticamente después de `04`.
-
-El detalle completo de tablas, columnas, relaciones, restricciones, índices y datos cargados está en [`documentacion/CAMBIOS_REALIZADOS.md`](documentacion/CAMBIOS_REALIZADOS.md).
 
 ## 5. Endpoints principales (Swagger: /docs)
 
