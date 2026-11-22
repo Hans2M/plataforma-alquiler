@@ -107,8 +107,6 @@ PLATAFORMA_ALQUILER/
 │   ├── componentes/
 │   │   ├── autenticacion/           # Componentes de formulario reutilizables (por ampliar)
 │   │   ├── alojamientos/            # Tarjetas y listas
-│   │   ├── companeros/              # Por ampliar
-│   │   ├── administracion/          # Por ampliar
 │   │   └── comunes/                 # Encabezado y mensajes
 │   ├── paginas/
 │   │   ├── autenticacion/           # Login y registro
@@ -117,7 +115,7 @@ PLATAFORMA_ALQUILER/
 │   │   └── administrador/           # Cuentas y revisión de DNI
 │   ├── servicios/                   # Cliente fetch con token Bearer
 │   ├── rutas/                       # Protección básica de rutas React
-│   └── recursos/                    # CSS y logo
+│   └── recursos/                    # Hoja de estilos
 ├── backend/
 │   ├── Dockerfile, requirements.txt, main.py
 │   ├── dominio/                     # Errores de negocio y puertos (Protocol) del dominio
@@ -125,15 +123,14 @@ PLATAFORMA_ALQUILER/
 │   │   └── dependencias.py          # Composición de repositorios y servicios (inyección)
 │   ├── servicios/                   # Reglas de negocio (sin FastAPI ni commit)
 │   ├── repositorios/                # Adaptadores SQLAlchemy de los puertos
-│   ├── modelos/                     # Mapeos de las diez tablas del MER
+│   ├── modelos/                     # Mapeos del esquema `alquiler`
 │   ├── esquemas/                    # Validaciones Pydantic
 │   ├── seguridad/                   # Hash Argon2, JWT, permisos de roles
 │   ├── utilidades/                  # Archivos públicos y privados
 │   ├── configuracion/               # Entorno y unidad de trabajo PostgreSQL
 │   ├── scripts/                     # Creación interactiva del administrador
 │   └── pruebas/                     # Pruebas de servicios con dobles y de API
-├── pruebas/                         # Criterios de prueba y evidencias
-└── documentacion/                   # Decisiones, requisitos y diagramas
+└── documentacion/                   # Decisiones, requisitos y cambios de base de datos
 ```
 
 La estructura **conserva los módulos y capas del Capítulo III**. Se añaden archivos técnicos imprescindibles (`main.py`, `package.json`, `esquemas/`, `seguridad/`, etc.) para que funcione la versión inicial. Los modelos de comodidades e imágenes se agregan para corresponder con las diez tablas del Capítulo IV. El administrador sigue siendo un **rol de `usuarios`**, no una tabla separada.
