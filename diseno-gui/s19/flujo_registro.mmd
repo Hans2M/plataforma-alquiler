@@ -1,0 +1,24 @@
+flowchart TD
+    A((N1 · Inicio: visitante abre /registro)) -->|"Abre la pantalla"| B["N2 · Formulario «Crear una cuenta»"]
+    B -->|"Elige tipo de cuenta y completa datos"| C["N2 · Datos personales, documento y seguridad"]
+    C -->|"Pulsa «Registrarme»"| D{"N3 · ¿Validación local superada?"}
+    D -->|"No"| E["Mensaje de error en bloque superior<br/>role=alert"]
+    E -->|"Mantiene lo ya escrito"| F["Conserva todos los campos ingresados<br/>(RF-03)"]
+    F -->|"Corrige y reenvía"| B
+    D -->|"Sí"| G["N4 · Envía POST /api/autenticacion/registro/{rol}<br/>botón muestra «Creando cuenta…»"]
+    G -->|"Espera respuesta"| H{"N4 · ¿Servidor confirma 201?"}
+    H -->|"Sí"| I["N5 · Muestra «Cuenta creada. Ahora puedes ingresar.»<br/>role=status"]
+    I -->|"Muestra el aviso"| J["N5 · Redirección automática a /ingresar<br/>tras 900 ms"]
+    J -->|"Finaliza"| K((N5 · Fin: cuenta creada, sin sesión iniciada))
+    H -->|"No"| L["N5 · Muestra el mensaje traducido del servidor<br/>role=alert"]
+    L -->|"Informa el fallo"| M["N5 · Conserva los datos y permite reintentar"]
+    M -->|"Reintenta"| B
+    B -->|"El usuario decide salir"| N{"¿Cancelar o salir?"}
+    N -->|"No"| B
+    N -->|"Sí: marca AlojaRed o «Explorar»"| O["Navega a /"]
+    N -->|"Sí: enlace «Iniciar sesión» o «Ingresar»"| P["Navega a /ingresar"]
+    N -->|"Sí: botón Atrás del navegador"| Q["Abandona el formulario"]
+    O -->|"Salida segura"| R((Fin: salida sin registrar))
+    P -->|"Salida segura"| R
+    Q -->|"Salida sin aviso"| R
+    B -.->|"Hallazgo de diseño"| Z["No existe botón «Cancelar» explícito.<br/>Las salidas reales son marca AlojaRed o «Explorar», enlaces «Iniciar sesión» o «Ingresar», y Atrás.<br/>Al salir se pierde el estado local del formulario."]

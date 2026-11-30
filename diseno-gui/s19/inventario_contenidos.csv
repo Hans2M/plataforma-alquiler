@@ -1,0 +1,20 @@
+id,seccion,nivel,padre,perfil,tarea,requisito
+IA-00,AlojaRed,0,—,Todos,Reconocer el sitio y llegar a la tarea principal,RF-02
+IA-01,Explorar,1,IA-00,Todos,Descubrir alojamientos disponibles,RF-02
+IA-02,Buscar alojamientos,2,IA-01,"Visitante, Buscador, Arrendador, Administrador","Buscar por texto, ubicación, tipo, precio y fecha",RF-02
+IA-03,Detalle de alojamiento,2,IA-01,"Visitante, Buscador, Arrendador, Administrador","Evaluar fotos, precio, distrito, descripción y contacto",RF-02
+IA-04,Mi panel y cuenta,1,IA-00,"Visitante, Buscador, Arrendador, Administrador",Gestionar el acceso y los datos de la cuenta,RF-01
+IA-05,Mi panel,2,IA-04,"Buscador, Arrendador, Administrador",Ver estado de cuenta y accesos rápidos por rol,RF-02
+IA-06,Identidad (Verificación de identidad),2,IA-04,"Buscador, Arrendador, Administrador",Solicitar y consultar la verificación de identidad,RF-02
+IA-07,Ingresar,2,IA-04,Visitante,Acceder a una cuenta existente,RF-01
+IA-08,Registrarse,2,IA-04,Visitante,Crear una cuenta de buscador o arrendador,RF-01
+IA-09,Publicar y convivir,1,IA-00,"Arrendador, Buscador",Publicar alojamientos o encontrar personas para convivir,RF-02
+IA-10,Mis alojamientos,2,IA-09,Arrendador,Publicar y administrar las publicaciones propias,RF-02
+IA-11,Nueva publicación,3,IA-10,Arrendador,"Registrar título, descripción, precio, ubicación y foto",RF-02
+IA-12,Mis publicaciones,3,IA-10,Arrendador,Consultar y cambiar el estado de cada publicación,RF-02
+IA-13,Compartir vivienda,2,IA-09,Buscador,Crear el perfil de convivencia y buscar coincidencias,RF-02
+IA-14,Perfil de convivencia,3,IA-13,Buscador,"Registrar presupuesto, hábitos, preferencias y distrito",RF-03
+IA-15,Coincidencias,3,IA-13,Buscador,Filtrar y contactar personas compatibles,RF-02
+IA-16,Administración,1,IA-00,Administrador,"Supervisar cuentas, verificaciones y catálogos",RF-02
+IA-17,Supervisión de la plataforma,2,IA-16,Administrador,Revisar verificaciones y cambiar el estado de cuentas,RF-02
+IA-18,Catálogos,2,IA-16,Administrador,Gestionar tipos de alojamiento y catálogos del sistema,RF-02

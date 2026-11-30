@@ -1,0 +1,38 @@
+flowchart TD
+    R["AlojaRed<br/>Inicio del sitio (/)"]
+    R --> S1["1. Explorar"]
+    R --> S2["2. Mi panel y cuenta"]
+    R --> S3["3. Publicar y convivir"]
+    R --> S4["4. Administración"]
+
+    S1 --> S1A["Buscar alojamientos<br/>/ · Todos"]
+    S1A --> S1B["Detalle de alojamiento<br/>/alojamientos/:id · Todos"]
+
+    S2 --> S2A["Mi panel<br/>/panel · Buscador, Arrendador, Administrador"]
+    S2 --> S2B["Identidad<br/>Verificación de identidad · /verificacion · Autenticado"]
+    S2 --> S2C["Ingresar<br/>/ingresar · Visitante"]
+    S2 --> S2D["Registrarse<br/>/registro · Visitante"]
+
+    S3 --> S3A["Mis alojamientos<br/>/mis-alojamientos · Arrendador"]
+    S3A --> S3A1["Nueva publicación<br/>formulario en /mis-alojamientos"]
+    S3A --> S3A2["Mis publicaciones<br/>lista y estado en /mis-alojamientos"]
+    S3 --> S3B["Compartir vivienda<br/>/companeros · Buscador"]
+    S3B --> S3B1["Perfil de convivencia<br/>formulario y resumen"]
+    S3B --> S3B2["Coincidencias<br/>lista filtrable"]
+
+    S4 --> S4A["Supervisión de la plataforma<br/>/administracion · Administrador"]
+    S4 --> S4B["Catálogos<br/>/administracion/catalogos · Administrador"]
+
+    S1B -.->|"Volver al catálogo"| S1A
+    S2A -.->|"Acceso rápido"| S1A
+    S2A -.->|"Acceso rápido"| S3A
+    S2A -.->|"Acceso rápido"| S3B
+    S2A -.->|"Acceso rápido"| S2B
+    S2A -.->|"Acceso rápido"| S4A
+    S3A1 -.->|"Guardar"| S3A2
+    S3B1 -.->|"Guardar"| S3B2
+    S4A -->|"Gestionar catálogos"| S4B
+    S4B -->|"Volver a supervisión"| S4A
+
+    %% La sección "Ayuda" no existe en el encabezado actual. Su ausencia se documenta
+    %% como deuda técnica UX en ADR-019, no como un destino inventado del mapa.
