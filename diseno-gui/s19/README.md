@@ -79,7 +79,7 @@ La agrupación es una decisión de arquitectura; las etiquetas visibles del enca
 
 ## 7. Vínculo versionado
 
-- **Commit de este entregable:** `[INSERTAR_HASH_COMMIT_AQUI]`
+- **Commit de este entregable:** `665b05b`
 - **Ruta:** `diseno-gui/s19/`
 - **Diagramas:** `mapa_sitio.mmd`, `flujo_registro.mmd`, `wireflow.mmd`
 
