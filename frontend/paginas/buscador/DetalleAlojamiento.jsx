@@ -4,6 +4,9 @@ import IconoWhatsApp from '../../componentes/comunes/IconoWhatsApp.jsx';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 import { get } from '../../servicios/api.js';
 import { enlaceWhatsApp, mensajeAlojamiento } from '../../servicios/whatsapp.js';
+import { precio } from '../../servicios/formato.js';
+
+const FOTO_REFERENCIA = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=75';
 
 function formatearTelefono(telefono) {
   const digitos = String(telefono || '').replace(/\D/g, '');
@@ -86,10 +89,12 @@ export default function DetalleAlojamiento({ usuario }) {
     <Link className="volver" to="/">← Volver al catálogo</Link>
     <div className="detalleColumnas">
       <section>
-        <div className={principal ? 'fotoPrincipalMarco' : 'fotoPrincipalMarco vacia'}>
-          {principal
-            ? <img className="fotoPrincipal" src={principal} alt={`Foto de ${item.titulo}`} />
-            : <span aria-hidden="true">⌂</span>}
+        <div className="fotoPrincipalMarco">
+          <img
+            className="fotoPrincipal"
+            src={principal || FOTO_REFERENCIA}
+            alt={principal ? `Foto de ${item.titulo}` : 'Imagen de referencia'}
+          />
           <span className="chip chipTipo">{item.tipo_nombre || item.tipo}</span>
         </div>
         {imagenes.length > 1 && <div className="miniaturas" aria-label="Galería de fotos">
@@ -108,7 +113,7 @@ export default function DetalleAlojamiento({ usuario }) {
           <p className="etiqueta">{item.distrito_completo || item.distrito}</p>
           <h1>{item.titulo}</h1>
           <p className="detalleDireccion">📍 {item.direccion}</p>
-          <p className="detallePrecio">S/ {Number(item.precio).toFixed(2)} <small>/ mes</small></p>
+          <p className="detallePrecio">{precio(item.precio)} <small>/ mes</small></p>
           <p>{item.descripcion}</p>
           <p className="detalleFecha">Publicado el {formatearFecha(item.fecha_publicacion)}</p>
         </div>

@@ -8,8 +8,6 @@ import { get } from '../../servicios/api.js';
 import { useCatalogosAlojamiento } from '../../servicios/catalogos.js';
 
 const VACIO = {
-  texto: '',
-  distrito: '',
   departamento_id: '',
   provincia_id: '',
   distrito_id: '',
@@ -90,16 +88,13 @@ export default function Inicio({ usuario }) {
     buscar(null, VACIO);
   }
 
-  const hayFiltros = f.texto !== '' || f.distrito !== ''
-    || f.departamento_id !== '' || f.provincia_id !== '' || f.distrito_id !== ''
+  const hayFiltros = f.departamento_id !== '' || f.provincia_id !== '' || f.distrito_id !== ''
     || f.tipo !== '' || f.precio_min !== '' || f.precio_max !== '' || f.dias !== ''
     || f.orden !== 'recientes';
 
   const filtrosActivos = [
     f.tipo,
-    f.departamento_id,
-    f.provincia_id,
-    f.distrito_id,
+    f.departamento_id || f.provincia_id || f.distrito_id ? 'ubicacion' : '',
     f.precio_min,
     f.precio_max,
     f.dias,
@@ -127,30 +122,7 @@ export default function Inicio({ usuario }) {
         aria-label="Buscar alojamientos"
       >
         <div className="buscadorCampos">
-          <label className="campoBuscador">
-            <span>¿Qué buscas?</span>
-            <span className="campoConIcono">
-              <IconoPanel nombre="buscar" tamano={18} />
-              <input
-                aria-label="Buscar por nombre"
-                placeholder="Ej. habitación"
-                value={f.texto}
-                onChange={e => cambiar('texto', e.target.value)}
-              />
-            </span>
-          </label>
-
-          <label className="campoBuscador">
-            <span>Distrito o ciudad</span>
-            <input
-              aria-label="Distrito o ciudad"
-              placeholder="Ej. Tingo María"
-              value={f.distrito}
-              onChange={e => cambiar('distrito', e.target.value)}
-            />
-          </label>
-
-          <label className="campoBuscador avanzado campoCompleto">
+          <label className="campoBuscador campoCompleto">
             <span>Tipo de alojamiento</span>
             <select
               aria-label="Tipo de alojamiento"
@@ -158,36 +130,11 @@ export default function Inicio({ usuario }) {
               onChange={e => aplicar({ tipo: e.target.value })}
             >
               <option value="">Todos los tipos</option>
-              {catalogos.tipos.map((tipo) => (
+              <option value="habitacion">Cuartos</option>
+              {catalogos.tipos.filter(tipo => tipo.codigo !== 'habitacion').map((tipo) => (
                 <option key={tipo.tipo_id} value={tipo.codigo}>{tipo.nombre}</option>
               ))}
             </select>
-          </label>
-
-          <label className="campoBuscador avanzado">
-            <span>Precio mín. (S/)</span>
-            <input
-              aria-label="Precio mínimo"
-              type="number"
-              inputMode="decimal"
-              min="0"
-              placeholder="0"
-              value={f.precio_min}
-              onChange={e => cambiar('precio_min', e.target.value)}
-            />
-          </label>
-
-          <label className="campoBuscador avanzado">
-            <span>Precio máx. (S/)</span>
-            <input
-              aria-label="Precio máximo"
-              type="number"
-              inputMode="decimal"
-              min="0"
-              placeholder="Sin límite"
-              value={f.precio_max}
-              onChange={e => cambiar('precio_max', e.target.value)}
-            />
           </label>
 
           <div className="buscadorAcciones">
@@ -221,10 +168,38 @@ export default function Inicio({ usuario }) {
         </div>
 
         <div className="buscadorFiltros" id="filtrosBuscador">
-          <div className="filtroUbigeo">
-            <span className="buscadorEtiqueta">Ubicación exacta (UBIGEO)</span>
+          <div className="filtroGrupo filtroPrecios">
+            <span className="buscadorEtiqueta">Precio (S/)</span>
+            <div className="preciosCampos">
+              <input
+                className="campoFiltro"
+                aria-label="Precio mínimo"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                placeholder="Mín."
+                value={f.precio_min}
+                onChange={e => cambiar('precio_min', e.target.value)}
+              />
+              <span className="guionPrecio" aria-hidden="true">–</span>
+              <input
+                className="campoFiltro"
+                aria-label="Precio máximo"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                placeholder="Máx."
+                value={f.precio_max}
+                onChange={e => cambiar('precio_max', e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="filtroGrupo filtroUbigeo">
+            <span className="buscadorEtiqueta">Ubicación</span>
             <SelectorUbigeo
               variante="buscador"
+              compacto
               departamentos={catalogos.departamentos}
               departamentoId={f.departamento_id}
               provinciaId={f.provincia_id}
@@ -233,19 +208,21 @@ export default function Inicio({ usuario }) {
             />
           </div>
 
-          <div className="chipsFecha" role="group" aria-label="Fecha de publicación">
-            <span className="buscadorEtiqueta">Publicado</span>
-            {FECHAS.map(([valor, etiqueta]) => <button
-              key={valor || 'todas'}
-              type="button"
-              className={`chipFiltro ${f.dias === valor ? 'activo' : ''}`}
-              aria-pressed={f.dias === valor}
-              onClick={() => aplicar({ dias: valor })}
-            >{etiqueta}</button>)}
+          <div className="filtroGrupo filtroPublicado">
+            <span className="buscadorEtiqueta" id="etiquetaPublicado">Publicado</span>
+            <div className="chipsFecha" role="group" aria-labelledby="etiquetaPublicado">
+              {FECHAS.map(([valor, etiqueta]) => <button
+                key={valor || 'todas'}
+                type="button"
+                className={`chipFiltro ${f.dias === valor ? 'activo' : ''}`}
+                aria-pressed={f.dias === valor}
+                onClick={() => aplicar({ dias: valor })}
+              >{etiqueta}</button>)}
+            </div>
           </div>
 
-          <label className="ordenCampo">
-            <span>Ordenar por</span>
+          <label className="filtroGrupo filtroOrden">
+            <span className="buscadorEtiqueta">Ordenar por</span>
             <select
               aria-label="Ordenar por"
               value={f.orden}
@@ -293,7 +270,7 @@ export default function Inicio({ usuario }) {
           : <div className="vacio">
             {hayFiltros
               ? <>
-                <p>No encontramos alojamientos con esos filtros. Prueba ampliando el precio o cambiando el distrito.</p>
+                <p>No encontramos alojamientos con esos filtros. Prueba cambiando la ubicación o ampliando el precio.</p>
                 <button className="btn secundario" type="button" onClick={limpiar}>Limpiar filtros</button>
               </>
               : 'Aún no hay alojamientos publicados. Los arrendadores pueden crear el primero.'}

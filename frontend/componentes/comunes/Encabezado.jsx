@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import IconoMarca from './IconoMarca.jsx';
 import IconoPanel from './IconosPanel.jsx';
@@ -8,9 +8,22 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
   const etiquetaTema = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
 
   const [abierto, setAbierto] = useState(false);
+  const botonMenu = useRef(null);
   const { pathname } = useLocation();
 
   useEffect(() => { setAbierto(false); }, [pathname]);
+
+  useEffect(() => {
+    if (!abierto) return undefined;
+    function alPresionar(evento) {
+      if (evento.key === 'Escape') {
+        setAbierto(false);
+        botonMenu.current?.focus();
+      }
+    }
+    document.addEventListener('keydown', alPresionar);
+    return () => document.removeEventListener('keydown', alPresionar);
+  }, [abierto]);
 
   const iniciales = (usuario?.nombre_completo || '')
     .trim().split(/\s+/).slice(0, 2).map((p) => p.charAt(0)).join('').toUpperCase();
@@ -55,6 +68,7 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
         <IconoPanel nombre={oscuro ? 'sol' : 'luna'} tamano={20} />
       </button>
       <button
+        ref={botonMenu}
         className="menuBoton"
         type="button"
         aria-expanded={abierto}

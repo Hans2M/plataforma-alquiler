@@ -1,7 +1,7 @@
 """Carga datos de demostración para probar el contacto entre usuarios.
 
 Crea:
-- Un arrendador con tres publicaciones y fotos generadas.
+- Un arrendador con tres publicaciones y fotos de ejemplo.
 - Un buscador y dos compañeros con perfiles de convivencia compatibles.
 - Un perfil de convivencia para el buscador principal.
 
@@ -14,6 +14,7 @@ Ejecutar dentro del backend:
 from __future__ import annotations
 
 import struct
+import urllib.request
 import zlib
 from decimal import Decimal
 from pathlib import Path
@@ -22,7 +23,6 @@ from sqlalchemy import select
 
 from configuracion.base_datos import SessionLocal
 from configuracion.configuracion import settings
-from modelos.alojamiento import Alojamiento, ImagenAlojamiento
 from modelos.alojamiento import Alojamiento, ImagenAlojamiento
 from modelos.catalogos import TipoAlojamiento
 from modelos.perfil_companero import CatalogoHabito, CatalogoPreferencia, PerfilCompanero
@@ -133,6 +133,10 @@ PUBLICACIONES = [
         "distrito_codigo": "100601",
         "tipo": "habitacion",
         "colores": ((255, 214, 170), (120, 176, 214)),
+        "fotos": [
+            "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80",
+        ],
     },
     {
         "titulo": "Departamento compartido cerca de la UNAS",
@@ -146,6 +150,10 @@ PUBLICACIONES = [
         "distrito_codigo": "100601",
         "tipo": "departamento",
         "colores": ((180, 220, 200), (90, 140, 190)),
+        "fotos": [
+            "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=80",
+        ],
     },
     {
         "titulo": "Minit departamento amoblado",
@@ -159,6 +167,10 @@ PUBLICACIONES = [
         "distrito_codigo": "100601",
         "tipo": "departamento",
         "colores": ((235, 205, 220), (110, 160, 170)),
+        "fotos": [
+            "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=80",
+        ],
     },
 ]
 
@@ -397,13 +409,26 @@ def _avisar_faltantes(tipo: str, esperados, encontrados) -> None:
 
 
 
+def _descargar_foto(url: str) -> bytes | None:
+    """Obtiene una foto de ejemplo; si no hay red, devuelve None."""
+    try:
+        solicitud = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(solicitud, timeout=15) as respuesta:
+            datos = respuesta.read(8 * 1024 * 1024)
+        if datos.startswith(b"\xff\xd8\xff"):
+            return datos
+    except Exception:
+        pass
+    return None
+
+
 def _sincronizar_fotos(db, publicacion, datos):
-    """Genera/actualiza las ilustraciones y registra las imágenes que falten."""
+    """Descarga fotos reales de ejemplo y, si falla, usa una ilustración."""
     carpeta = Path("publicos") / "alojamientos" / str(publicacion.alojamiento_id)
     destino_dir = settings.archivos_dir / carpeta
     destino_dir.mkdir(parents=True, exist_ok=True)
     existentes = {
-        imagen.orden
+        imagen.orden: imagen
         for imagen in db.scalars(
             select(ImagenAlojamiento).where(
                 ImagenAlojamiento.alojamiento_id == publicacion.alojamiento_id
@@ -411,15 +436,30 @@ def _sincronizar_fotos(db, publicacion, datos):
         )
     }
     inicio, fin = datos["colores"]
+    fotos = datos.get("fotos") or []
     for orden in range(1, 3):
-        nombre = f"foto-{orden}.png"
-        colores = (inicio, fin) if orden == 1 else (fin, inicio)
-        (destino_dir / nombre).write_bytes(_png_habitacion(640, 420, *colores))
-        if orden not in existentes:
+        url = fotos[orden - 1] if orden - 1 < len(fotos) else None
+        contenido = _descargar_foto(url) if url else None
+        if contenido is None:
+            colores = (inicio, fin) if orden == 1 else (fin, inicio)
+            contenido = _png_habitacion(640, 420, *colores)
+            nombre = f"foto-{orden}.png"
+        else:
+            nombre = f"foto-{orden}.jpg"
+        (destino_dir / nombre).write_bytes(contenido)
+
+        for otro in (destino_dir / f"foto-{orden}.png", destino_dir / f"foto-{orden}.jpg"):
+            if otro.name != nombre and otro.exists():
+                otro.unlink()
+
+        ruta = (carpeta / nombre).as_posix()
+        if orden in existentes:
+            existentes[orden].ruta_archivo = ruta
+        else:
             db.add(
                 ImagenAlojamiento(
                     alojamiento_id=publicacion.alojamiento_id,
-                    ruta_archivo=(carpeta / nombre).as_posix(),
+                    ruta_archivo=ruta,
                     orden=orden,
                 )
             )

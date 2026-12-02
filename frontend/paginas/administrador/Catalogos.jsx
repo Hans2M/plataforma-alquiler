@@ -69,7 +69,7 @@ function FilaCatalogo({
         </span>
       </div>
       <span className={`chipEstado ${item.activo ? 'activo' : 'inactivo'}`}>
-        {item.activo ? 'Activo' : 'Inactivo'}
+        {item.activo ? '✓ Activo' : '— Inactivo'}
       </span>
       <span className="catalogoOrden">Orden {item.orden}</span>
       <button className="btn secundario" type="button" onClick={() => abrir(clave, item)}>

@@ -47,15 +47,18 @@ export default function App() {
   }
 
   return <>
+    <a className="saltarContenido" href="#contenido">Saltar al contenido</a>
     <Encabezado
       usuario={usuario}
       salir={salir}
       tema={tema}
       alternarTema={alternarTema}
     />
-    {cargando
-      ? <main className="contenedor seccion">Cargando sesión…</main>
-      : <Rutas usuario={usuario} alIngresar={setUsuario} />}
+    <div id="contenido" tabIndex={-1}>
+      {cargando
+        ? <main className="contenedor seccion">Cargando sesión…</main>
+        : <Rutas usuario={usuario} alIngresar={setUsuario} />}
+    </div>
     <footer className="pie">
       <div className="contenedor">
         Plataforma Web de Gestión y Búsqueda de Alojamientos · Proyecto académico · 2026-II

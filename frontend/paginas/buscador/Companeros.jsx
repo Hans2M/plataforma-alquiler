@@ -5,6 +5,13 @@ import SelectorUbigeo from '../../componentes/ubigeo/SelectorUbigeo.jsx';
 import { get, put } from '../../servicios/api.js';
 import { useCatalogosAlojamiento } from '../../servicios/catalogos.js';
 import { enlaceWhatsApp, mensajeCompanero } from '../../servicios/whatsapp.js';
+import { precio } from '../../servicios/formato.js';
+
+const ETIQUETAS_ESTADO = {
+  activo: '✓ Activo',
+  inactivo: '— Inactivo',
+  pendiente: '◷ Pendiente',
+};
 
 const OPCIONES_VACIAS = {
   horarios: [],
@@ -18,7 +25,6 @@ const FILTROS_VACIOS = {
   edad_max: '',
   genero: '',
   genero_preferido: '',
-  mismo_distrito: false,
 };
 
 const vacio = {
@@ -90,7 +96,6 @@ function consultaCoincidencias(filtros) {
   if (filtros.edad_max !== '') params.set('edad_max', filtros.edad_max);
   if (filtros.genero) params.set('genero', filtros.genero);
   if (filtros.genero_preferido) params.set('genero_preferido', filtros.genero_preferido);
-  if (filtros.mismo_distrito) params.set('mismo_distrito', 'true');
   const texto = params.toString();
   return texto ? `?${texto}` : '';
 }
@@ -119,7 +124,7 @@ function resumenTipado(persona, opciones) {
 }
 
 function montos(valor) {
-  return `S/ ${Number(valor).toFixed(2)}`;
+  return precio(valor);
 }
 
 function EtiquetasCatalogo({ nombres, legado }) {
@@ -306,7 +311,9 @@ export default function Companeros() {
                 <p className="etiqueta">PERFIL GUARDADO</p>
                 <h2>Tu perfil de convivencia está listo</h2>
               </div>
-              <span className={`chipEstado ${perfil.estado}`}>{perfil.estado}</span>
+              <span className={`chipEstado ${perfil.estado}`}>
+                {ETIQUETAS_ESTADO[perfil.estado] || perfil.estado}
+              </span>
             </div>
             <dl className="resumenDatos">
               <div>
@@ -513,24 +520,22 @@ export default function Companeros() {
           <form className="filtrosCoincidencias" onSubmit={aplicarFiltros}>
             <label>Edad mínima
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min="18"
-                max="99"
+                maxLength={2}
                 placeholder="18"
                 value={filtros.edad_min}
-                onChange={(e) => setFiltros({ ...filtros, edad_min: e.target.value })}
+                onChange={(e) => setFiltros({ ...filtros, edad_min: e.target.value.replace(/\D/g, '').slice(0, 2) })}
               />
             </label>
             <label>Edad máxima
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min="18"
-                max="99"
+                maxLength={2}
                 placeholder="99"
                 value={filtros.edad_max}
-                onChange={(e) => setFiltros({ ...filtros, edad_max: e.target.value })}
+                onChange={(e) => setFiltros({ ...filtros, edad_max: e.target.value.replace(/\D/g, '').slice(0, 2) })}
               />
             </label>
             <label>Género
@@ -550,18 +555,6 @@ export default function Companeros() {
                 <option value="">Cualquier preferencia</option>
                 {opciones.generos_preferidos.map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}
               </select>
-            </label>
-            <label
-              className="casillaFiltro"
-              title={perfil.distrito_id ? undefined : 'Agrega tu distrito al perfil para usar este filtro.'}
-            >
-              <input
-                type="checkbox"
-                disabled={!perfil.distrito_id}
-                checked={filtros.mismo_distrito}
-                onChange={(e) => setFiltros({ ...filtros, mismo_distrito: e.target.checked })}
-              />
-              Solo mi distrito
             </label>
             <div className="acciones">
               <button className="btn secundario" type="submit" disabled={buscando}>
