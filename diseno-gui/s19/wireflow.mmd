@@ -1,0 +1,27 @@
+flowchart LR
+    G1["GUI-01 · Explorar<br/>(/)<br/>Buscador + filtros + tarjetas"] -->|"Selecciona una tarjeta"| G2["GUI-02 · Detalle de alojamiento<br/>(/alojamientos/:id)<br/>Fotos, precio y contacto"]
+    G1 -->|"Abre «Mi panel»"| G3["GUI-03 · Mi panel<br/>(/panel)<br/>Perfil y accesos rápidos"]
+    G2 -->|"«Volver al catálogo»"| G1
+    G2 -->|"No autenticado: «Iniciar sesión»"| G4["GUI-04 · Ingresar<br/>(/ingresar)<br/>Correo y contraseña"]
+    G2 -->|"No autenticado: «Regístrate gratis»"| G5["GUI-05 · Registro<br/>(/registro)<br/>Cuenta, documento y seguridad"]
+    G3 -->|"Acceso rápido «Buscar alojamiento»"| G1
+    G3 -->|"Acceso rápido «Mis alojamientos»"| G6["GUI-06 · Mis alojamientos<br/>(/mis-alojamientos)<br/>Nueva publicación + lista"]
+    G3 -->|"Acceso rápido «Verificar identidad»"| G9["GUI-09 · Identidad<br/>(/verificacion)<br/>Estado y documento"]
+    G6 -->|"Publica un alojamiento"| G8["GUI-08 · Publicación guardada<br/>(estado en /mis-alojamientos)<br/>Mensaje role=status + lista"]
+    G8 -->|"Permanece en la lista"| G6
+    G8 -->|"«Mi panel»"| G3
+    G5 -->|"Datos inválidos (RF-03)"| G5E["GUI-05E · Error de validación<br/>(misma pantalla)<br/>role=alert + campos conservados"]
+    G5E -->|"Corrige y reenvía"| G5
+    G5 -->|"Servidor confirma 201"| G7["GUI-07 · Confirmación de cuenta<br/>(estado en /registro)<br/>«Cuenta creada…» role=status"]
+    G7 -->|"Redirección automática tras 900 ms"| G4
+    G5 -->|"Salida: marca AlojaRed o «Explorar»"| G1
+    G5 -->|"Salida: enlace «Iniciar sesión» o «Ingresar»"| G4
+    G5 -.->|"Hallazgo: no hay botón Cancelar"| G5C["GUI-05C · Cancelación no implementada<br/>salir pierde los datos"]
+    G5C -.->|"Salida segura por enlace"| G1
+    G4 -->|"Credenciales válidas"| G3
+    G4 -->|"«Crear cuenta gratis»"| G5
+    G9 -->|"Vuelve desde el encabezado"| G3
+
+    %% Control de consistencia: todas las pantallas tienen entrada y salida.
+    %% GUI-01 es el punto de entrada; GUI-05E y GUI-05C son estados, no rutas nuevas.
+    %% No se dibuja una pantalla de «Ayuda» porque no existe en el frontend actual.

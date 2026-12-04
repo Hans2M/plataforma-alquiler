@@ -1,0 +1,6 @@
+criterio,cumple_parcial_no,observacion,accion_correctiva,revisor
+El usuario encuentra Registro y Seguimiento sin ayuda,C,El acceso a Registrarse y Mi panel es directo desde el encabezado principal,Ninguna,Ivan Ochoa
+El mapa es consistente con roles y tareas,C,Las cuatro secciones y destinos reflejan exactamente los roles reales de AlojaRed,Ninguna,Ivan Ochoa
+Cada decisión tiene rutas explícitas,C,Las bifurcaciones de validacion y respuesta del servidor tienen salidas rotuladas,Ninguna,Ivan Ochoa
+El flujo contempla error y cancelación,P,No existe boton explicito de Cancelar en el formulario de registro (DT-03),Implementar boton Cancelar o confirmacion de salida en proxima iteracion,Ivan Ochoa
+Existe retorno y trazabilidad verificable,C,Todas las vistas cuentan con retorno seguro y matriz completa en trazabilidad_gui.csv,Ninguna,Ivan Ochoa
