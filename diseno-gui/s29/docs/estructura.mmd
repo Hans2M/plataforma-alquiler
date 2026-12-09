@@ -1,0 +1,56 @@
+flowchart TB
+    APP["App.java<br/>Punto de entrada y configuración"]
+
+    subgraph PRESENTATION["Presentación"]
+        REQ["RegistrarIncidenciaRequest<br/>DTO de entrada"]
+        CTRL["IncidenciaController"]
+        RESP["IncidenciaResponse<br/>DTO de salida"]
+        ERR["ErrorResponse<br/>DTO de error"]
+        RESULT["ApiResult"]
+        REQ --> CTRL
+        CTRL --> RESP
+        CTRL --> ERR
+        RESP --> RESULT
+        ERR --> RESULT
+    end
+
+    subgraph APPLICATION["Aplicación"]
+        USECASE["RegistrarIncidenciaUseCase<br/>Contrato del caso de uso"]
+        SERVICE["RegistrarIncidenciaService<br/>Implementación"]
+        CMD["RegistrarIncidenciaCommand"]
+        VALID["ValidationException"]
+        USECASE -.-> SERVICE
+        CTRL --> CMD
+        CMD --> SERVICE
+        SERVICE --> VALID
+    end
+
+    subgraph DOMAIN["Dominio"]
+        ENTITY["Incidencia"]
+        CATEGORY["Categoria"]
+        ENTITY --> CATEGORY
+    end
+
+    subgraph PORTS["Puertos de aplicación"]
+        REPOPORT["IncidenciaRepository"]
+        IDPORT["IdGenerator"]
+    end
+
+    subgraph INFRASTRUCTURE["Infraestructura"]
+        REPO["InMemoryIncidenciaRepository"]
+        IDGEN["SecuencialIdGenerator"]
+    end
+
+    subgraph SHARED["Configuración compartida"]
+        SETTINGS["AppSettings"]
+    end
+
+    APP --> CTRL
+    APP --> SERVICE
+    SERVICE --> ENTITY
+    SERVICE --> REPOPORT
+    SERVICE --> IDPORT
+    SERVICE --> SETTINGS
+    REPO -.->|Implementa| REPOPORT
+    IDGEN -.->|Implementa| IDPORT
+    REPO --> ENTITY
