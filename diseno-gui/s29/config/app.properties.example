@@ -1,0 +1,4 @@
+# Plantilla académica sin secretos. No incluir credenciales en Git.
+APP_AMBIENTE=DEV
+APP_MAX_TITULO=80
+APP_MAX_DESCRIPCION=500
