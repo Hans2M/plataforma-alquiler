@@ -1,0 +1,34 @@
+flowchart TD
+  API["API / RepositorioCompaneros"]
+  F["calcular_compatibilidad<br/>fachada pública"]
+  V["ValidadorPerfilCompatibilidad"]
+  C["CalculadorCompatibilidadRefactor"]
+  PF["PerfilCompatibilidad"]
+  P["PoliticaCompatibilidad<br/>protocolo"]
+  FM["FormateadorCompatibilidad"]
+  E["PoliticaCompatibilidadEstandar"]
+  RH["ReglaHabitosComunes"]
+  RP["ReglaPreferenciasComunes"]
+  RT["ReglaAtributosTipados"]
+  AT["AtributoTipado"]
+  O["CompatibilidadHeredada<br/>oráculo de pruebas"]
+
+  API --> F
+  F --> V
+  F --> C
+  V -. produce .-> PF
+  C --> P
+  C --> FM
+  P -. contrato .-> E
+  E --> RH
+  E --> RP
+  E --> RT
+  RT --> AT
+  O -. paridad .-> F
+
+  classDef contrato fill:#EAF1FB,stroke:#1F3864,color:#17365D;
+  classDef concreto fill:#F7F9FC,stroke:#7F7F7F,color:#000000;
+  classDef oraculo fill:#FFF7E6,stroke:#BF9000,color:#7F6000;
+  class P,V,FM contrato;
+  class O oraculo;
+  class F,C,E,RH,RP,RT,AT,PF concreto;
