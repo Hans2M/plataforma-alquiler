@@ -50,6 +50,10 @@ function resumenPoliticas(item) {
   return resumen;
 }
 
+function soloDosDigitos(valor) {
+  return valor.replace(/\D/g, '').slice(0, 2);
+}
+
 const CAMPOS = [
   {
     clave: 'titulo',
@@ -619,15 +623,16 @@ export default function MisAlojamientos() {
               <label htmlFor="pub-edad-min">Edad mínima</label>
               <input
                 id="pub-edad-min"
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min="18"
-                max="99"
+                maxLength={2}
+                pattern="[0-9]{0,2}"
                 placeholder="18"
+                autoComplete="off"
                 value={f.edad_min}
                 aria-invalid={errores.edad_min ? 'true' : undefined}
                 aria-describedby={errores.edad_min ? 'error-edad-min' : undefined}
-                onChange={e => actualizar('edad_min', e.target.value)}
+                onChange={e => actualizar('edad_min', soloDosDigitos(e.target.value))}
               />
               {errores.edad_min && <p className="mensajeError" id="error-edad-min">{errores.edad_min}</p>}
             </div>
@@ -636,15 +641,16 @@ export default function MisAlojamientos() {
               <label htmlFor="pub-edad-max">Edad máxima</label>
               <input
                 id="pub-edad-max"
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min="18"
-                max="99"
+                maxLength={2}
+                pattern="[0-9]{0,2}"
                 placeholder="99"
+                autoComplete="off"
                 value={f.edad_max}
                 aria-invalid={errores.edad_max ? 'true' : undefined}
                 aria-describedby={errores.edad_max ? 'error-edad-max' : undefined}
-                onChange={e => actualizar('edad_max', e.target.value)}
+                onChange={e => actualizar('edad_max', soloDosDigitos(e.target.value))}
               />
               {errores.edad_max && <p className="mensajeError" id="error-edad-max">{errores.edad_max}</p>}
             </div>

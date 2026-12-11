@@ -27,6 +27,10 @@ const FILTROS_VACIOS = {
   genero_preferido: '',
 };
 
+function soloDosDigitos(valor) {
+  return valor.replace(/\D/g, '').slice(0, 2);
+}
+
 const vacio = {
   presupuesto_min: '0',
   presupuesto_max: '500',
@@ -409,13 +413,14 @@ export default function Companeros() {
                 </label>
                 <label>Edad
                   <input
-                    type="number"
+                    type="text"
                     inputMode="numeric"
-                    min="18"
-                    max="99"
+                    maxLength={2}
+                    pattern="[0-9]{0,2}"
+                    autoComplete="off"
                     placeholder="Opcional"
                     value={f.edad}
-                    onChange={(e) => setF({ ...f, edad: e.target.value })}
+                    onChange={(e) => setF({ ...f, edad: soloDosDigitos(e.target.value) })}
                   />
                 </label>
                 <label>Género
@@ -523,9 +528,10 @@ export default function Companeros() {
                 type="text"
                 inputMode="numeric"
                 maxLength={2}
+                pattern="[0-9]{0,2}"
                 placeholder="18"
                 value={filtros.edad_min}
-                onChange={(e) => setFiltros({ ...filtros, edad_min: e.target.value.replace(/\D/g, '').slice(0, 2) })}
+                onChange={(e) => setFiltros({ ...filtros, edad_min: soloDosDigitos(e.target.value) })}
               />
             </label>
             <label>Edad máxima
@@ -533,9 +539,10 @@ export default function Companeros() {
                 type="text"
                 inputMode="numeric"
                 maxLength={2}
+                pattern="[0-9]{0,2}"
                 placeholder="99"
                 value={filtros.edad_max}
-                onChange={(e) => setFiltros({ ...filtros, edad_max: e.target.value.replace(/\D/g, '').slice(0, 2) })}
+                onChange={(e) => setFiltros({ ...filtros, edad_max: soloDosDigitos(e.target.value) })}
               />
             </label>
             <label>Género
