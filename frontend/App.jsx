@@ -60,8 +60,18 @@ export default function App() {
         : <Rutas usuario={usuario} alIngresar={setUsuario} />}
     </div>
     <footer className="pie">
-      <div className="contenedor">
-        Plataforma Web de Gestión y Búsqueda de Alojamientos · Proyecto académico · 2026-II
+      <div className="contenedor pieContenido">
+        <div className="pieMarca">
+          <span className="pieNombre">AlojaRed</span>
+          <span className="pieLema">
+            Encuentra tu espacio y a las personas con quienes compartirlo.
+          </span>
+        </div>
+        <p className="pieMeta">
+          Plataforma web de gestión y búsqueda de alojamientos
+          <span aria-hidden="true"> · </span>
+          Proyecto académico 2026-II
+        </p>
       </div>
     </footer>
   </>;

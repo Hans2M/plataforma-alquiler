@@ -11,15 +11,19 @@ from sqlalchemy.orm import Session
 from configuracion.base_datos import obtener_db
 from dominio.puertos import (
     RepositorioAccesos,
+    RepositorioAlertas,
     RepositorioAlojamientos,
     RepositorioCatalogos,
     RepositorioCompaneros,
+    RepositorioDemanda,
     RepositorioUsuarios,
     RepositorioVerificaciones,
 )
+from repositorios.alertas import RepositorioAlertasSQLAlchemy
 from repositorios.alojamientos import RepositorioAlojamientosSQLAlchemy
 from repositorios.catalogos import RepositorioCatalogosSQLAlchemy
 from repositorios.companeros import RepositorioCompanerosSQLAlchemy
+from repositorios.demanda import RepositorioDemandaSQLAlchemy
 from repositorios.registros_acceso import RepositorioAccesosSQLAlchemy
 from repositorios.usuarios import RepositorioUsuariosSQLAlchemy
 from repositorios.verificaciones import RepositorioVerificacionesSQLAlchemy
@@ -58,6 +62,18 @@ def repositorio_verificaciones(
     return RepositorioVerificacionesSQLAlchemy(db)
 
 
+def repositorio_demanda(
+    db: Session = Depends(obtener_db, scope="function"),
+) -> RepositorioDemanda:
+    return RepositorioDemandaSQLAlchemy(db)
+
+
+def repositorio_alertas(
+    db: Session = Depends(obtener_db, scope="function"),
+) -> RepositorioAlertas:
+    return RepositorioAlertasSQLAlchemy(db)
+
+
 def repositorio_catalogos(
     db: Session = Depends(obtener_db, scope="function"),
 ) -> RepositorioCatalogos:
@@ -73,8 +89,11 @@ def servicio_autenticacion(
 
 def servicio_alojamientos(
     alojamientos: RepositorioAlojamientos = Depends(repositorio_alojamientos),
+    companeros: RepositorioCompaneros = Depends(repositorio_companeros),
+    demanda: RepositorioDemanda = Depends(repositorio_demanda),
+    alertas: RepositorioAlertas = Depends(repositorio_alertas),
 ) -> ServicioAlojamientos:
-    return ServicioAlojamientos(alojamientos)
+    return ServicioAlojamientos(alojamientos, companeros, demanda, alertas)
 
 
 def servicio_companeros(

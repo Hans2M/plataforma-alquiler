@@ -39,6 +39,30 @@ def usuario_actual(token: HTTPAuthorizationCredentials | None = Depends(bearer),
         raise HTTPException(status_code=401, detail="Cuenta no disponible")
     return u
 
+def usuario_opcional(
+    token: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: Session = Depends(obtener_db, scope="function"),
+) -> Usuario | None:
+    """Devuelve el usuario si hay sesión válida; si no, ``None``.
+
+    Permite atribuir actividad en rutas públicas sin exigir inicio de
+    sesión ni romper la navegación de visitantes.
+    """
+    if token is None:
+        return None
+    try:
+        data = jwt.decode(
+            token.credentials, settings.secret_key, algorithms=['HS256']
+        )
+        uid = int(data['sub'])
+    except (InvalidTokenError, KeyError, ValueError, TypeError):
+        return None
+    u = RepositorioUsuariosSQLAlchemy(db).por_id(uid)
+    if u is None or u.estado_cuenta == 'suspendida':
+        return None
+    return u
+
+
 def rol_requerido(*roles: str):
     def validar(usuario: Usuario = Depends(usuario_actual)) -> Usuario:
         if usuario.rol not in roles:

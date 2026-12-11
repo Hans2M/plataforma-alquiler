@@ -16,6 +16,10 @@ const VACIO = {
   precio_max: '',
   dias: '',
   orden: 'recientes',
+  genero_aceptado: '',
+  publico_objetivo: '',
+  personas: '',
+  comodidad_id: '',
 };
 
 const FECHAS = [
@@ -34,9 +38,13 @@ const ORDENES = [
 function parametros(filtros) {
   const params = new URLSearchParams();
   Object.entries(filtros).forEach(([clave, valor]) => {
-    if (valor !== '' && valor !== null && valor !== undefined) {
-      params.set(clave, valor);
+    if (valor === '' || valor === null || valor === undefined) return;
+    // La API espera comodidad_ids como parámetro repetible.
+    if (clave === 'comodidad_id') {
+      params.set('comodidad_ids', valor);
+      return;
     }
+    params.set(clave, valor);
   });
   return params;
 }
@@ -47,6 +55,8 @@ export default function Inicio({ usuario }) {
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+  const [paraTi, setParaTi] = useState(null);
+  const [cargandoParaTi, setCargandoParaTi] = useState(false);
   const catalogos = useCatalogosAlojamiento();
 
   async function buscar(evento, filtros = f) {
@@ -72,6 +82,20 @@ export default function Inicio({ usuario }) {
 
   useEffect(() => { buscar(); }, []);
 
+  useEffect(() => {
+    if (usuario?.rol !== 'buscador') {
+      setParaTi(null);
+      return undefined;
+    }
+    let vigente = true;
+    setCargandoParaTi(true);
+    get('/alojamientos/recomendados?limite=3')
+      .then((datos) => { if (vigente) setParaTi(datos); })
+      .catch(() => { if (vigente) setParaTi(null); })
+      .finally(() => { if (vigente) setCargandoParaTi(false); });
+    return () => { vigente = false; };
+  }, [usuario?.usuario_id, usuario?.rol]);
+
   function cambiar(campo, valor) {
     if (error) setError('');
     setF({ ...f, [campo]: valor });
@@ -90,7 +114,8 @@ export default function Inicio({ usuario }) {
 
   const hayFiltros = f.departamento_id !== '' || f.provincia_id !== '' || f.distrito_id !== ''
     || f.tipo !== '' || f.precio_min !== '' || f.precio_max !== '' || f.dias !== ''
-    || f.orden !== 'recientes';
+    || f.orden !== 'recientes' || f.genero_aceptado !== ''
+    || f.publico_objetivo !== '' || f.personas !== '' || f.comodidad_id !== '';
 
   const filtrosActivos = [
     f.tipo,
@@ -99,6 +124,10 @@ export default function Inicio({ usuario }) {
     f.precio_max,
     f.dias,
     f.orden === 'recientes' ? '' : f.orden,
+    f.genero_aceptado,
+    f.publico_objetivo,
+    f.personas,
+    f.comodidad_id,
   ].filter(Boolean).length;
 
   function cambiarUbigeo(ubicacion) {
@@ -208,6 +237,66 @@ export default function Inicio({ usuario }) {
             />
           </div>
 
+          <label className="filtroGrupo filtroGenero">
+            <span className="buscadorEtiqueta">Género aceptado</span>
+            <select
+              aria-label="Género aceptado"
+              value={f.genero_aceptado}
+              onChange={e => aplicar({ genero_aceptado: e.target.value })}
+            >
+              <option value="">Cualquiera</option>
+              <option value="femenino">Acepta damas</option>
+              <option value="masculino">Acepta varones</option>
+              <option value="mixto">Mixto</option>
+            </select>
+          </label>
+
+          <label className="filtroGrupo filtroPublico">
+            <span className="buscadorEtiqueta">Público</span>
+            <select
+              aria-label="Público objetivo"
+              value={f.publico_objetivo}
+              onChange={e => aplicar({ publico_objetivo: e.target.value })}
+            >
+              <option value="">Todos</option>
+              <option value="estudiantes">Estudiantes</option>
+              <option value="trabajadores">Trabajadores</option>
+              <option value="familias">Familias</option>
+            </select>
+          </label>
+
+          <div className="filtroGrupo filtroPersonas">
+            <label className="buscadorEtiqueta" htmlFor="filtro-personas">Personas</label>
+            <input
+              id="filtro-personas"
+              className="campoFiltro"
+              type="number"
+              inputMode="numeric"
+              min="1"
+              max="20"
+              placeholder="N.º"
+              value={f.personas}
+              onChange={e => cambiar('personas', e.target.value)}
+              onBlur={e => aplicar({ personas: e.target.value })}
+            />
+          </div>
+
+          <label className="filtroGrupo filtroComodidad">
+            <span className="buscadorEtiqueta">Comodidad</span>
+            <select
+              aria-label="Comodidad"
+              value={f.comodidad_id}
+              onChange={e => aplicar({ comodidad_id: e.target.value })}
+            >
+              <option value="">Cualquiera</option>
+              {catalogos.comodidades.map((comodidad) => (
+                <option key={comodidad.comodidad_id} value={comodidad.comodidad_id}>
+                  {comodidad.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <div className="filtroGrupo filtroPublicado">
             <span className="buscadorEtiqueta" id="etiquetaPublicado">Publicado</span>
             <div className="chipsFecha" role="group" aria-labelledby="etiquetaPublicado">
@@ -240,6 +329,45 @@ export default function Inicio({ usuario }) {
         </div>
       </form>
     </div></section>
+
+    {usuario?.rol === 'buscador' && (cargandoParaTi || paraTi) && (
+      <section className="contenedor seccionParaTi">
+        <div className="seccionTitulo">
+          <div>
+            <p className="etiqueta">PARA TI</p>
+            <h2>Recomendado según tu perfil</h2>
+          </div>
+          {paraTi?.personalizado && (
+            <Link className="enlacePerfil" to="/companeros">Editar mi perfil</Link>
+          )}
+        </div>
+
+        {cargandoParaTi
+          ? <p>Cargando recomendaciones…</p>
+          : paraTi.personalizado
+            ? paraTi.recomendaciones.length
+              ? <div className="rejilla">
+                {paraTi.recomendaciones.map(r => (
+                  <Tarjeta
+                    key={`para-ti-${r.alojamiento.alojamiento_id}`}
+                    item={r.alojamiento}
+                    puntaje={r.puntaje}
+                    motivos={r.motivos}
+                  />
+                ))}
+              </div>
+              : <div className="vacio">
+                <p>Todavía no hay publicaciones compatibles con tu perfil. El catálogo completo sigue abajo para que lo explores.</p>
+              </div>
+            : <div className="avisoCatalogo">
+              <div>
+                <strong>Completa tu perfil de convivencia</strong>
+                <p>Con tu presupuesto, distrito y preferencias ordenamos las publicaciones según lo que buscas.</p>
+              </div>
+              <Link className="btn secundario" to="/companeros">Completar perfil</Link>
+            </div>}
+      </section>
+    )}
 
     <section className="contenedor seccion">
       <div className="seccionTitulo">

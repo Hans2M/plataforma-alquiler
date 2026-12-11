@@ -13,3 +13,11 @@ export function precio(valor) {
   const numero = Number(valor);
   return Number.isFinite(numero) ? MONEDA.format(numero) : '';
 }
+
+const ETIQUETAS_TIPO = { habitacion: 'Cuartos' };
+
+/** Nombre visible del tipo de alojamiento. */
+export function nombreTipo(item) {
+  const nombre = item?.tipo_nombre || item?.tipo || '';
+  return ETIQUETAS_TIPO[nombre.toLowerCase()] || nombre;
+}

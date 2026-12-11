@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
+from pydantic import ValidationError
 
 from dominio.errores import NoEncontrado, Prohibido, ValidacionInvalida
 from esquemas.datos import AlojamientoEditar, AlojamientoEntrada
@@ -287,3 +288,139 @@ def test_busqueda_filtra_por_ubigeo(entorno):
     assert [a.titulo for a in por_departamento] == ["En Lima"]
     assert [a.titulo for a in por_provincia] == ["En Huánuco"]
     assert [a.titulo for a in por_distrito] == ["En Lima"]
+
+
+def test_crear_aplica_politicas_permisivas_por_defecto(entorno):
+    servicio, _ = entorno
+
+    alojamiento = servicio.crear(5, entrada())
+
+    assert alojamiento.genero_aceptado == "indiferente"
+    assert alojamiento.publico_objetivo == "todos"
+    assert alojamiento.edad_min is None
+    assert alojamiento.edad_max is None
+    assert alojamiento.capacidad_max is None
+    assert alojamiento.acepta_parejas is None
+    assert alojamiento.acepta_mascotas is None
+    assert alojamiento.normas is None
+    assert alojamiento.comodidad_ids == [1]
+
+
+def test_crear_guarda_politicas_y_comodidades_reales(entorno):
+    servicio, _ = entorno
+
+    alojamiento = servicio.crear(
+        5,
+        entrada(
+            genero_aceptado="femenino",
+            publico_objetivo="estudiantes",
+            edad_min=18,
+            edad_max=25,
+            capacidad_max=3,
+            acepta_parejas=False,
+            acepta_mascotas=True,
+            normas="No fumar dentro de la habitación.",
+            comodidad_ids=[1, 2],
+        ),
+    )
+
+    assert alojamiento.genero_aceptado == "femenino"
+    assert alojamiento.publico_objetivo == "estudiantes"
+    assert (alojamiento.edad_min, alojamiento.edad_max) == (18, 25)
+    assert alojamiento.capacidad_max == 3
+    assert alojamiento.acepta_parejas is False
+    assert alojamiento.acepta_mascotas is True
+    assert alojamiento.normas == "No fumar dentro de la habitación."
+    assert alojamiento.comodidad_ids == [1, 2]
+
+
+def test_entrada_rechaza_edades_invertidas(entorno):
+    with pytest.raises(ValidationError, match="edad mínima"):
+        entrada(edad_min=40, edad_max=30)
+
+
+def test_modificar_valida_edades_contra_los_valores_guardados(entorno):
+    servicio, _ = entorno
+    servicio.crear(5, entrada(edad_min=18, edad_max=30))
+
+    with pytest.raises(ValidacionInvalida, match="edad mínima"):
+        servicio.modificar(5, 1, AlojamientoEditar(edad_min=40))
+
+    actualizado = servicio.modificar(
+        5, 1, AlojamientoEditar(edad_min=None, edad_max=None)
+    )
+
+    assert actualizado.edad_min is None
+    assert actualizado.edad_max is None
+
+
+def test_busqueda_filtra_por_genero_aceptado(entorno):
+    servicio, _ = entorno
+    servicio.crear(5, entrada(titulo="Solo damas", genero_aceptado="femenino"))
+    servicio.crear(5, entrada(titulo="Solo varones", genero_aceptado="masculino"))
+    servicio.crear(5, entrada(titulo="Mixta", genero_aceptado="mixto"))
+    servicio.crear(5, entrada(titulo="Sin restricción"))
+
+    resultados = servicio.buscar(
+        None, None, None, None, 1, 12, genero_aceptado="femenino"
+    )
+
+    assert [a.titulo for a in resultados] == [
+        "Solo damas",
+        "Mixta",
+        "Sin restricción",
+    ]
+
+
+def test_busqueda_filtra_por_publico_objetivo(entorno):
+    servicio, _ = entorno
+    servicio.crear(5, entrada(titulo="Estudiantes", publico_objetivo="estudiantes"))
+    servicio.crear(5, entrada(titulo="Familias", publico_objetivo="familias"))
+    servicio.crear(5, entrada(titulo="Sin restricción"))
+
+    resultados = servicio.buscar(
+        None, None, None, None, 1, 12, publico_objetivo="estudiantes"
+    )
+
+    assert [a.titulo for a in resultados] == ["Estudiantes", "Sin restricción"]
+
+
+def test_busqueda_filtra_por_capacidad_y_mascotas(entorno):
+    servicio, _ = entorno
+    servicio.crear(
+        5, entrada(titulo="Pareja", capacidad_max=2, acepta_mascotas=False)
+    )
+    servicio.crear(
+        5,
+        entrada(
+            titulo="Familia",
+            capacidad_max=5,
+            acepta_mascotas=True,
+        ),
+    )
+    servicio.crear(5, entrada(titulo="Sin declarar"))
+
+    por_personas = servicio.buscar(None, None, None, None, 1, 12, personas=3)
+    con_mascotas = servicio.buscar(
+        None, None, None, None, 1, 12, acepta_mascotas=True
+    )
+
+    assert [a.titulo for a in por_personas] == ["Familia"]
+    assert [a.titulo for a in con_mascotas] == ["Familia"]
+
+
+def test_busqueda_filtra_por_comodidades_reales(entorno):
+    servicio, _ = entorno
+    servicio.crear(5, entrada(titulo="Con wifi", comodidad_ids=[1]))
+    servicio.crear(5, entrada(titulo="Con agua", comodidad_ids=[2]))
+    servicio.crear(5, entrada(titulo="Sin comodidades", comodidad_ids=[]))
+
+    solo_wifi = servicio.buscar(
+        None, None, None, None, 1, 12, comodidad_ids=[1]
+    )
+    ambas = servicio.buscar(
+        None, None, None, None, 1, 12, comodidad_ids=[1, 2]
+    )
+
+    assert [a.titulo for a in solo_wifi] == ["Con wifi"]
+    assert ambas == []

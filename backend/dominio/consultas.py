@@ -5,8 +5,13 @@ datos justos para la interfaz (por ejemplo, una coincidencia con el perfil
 público y el teléfono de la otra persona).
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from modelos.alojamiento import Alojamiento
 
 
 @dataclass(frozen=True)
@@ -53,3 +58,94 @@ class ContactoArrendador:
     nombre_completo: str
     telefono: str | None
     correo: str
+
+
+@dataclass(frozen=True)
+class RecomendacionAlojamiento:
+    """Publicación ordenada para un buscador, con su puntaje y motivos."""
+
+    alojamiento: "Alojamiento"
+    puntaje: int = 0
+    motivos: tuple[str, ...] = field(default_factory=tuple)
+
+
+@dataclass(frozen=True)
+class RecomendacionesBuscador:
+    """Resultado de la sección personalizada "Para ti".
+
+    ``personalizado`` distingue el ranking real de la simple lista de
+    publicaciones recientes que se devuelve cuando no hay perfil activo.
+    El catálogo completo nunca se oculta: esto es solo una selección.
+    """
+
+    personalizado: bool
+    perfil_activo: bool
+    total_catalogo: int
+    recomendaciones: tuple[RecomendacionAlojamiento, ...] = field(
+        default_factory=tuple
+    )
+
+
+@dataclass(frozen=True)
+class ConteoEventos:
+    """Actividad agregada de una publicación, sin datos personales."""
+
+    vistas: int = 0
+    contactos: int = 0
+    vistas_recientes: int = 0
+    contactos_recientes: int = 0
+    ultima_actividad: datetime | None = None
+
+
+@dataclass(frozen=True)
+class DemandaPublicacion:
+    """Demanda real y potencial de una publicación del arrendador."""
+
+    alojamiento_id: int
+    titulo: str
+    estado: str
+    precio: Decimal
+    vistas: int = 0
+    contactos: int = 0
+    vistas_recientes: int = 0
+    contactos_recientes: int = 0
+    buscadores_compatibles: int = 0
+    precio_promedio_zona: Decimal | None = None
+    ultima_actividad: datetime | None = None
+
+
+@dataclass(frozen=True)
+class PanelDemanda:
+    """Resumen de demanda para todas las publicaciones de un arrendador."""
+
+    total_publicaciones: int
+    publicaciones_activas: int
+    total_vistas: int
+    total_contactos: int
+    total_vistas_recientes: int
+    total_contactos_recientes: int
+    total_buscadores_compatibles: int
+    publicaciones: tuple[DemandaPublicacion, ...] = field(
+        default_factory=tuple
+    )
+
+
+@dataclass(frozen=True)
+class AlertaPublicacion:
+    """Aviso de una publicación compatible para un buscador."""
+
+    alerta_id: int
+    alojamiento: "Alojamiento"
+    puntaje: int
+    motivos: tuple[str, ...]
+    leida: bool
+    creada_en: datetime
+
+
+@dataclass(frozen=True)
+class AlertasBuscador:
+    """Listado de alertas del buscador, con su contador de no leídas."""
+
+    total: int
+    no_leidas: int
+    items: tuple[AlertaPublicacion, ...] = field(default_factory=tuple)

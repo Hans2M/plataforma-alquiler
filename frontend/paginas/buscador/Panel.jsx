@@ -34,6 +34,12 @@ const OPCIONES = {
       icono: 'personas',
     },
     {
+      titulo: 'Alertas de alojamientos',
+      descripcion: 'Revisa las publicaciones nuevas que coinciden con tu perfil.',
+      ruta: '/alertas',
+      icono: 'alerta',
+    },
+    {
       titulo: 'Verificar identidad',
       descripcion: 'Acredita quién eres y genera confianza en la comunidad.',
       ruta: '/verificacion',

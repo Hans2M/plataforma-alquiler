@@ -20,6 +20,9 @@ services:
       - ./sql/04_mejoras_perfil_convivencia.sql:/docker-entrypoint-initdb.d/04_mejoras_perfil_convivencia.sql:ro
       - ./sql/05_ubigeo_y_catalogos.sql:/docker-entrypoint-initdb.d/05_ubigeo_y_catalogos.sql:ro
       - ./sql/06_migracion_textos_convivencia.sql:/docker-entrypoint-initdb.d/06_migracion_textos_convivencia.sql:ro
+      - ./sql/07_politicas_alojamiento.sql:/docker-entrypoint-initdb.d/07_politicas_alojamiento.sql:ro
+      - ./sql/08_demanda_alojamiento.sql:/docker-entrypoint-initdb.d/08_demanda_alojamiento.sql:ro
+      - ./sql/09_alertas_alojamiento.sql:/docker-entrypoint-initdb.d/09_alertas_alojamiento.sql:ro
     networks: [interna]
 
   backend:

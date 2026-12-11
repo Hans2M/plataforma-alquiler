@@ -26,6 +26,16 @@ def test_salud_no_depende_de_base_de_datos(cliente):
     assert respuesta.json() == {"estado": "ok", "servicio": "backend"}
 
 
+def test_alias_de_salud_y_raiz_del_backend(cliente):
+    salud = cliente.get("/health")
+    raiz = cliente.get("/")
+
+    assert salud.status_code == 200
+    assert salud.json() == {"estado": "ok", "servicio": "backend"}
+    assert raiz.status_code == 200
+    assert raiz.json()["documentacion"] == "/docs"
+
+
 def test_error_de_dominio_se_traduce_a_404(cliente):
     class ServicioFalso:
         def detalle(self, alojamiento_id):

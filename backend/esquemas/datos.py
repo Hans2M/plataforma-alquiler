@@ -121,12 +121,36 @@ class AlojamientoEntrada(BaseModel):
     estado: Literal['activo','inactivo','alquilado'] = 'activo'
     comodidad_ids: list[int] = Field(default_factory=list)
 
+    # Politicas de admision: permisivas por defecto para no romper clientes.
+    genero_aceptado: Literal['femenino','masculino','mixto','indiferente'] = 'indiferente'
+    publico_objetivo: Literal['estudiantes','trabajadores','familias','todos'] = 'todos'
+    edad_min: int | None = Field(default=None, ge=18, le=99)
+    edad_max: int | None = Field(default=None, ge=18, le=99)
+    capacidad_max: int | None = Field(default=None, ge=1, le=20)
+    acepta_parejas: bool | None = None
+    acepta_mascotas: bool | None = None
+    normas: str | None = Field(default=None, max_length=500)
+
+    @field_validator('normas', mode='before')
+    @classmethod
+    def limpiar_normas(cls, valor):
+        if isinstance(valor, str):
+            valor = valor.strip()
+            return valor or None
+        return valor
+
     @model_validator(mode='after')
     def ubicacion_o_texto(self):
         if self.distrito_id is None and not self.distrito:
             raise ValueError('Indica el distrito')
         if self.tipo_id is None and not self.tipo:
             raise ValueError('Indica el tipo de alojamiento')
+        if (
+            self.edad_min is not None
+            and self.edad_max is not None
+            and self.edad_min > self.edad_max
+        ):
+            raise ValueError('La edad mínima no puede superar a la edad máxima')
         return self
 
 class AlojamientoEditar(BaseModel):
@@ -140,6 +164,27 @@ class AlojamientoEditar(BaseModel):
     tipo_id: int | None = Field(default=None, gt=0)
     estado: Literal['activo','inactivo','alquilado'] | None = None
     comodidad_ids: list[int] | None = None
+
+    genero_aceptado: Literal['femenino','masculino','mixto','indiferente'] | None = None
+    publico_objetivo: Literal['estudiantes','trabajadores','familias','todos'] | None = None
+    edad_min: int | None = Field(default=None, ge=18, le=99)
+    edad_max: int | None = Field(default=None, ge=18, le=99)
+    capacidad_max: int | None = Field(default=None, ge=1, le=20)
+    acepta_parejas: bool | None = None
+    acepta_mascotas: bool | None = None
+    normas: str | None = Field(default=None, max_length=500)
+
+    @field_validator('normas', mode='before')
+    @classmethod
+    def limpiar_normas(cls, valor):
+        if isinstance(valor, str):
+            valor = valor.strip()
+            return valor or None
+        return valor
+
+class ComodidadSalida(LecturaBase):
+    comodidad_id: int
+    nombre: str
 
 class AlojamientoSalida(LecturaBase):
     alojamiento_id: int
@@ -160,6 +205,65 @@ class AlojamientoSalida(LecturaBase):
     destacado: bool
     fecha_publicacion: datetime
     imagen_principal_id: int | None = None
+    imagenes_ids: list[int] = Field(default_factory=list)
+    # Condiciones declaradas por el arrendador.
+    genero_aceptado: str | None = None
+    publico_objetivo: str | None = None
+    edad_min: int | None = None
+    edad_max: int | None = None
+    capacidad_max: int | None = None
+    acepta_parejas: bool | None = None
+    acepta_mascotas: bool | None = None
+    normas: str | None = None
+    comodidades: list[ComodidadSalida] = Field(default_factory=list)
+    comodidad_ids: list[int] = Field(default_factory=list)
+
+class RecomendacionSalida(LecturaBase):
+    alojamiento: AlojamientoSalida
+    puntaje: int = 0
+    motivos: list[str] = Field(default_factory=list)
+
+class RecomendacionesSalida(LecturaBase):
+    personalizado: bool
+    perfil_activo: bool
+    total_catalogo: int
+    recomendaciones: list[RecomendacionSalida] = Field(default_factory=list)
+
+class DemandaPublicacionSalida(LecturaBase):
+    alojamiento_id: int
+    titulo: str
+    estado: str
+    precio: Decimal
+    vistas: int = 0
+    contactos: int = 0
+    vistas_recientes: int = 0
+    contactos_recientes: int = 0
+    buscadores_compatibles: int = 0
+    precio_promedio_zona: Decimal | None = None
+    ultima_actividad: datetime | None = None
+
+class PanelDemandaSalida(LecturaBase):
+    total_publicaciones: int
+    publicaciones_activas: int
+    total_vistas: int
+    total_contactos: int
+    total_vistas_recientes: int
+    total_contactos_recientes: int
+    total_buscadores_compatibles: int
+    publicaciones: list[DemandaPublicacionSalida] = Field(default_factory=list)
+
+class AlertaSalida(LecturaBase):
+    alerta_id: int
+    alojamiento: AlojamientoSalida
+    puntaje: int = 0
+    motivos: list[str] = Field(default_factory=list)
+    leida: bool = False
+    creada_en: datetime
+
+class AlertasSalida(LecturaBase):
+    total: int
+    no_leidas: int
+    items: list[AlertaSalida] = Field(default_factory=list)
 
 class ContactoArrendadorSalida(LecturaBase):
     arrendador_id: int

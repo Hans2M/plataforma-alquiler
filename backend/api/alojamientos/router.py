@@ -5,13 +5,16 @@ from fastapi.responses import FileResponse
 
 from api.dependencias import servicio_alojamientos
 from esquemas.datos import (
+    AlertasSalida,
     AlojamientoEditar,
     AlojamientoEntrada,
     AlojamientoSalida,
     ContactoArrendadorSalida,
+    PanelDemandaSalida,
+    RecomendacionesSalida,
 )
 from modelos.usuario import Usuario
-from seguridad.autenticacion import rol_requerido
+from seguridad.autenticacion import rol_requerido, usuario_opcional
 from servicios.alojamientos import ServicioAlojamientos
 from utilidades.archivos import guardar_archivo, ruta_segura
 
@@ -31,6 +34,15 @@ def buscar(
     distrito_id: int | None = Query(None, gt=0),
     provincia_id: int | None = Query(None, gt=0),
     departamento_id: int | None = Query(None, gt=0),
+    genero_aceptado: Literal[
+        'femenino', 'masculino', 'mixto', 'indiferente'
+    ] | None = Query(None),
+    publico_objetivo: Literal[
+        'estudiantes', 'trabajadores', 'familias', 'todos'
+    ] | None = Query(None),
+    personas: int | None = Query(None, ge=1, le=20),
+    acepta_mascotas: bool | None = Query(None),
+    comodidad_ids: list[int] | None = Query(None),
     servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
 ):
     return servicio.buscar(
@@ -46,6 +58,11 @@ def buscar(
         distrito_id,
         provincia_id,
         departamento_id,
+        genero_aceptado,
+        publico_objetivo,
+        personas,
+        acepta_mascotas,
+        comodidad_ids,
     )
 
 @router.get('/comodidades')
@@ -61,6 +78,14 @@ def propias(
     servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
 ):
     return servicio.de_arrendador(u.usuario_id)
+
+@router.get('/mis-publicaciones/demanda', response_model=PanelDemandaSalida)
+def demanda_publicaciones(
+    u: Usuario = Depends(rol_requerido('arrendador')),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+):
+    """Panel de demanda real y potencial de las publicaciones propias."""
+    return servicio.panel_demanda(u.usuario_id)
 
 @router.post('', response_model=AlojamientoSalida, status_code=201)
 def publicar(
@@ -80,12 +105,57 @@ def descargar_imagen(
         raise HTTPException(status_code=404, detail='Archivo no disponible')
     return FileResponse(destino)
 
+@router.get('/recomendados', response_model=RecomendacionesSalida)
+def recomendados(
+    limite: int = Query(6, ge=1, le=20),
+    u: Usuario = Depends(rol_requerido('buscador')),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+):
+    """Sección personalizada "Para ti".
+
+    Se declara antes de ``/{id_alojamiento}`` para que "recomendados" no se
+    interprete como un identificador numérico.
+    """
+    return servicio.recomendados(u.usuario_id, limite)
+
+@router.get('/alertas', response_model=AlertasSalida)
+def alertas(
+    limite: int = Query(20, ge=1, le=50),
+    u: Usuario = Depends(rol_requerido('buscador')),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+):
+    """Alertas de publicaciones compatibles para el buscador."""
+    return servicio.alertas_buscador(u.usuario_id, limite)
+
+@router.post('/alertas/leidas')
+def marcar_todas_las_alertas(
+    u: Usuario = Depends(rol_requerido('buscador')),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+):
+    marcadas = servicio.marcar_todas_alertas(u.usuario_id)
+    return {'marcadas': marcadas, 'no_leidas': 0}
+
+@router.post('/alertas/{alerta_id}/leida')
+def marcar_alerta_leida(
+    alerta_id: int,
+    u: Usuario = Depends(rol_requerido('buscador')),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+):
+    no_leidas = servicio.marcar_alerta(u.usuario_id, alerta_id)
+    return {'marcada': True, 'no_leidas': no_leidas}
+
 @router.get('/{id_alojamiento}', response_model=AlojamientoSalida)
 def detalle(
     id_alojamiento: int,
+    u: Usuario | None = Depends(usuario_opcional),
     servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
 ):
-    return servicio.detalle(id_alojamiento)
+    obj = servicio.detalle(id_alojamiento)
+    # La vista se registra solo si la publicación está disponible.
+    servicio.registrar_vista(
+        id_alojamiento, u.usuario_id if u is not None else None
+    )
+    return obj
 
 @router.get('/{id_alojamiento}/contacto', response_model=ContactoArrendadorSalida)
 def contacto(
@@ -96,6 +166,16 @@ def contacto(
     # El catálogo es público, pero los datos personales del arrendador solo
     # se entregan a buscadores que podrían alquilar la publicación.
     return servicio.contacto(id_alojamiento)
+
+
+@router.post('/{id_alojamiento}/contacto', status_code=204)
+def registrar_contacto(
+    id_alojamiento: int,
+    u: Usuario = Depends(rol_requerido('buscador')),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+):
+    """Registra una intención de contacto real para el panel de demanda."""
+    servicio.registrar_contacto(u.usuario_id, id_alojamiento)
 
 @router.get('/{id_alojamiento}/imagenes')
 def imagenes(

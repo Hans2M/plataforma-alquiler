@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from modelos.alojamiento import (
@@ -34,6 +35,11 @@ class RepositorioAlojamientosSQLAlchemy:
         distrito_id: int | None = None,
         provincia_id: int | None = None,
         departamento_id: int | None = None,
+        genero_aceptado: str | None = None,
+        publico_objetivo: str | None = None,
+        personas: int | None = None,
+        acepta_mascotas: bool | None = None,
+        comodidad_ids: list[int] | None = None,
     ) -> list[Alojamiento]:
         st = select(Alojamiento).where(Alojamiento.estado == "activo")
         if distrito:
@@ -61,6 +67,34 @@ class RepositorioAlojamientosSQLAlchemy:
         if dias is not None:
             desde = datetime.now(timezone.utc) - timedelta(days=dias)
             st = st.where(Alojamiento.fecha_publicacion >= desde)
+        if genero_aceptado:
+            # Un filtro por genero muestra las publicaciones que aceptan ese
+            # genero y tambien las mixtas o sin restriccion.
+            permitidos = {
+                "femenino": ("femenino", "mixto", "indiferente"),
+                "masculino": ("masculino", "mixto", "indiferente"),
+                "mixto": ("mixto", "indiferente"),
+                "indiferente": ("indiferente",),
+            }.get(genero_aceptado, (genero_aceptado,))
+            st = st.where(Alojamiento.genero_aceptado.in_(permitidos))
+        if publico_objetivo:
+            permitidos = {
+                "estudiantes": ("estudiantes", "todos"),
+                "trabajadores": ("trabajadores", "todos"),
+                "familias": ("familias", "todos"),
+                "todos": ("todos",),
+            }.get(publico_objetivo, (publico_objetivo,))
+            st = st.where(Alojamiento.publico_objetivo.in_(permitidos))
+        if personas is not None:
+            st = st.where(Alojamiento.capacidad_max >= personas)
+        if acepta_mascotas:
+            st = st.where(Alojamiento.acepta_mascotas.is_(True))
+        for comodidad_id in dict.fromkeys(comodidad_ids or []):
+            st = st.where(
+                Alojamiento.comodidades.any(
+                    Comodidad.comodidad_id == comodidad_id
+                )
+            )
 
         criterios = {
             "precio_asc": (
@@ -92,6 +126,50 @@ class RepositorioAlojamientosSQLAlchemy:
                 .order_by(Alojamiento.fecha_publicacion.desc())
             )
         )
+
+    def activos(self, limite: int = 100) -> list[Alojamiento]:
+        """Publicaciones activas más recientes, para el ranking "Para ti".
+
+        El límite acota la carga de candidatas; el orden personalizado se
+        calcula en el servicio con reglas de negocio puras.
+        """
+        return list(
+            self.db.scalars(
+                select(Alojamiento)
+                .where(Alojamiento.estado == "activo")
+                .order_by(
+                    Alojamiento.destacado.desc(),
+                    Alojamiento.fecha_publicacion.desc(),
+                )
+                .limit(limite)
+            )
+        )
+
+    def promedio_precio_zona(
+        self,
+        distrito_id: int | None,
+        distrito: str,
+        tipo: str,
+        excluir_id: int,
+    ) -> Decimal | None:
+        """Precio promedio de publicaciones comparables en la misma zona.
+
+        Se excluye la publicación evaluada para que el arrendador compare
+        su precio con el resto del catálogo, no consigo mismo.
+        """
+        consulta = select(func.avg(Alojamiento.precio)).where(
+            Alojamiento.estado == "activo",
+            Alojamiento.alojamiento_id != excluir_id,
+            Alojamiento.tipo == tipo,
+        )
+        if distrito_id is not None:
+            consulta = consulta.where(Alojamiento.distrito_id == distrito_id)
+        else:
+            consulta = consulta.where(Alojamiento.distrito == distrito)
+        valor = self.db.scalar(consulta)
+        if valor is None:
+            return None
+        return Decimal(str(valor)).quantize(Decimal("0.01"))
 
     def por_id(self, alojamiento_id: int) -> Alojamiento | None:
         return self.db.get(Alojamiento, alojamiento_id)
@@ -130,6 +208,13 @@ class RepositorioAlojamientosSQLAlchemy:
                     comodidad_id=comodidad_id,
                 )
             )
+        # autoflush está desactivado; el flush asegura que la relación
+        # comodidades refleje los cambios al serializar la respuesta.
+        self.db.flush()
+        alojamiento = self.db.get(Alojamiento, alojamiento_id)
+        if alojamiento is not None:
+            # La colección pudo haberse cargado antes de reasignar.
+            self.db.expire(alojamiento, ["comodidades"])
 
     def imagenes_de(self, alojamiento_id: int) -> list[ImagenAlojamiento]:
         return list(

@@ -3,13 +3,16 @@
 Permiten probar los servicios sin PostgreSQL ni SQLAlchemy.
 """
 
+import json
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from dominio.compatibilidad import calcular_compatibilidad
-from dominio.consultas import CoincidenciaCompanero
+from dominio.consultas import CoincidenciaCompanero, ConteoEventos
+from modelos.alerta_alojamiento import AlertaAlojamiento
 from modelos.alojamiento import Alojamiento, Comodidad, ImagenAlojamiento
 from modelos.catalogos import CatalogoEstado, TipoAlojamiento
+from modelos.evento_alojamiento import EventoAlojamiento
 from modelos.perfil_companero import (
     CatalogoHabito,
     CatalogoPreferencia,
@@ -153,6 +156,11 @@ class RepositorioAlojamientosFalso:
         distrito_id: int | None = None,
         provincia_id: int | None = None,
         departamento_id: int | None = None,
+        genero_aceptado: str | None = None,
+        publico_objetivo: str | None = None,
+        personas: int | None = None,
+        acepta_mascotas: bool | None = None,
+        comodidad_ids: list[int] | None = None,
     ) -> list[Alojamiento]:
         items = [a for a in self.items.values() if a.estado == "activo"]
         if distrito:
@@ -192,6 +200,42 @@ class RepositorioAlojamientosFalso:
                 if a.fecha_publicacion is not None
                 and a.fecha_publicacion >= desde
             ]
+        if genero_aceptado:
+            permitidos = {
+                "femenino": {"femenino", "mixto", "indiferente"},
+                "masculino": {"masculino", "mixto", "indiferente"},
+                "mixto": {"mixto", "indiferente"},
+                "indiferente": {"indiferente"},
+            }.get(genero_aceptado, {genero_aceptado})
+            items = [
+                a for a in items
+                if (a.genero_aceptado or "indiferente") in permitidos
+            ]
+        if publico_objetivo:
+            permitidos = {
+                "estudiantes": {"estudiantes", "todos"},
+                "trabajadores": {"trabajadores", "todos"},
+                "familias": {"familias", "todos"},
+                "todos": {"todos"},
+            }.get(publico_objetivo, {publico_objetivo})
+            items = [
+                a for a in items
+                if (a.publico_objetivo or "todos") in permitidos
+            ]
+        if personas is not None:
+            items = [
+                a for a in items
+                if a.capacidad_max is not None and a.capacidad_max >= personas
+            ]
+        if acepta_mascotas:
+            items = [a for a in items if a.acepta_mascotas is True]
+        if comodidad_ids:
+            requeridas = set(comodidad_ids)
+            items = [
+                a for a in items
+                if requeridas
+                <= self.comodidades_asignadas.get(a.alojamiento_id, set())
+            ]
         if orden == "precio_asc":
             items.sort(key=lambda a: a.precio)
         elif orden == "precio_desc":
@@ -208,6 +252,39 @@ class RepositorioAlojamientosFalso:
 
     def de_arrendador(self, uid: int) -> list[Alojamiento]:
         return [a for a in self.items.values() if a.arrendador_id == uid]
+
+    def activos(self, limite: int = 100) -> list[Alojamiento]:
+        items = [a for a in self.items.values() if a.estado == "activo"]
+        items.sort(
+            key=lambda a: a.fecha_publicacion
+            or datetime.min.replace(tzinfo=timezone.utc),
+            reverse=True,
+        )
+        items.sort(key=lambda a: bool(a.destacado), reverse=True)
+        return items[:limite]
+
+    def promedio_precio_zona(
+        self,
+        distrito_id: int | None,
+        distrito: str,
+        tipo: str,
+        excluir_id: int,
+    ) -> Decimal | None:
+        precios = [
+            a.precio
+            for a in self.items.values()
+            if a.estado == "activo"
+            and a.alojamiento_id != excluir_id
+            and a.tipo == tipo
+            and (
+                a.distrito_id == distrito_id
+                if distrito_id is not None
+                else a.distrito == distrito
+            )
+        ]
+        if not precios:
+            return None
+        return (sum(precios) / len(precios)).quantize(Decimal("0.01"))
 
     def por_id(self, alojamiento_id: int) -> Alojamiento | None:
         return self.items.get(alojamiento_id)
@@ -226,6 +303,14 @@ class RepositorioAlojamientosFalso:
 
     def asignar_comodidades(self, alojamiento_id: int, ids: list[int]) -> None:
         self.comodidades_asignadas[alojamiento_id] = set(ids)
+        alojamiento = self.items.get(alojamiento_id)
+        if alojamiento is not None:
+            catalogo = {c.comodidad_id: c for c in self.comodidades_catalogo}
+            alojamiento.comodidades = [
+                catalogo[comodidad_id]
+                for comodidad_id in dict.fromkeys(ids)
+                if comodidad_id in catalogo
+            ]
 
     def imagenes_de(self, alojamiento_id: int) -> list[ImagenAlojamiento]:
         return [i for i in self.imagenes.values() if i.alojamiento_id == alojamiento_id]
@@ -287,6 +372,13 @@ class RepositorioCompanerosFalso:
 
     def por_buscador(self, uid: int) -> PerfilCompanero | None:
         return self.perfiles.get(uid)
+
+    def perfiles_activos(self) -> list[PerfilCompanero]:
+        return [
+            perfil
+            for perfil in self.perfiles.values()
+            if perfil.estado == "activo"
+        ]
 
     def coincidencias(
         self, uid: int, perfil: PerfilCompanero, filtros: dict | None = None
@@ -620,3 +712,133 @@ class RepositorioVerificacionesFalso:
         verificacion.verificacion_id = self._siguiente_id
         self._siguiente_id += 1
         self.items[verificacion.verificacion_id] = verificacion
+
+
+class RepositorioDemandaFalso:
+    """Eventos en memoria con la misma semántica que el repositorio real."""
+
+    def __init__(self) -> None:
+        self.eventos: list[EventoAlojamiento] = []
+        self._siguiente_id = 1
+
+    def registrar(
+        self,
+        alojamiento_id: int,
+        tipo: str,
+        usuario_id: int | None = None,
+    ) -> None:
+        self.eventos.append(
+            EventoAlojamiento(
+                evento_id=self._siguiente_id,
+                alojamiento_id=alojamiento_id,
+                usuario_id=usuario_id,
+                tipo=tipo,
+                fecha_hora=datetime.now(timezone.utc),
+            )
+        )
+        self._siguiente_id += 1
+
+    def conteos(
+        self,
+        alojamiento_ids: list[int],
+        desde: datetime,
+    ) -> dict[int, ConteoEventos]:
+        resumen = {alojamiento_id: ConteoEventos() for alojamiento_id in alojamiento_ids}
+        for evento in self.eventos:
+            if evento.alojamiento_id not in resumen:
+                continue
+            actual = resumen[evento.alojamiento_id]
+            vistas = actual.vistas + (1 if evento.tipo == "vista" else 0)
+            contactos = actual.contactos + (1 if evento.tipo == "contacto" else 0)
+            vistas_recientes = actual.vistas_recientes + (
+                1 if evento.tipo == "vista" and evento.fecha_hora >= desde else 0
+            )
+            contactos_recientes = actual.contactos_recientes + (
+                1 if evento.tipo == "contacto" and evento.fecha_hora >= desde else 0
+            )
+            ultima = actual.ultima_actividad
+            if ultima is None or evento.fecha_hora > ultima:
+                ultima = evento.fecha_hora
+            resumen[evento.alojamiento_id] = ConteoEventos(
+                vistas=vistas,
+                contactos=contactos,
+                vistas_recientes=vistas_recientes,
+                contactos_recientes=contactos_recientes,
+                ultima_actividad=ultima,
+            )
+        return resumen
+
+
+class RepositorioAlertasFalso:
+    def __init__(self) -> None:
+        self.items: dict[int, AlertaAlojamiento] = {}
+        self._siguiente_id = 1
+
+    def crear(
+        self,
+        buscador_id: int,
+        alojamiento_id: int,
+        puntaje: int,
+        motivos: tuple[str, ...],
+    ) -> bool:
+        if any(
+            alerta.buscador_id == buscador_id
+            and alerta.alojamiento_id == alojamiento_id
+            for alerta in self.items.values()
+        ):
+            return False
+        alerta = AlertaAlojamiento(
+            alerta_id=self._siguiente_id,
+            buscador_id=buscador_id,
+            alojamiento_id=alojamiento_id,
+            puntaje=puntaje,
+            motivos=json.dumps(list(motivos), ensure_ascii=False),
+            leida=False,
+            creada_en=datetime.now(timezone.utc),
+        )
+        self.items[self._siguiente_id] = alerta
+        self._siguiente_id += 1
+        return True
+
+    def listar(
+        self, buscador_id: int, limite: int = 20
+    ) -> list[AlertaAlojamiento]:
+        alertas = [
+            alerta
+            for alerta in self.items.values()
+            if alerta.buscador_id == buscador_id
+        ]
+        alertas.sort(
+            key=lambda alerta: (alerta.creada_en, alerta.alerta_id),
+            reverse=True,
+        )
+        return alertas[:limite]
+
+    def contar(self, buscador_id: int) -> int:
+        return sum(
+            1
+            for alerta in self.items.values()
+            if alerta.buscador_id == buscador_id
+        )
+
+    def contar_no_leidas(self, buscador_id: int) -> int:
+        return sum(
+            1
+            for alerta in self.items.values()
+            if alerta.buscador_id == buscador_id and not alerta.leida
+        )
+
+    def marcar_leida(self, buscador_id: int, alerta_id: int) -> bool:
+        alerta = self.items.get(alerta_id)
+        if alerta is None or alerta.buscador_id != buscador_id:
+            return False
+        alerta.leida = True
+        return True
+
+    def marcar_todas(self, buscador_id: int) -> int:
+        marcadas = 0
+        for alerta in self.items.values():
+            if alerta.buscador_id == buscador_id and not alerta.leida:
+                alerta.leida = True
+                marcadas += 1
+        return marcadas

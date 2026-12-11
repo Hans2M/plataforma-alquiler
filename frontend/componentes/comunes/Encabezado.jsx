@@ -2,16 +2,37 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import IconoMarca from './IconoMarca.jsx';
 import IconoPanel from './IconosPanel.jsx';
+import { get } from '../../servicios/api.js';
 
 export default function Encabezado({ usuario, salir, tema, alternarTema }) {
   const oscuro = tema === 'oscuro';
   const etiquetaTema = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
 
   const [abierto, setAbierto] = useState(false);
+  const [alertasSinLeer, setAlertasSinLeer] = useState(0);
   const botonMenu = useRef(null);
   const { pathname } = useLocation();
 
   useEffect(() => { setAbierto(false); }, [pathname]);
+
+  useEffect(() => {
+    if (usuario?.rol !== 'buscador') {
+      setAlertasSinLeer(0);
+      return undefined;
+    }
+    let vigente = true;
+    function cargarAlertas() {
+      get('/alojamientos/alertas?limite=1')
+        .then((datos) => { if (vigente) setAlertasSinLeer(datos.no_leidas); })
+        .catch(() => { if (vigente) setAlertasSinLeer(0); });
+    }
+    cargarAlertas();
+    window.addEventListener('alertasActualizadas', cargarAlertas);
+    return () => {
+      vigente = false;
+      window.removeEventListener('alertasActualizadas', cargarAlertas);
+    };
+  }, [usuario?.usuario_id, usuario?.rol, pathname]);
 
   useEffect(() => {
     if (!abierto) return undefined;
@@ -51,6 +72,13 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
         </NavLink>}
         {usuario?.rol === 'arrendador' && <NavLink to="/mis-alojamientos">Mis alojamientos</NavLink>}
         {usuario?.rol === 'buscador' && <NavLink to="/companeros">Compartir vivienda</NavLink>}
+        {usuario?.rol === 'buscador' && <NavLink to="/alertas" className="navAlertas">
+          Alertas
+          {alertasSinLeer > 0 && <span
+            className="contadorAlertas"
+            aria-label={`${alertasSinLeer} alertas sin leer`}
+          >{alertasSinLeer > 9 ? '9+' : alertasSinLeer}</span>}
+        </NavLink>}
         {usuario?.rol === 'administrador' && <NavLink to="/administracion">Administración</NavLink>}
         {usuario && <NavLink to="/verificacion">Identidad</NavLink>}
         {usuario

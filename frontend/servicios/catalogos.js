@@ -4,24 +4,29 @@ import { get } from './api.js';
 export const CATALOGOS_VACIOS = {
   tipos: [],
   departamentos: [],
+  comodidades: [],
 };
 
 /**
- * Carga los catálogos públicos de alojamiento (tipos y árbol UBIGEO).
- * Si la petición falla, la interfaz sigue funcionando con los valores
- * heredados que ya mostraba antes.
+ * Carga los catálogos públicos de alojamiento (tipos, árbol UBIGEO y
+ * comodidades reales). Si una petición falla, la interfaz sigue
+ * funcionando con los valores heredados que ya mostraba antes.
  */
 export function useCatalogosAlojamiento() {
   const [catalogos, setCatalogos] = useState(CATALOGOS_VACIOS);
 
   useEffect(() => {
     let vigente = true;
-    get('/catalogos/alojamientos')
-      .then((datos) => {
+    Promise.all([
+      get('/catalogos/alojamientos'),
+      get('/alojamientos/comodidades').catch(() => []),
+    ])
+      .then(([datos, comodidades]) => {
         if (!vigente) return;
         setCatalogos({
           tipos: datos?.tipos || [],
           departamentos: datos?.departamentos || [],
+          comodidades: Array.isArray(comodidades) ? comodidades : [],
         });
       })
       .catch(() => { /* Los formularios mantienen la selección manual. */ });

@@ -2,11 +2,48 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import IconoWhatsApp from '../../componentes/comunes/IconoWhatsApp.jsx';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
-import { get } from '../../servicios/api.js';
+import { get, post } from '../../servicios/api.js';
 import { enlaceWhatsApp, mensajeAlojamiento } from '../../servicios/whatsapp.js';
-import { precio } from '../../servicios/formato.js';
+import { precio, nombreTipo } from '../../servicios/formato.js';
 
 const FOTO_REFERENCIA = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=75';
+
+const GENERO_POLITICA = {
+  femenino: 'Solo damas',
+  masculino: 'Solo varones',
+  mixto: 'Damas y varones',
+};
+
+const PUBLICO_POLITICA = {
+  estudiantes: 'Estudiantes',
+  trabajadores: 'Trabajadores',
+  familias: 'Familias',
+};
+
+function condicionesPolitica(item) {
+  const condiciones = [];
+  if (GENERO_POLITICA[item.genero_aceptado]) {
+    condiciones.push(GENERO_POLITICA[item.genero_aceptado]);
+  }
+  if (PUBLICO_POLITICA[item.publico_objetivo]) {
+    condiciones.push(PUBLICO_POLITICA[item.publico_objetivo]);
+  }
+  if (item.capacidad_max) {
+    condiciones.push(`Hasta ${item.capacidad_max} ${item.capacidad_max === 1 ? 'persona' : 'personas'}`);
+  }
+  if (item.edad_min != null && item.edad_max != null) {
+    condiciones.push(`Edad: ${item.edad_min} a ${item.edad_max} años`);
+  } else if (item.edad_min != null) {
+    condiciones.push(`Desde ${item.edad_min} años`);
+  } else if (item.edad_max != null) {
+    condiciones.push(`Hasta ${item.edad_max} años`);
+  }
+  if (item.acepta_parejas === true) condiciones.push('Acepta parejas');
+  if (item.acepta_parejas === false) condiciones.push('No acepta parejas');
+  if (item.acepta_mascotas === true) condiciones.push('Acepta mascotas');
+  if (item.acepta_mascotas === false) condiciones.push('No acepta mascotas');
+  return condiciones;
+}
 
 function formatearTelefono(telefono) {
   const digitos = String(telefono || '').replace(/\D/g, '');
@@ -84,6 +121,13 @@ export default function DetalleAlojamiento({ usuario }) {
       nombre_arrendador: contacto.nombre_completo,
     }))
     : null;
+  const condiciones = condicionesPolitica(item);
+  const comodidades = Array.isArray(item.comodidades) ? item.comodidades : [];
+
+  function registrarContacto() {
+    // Fire-and-forget: el enlace a WhatsApp no debe esperar la métrica.
+    post(`/alojamientos/${id}/contacto`, {}).catch(() => {});
+  }
 
   return <main className="contenedor seccion detalleAlojamiento">
     <Link className="volver" to="/">← Volver al catálogo</Link>
@@ -95,7 +139,7 @@ export default function DetalleAlojamiento({ usuario }) {
             src={principal || FOTO_REFERENCIA}
             alt={principal ? `Foto de ${item.titulo}` : 'Imagen de referencia'}
           />
-          <span className="chip chipTipo">{item.tipo_nombre || item.tipo}</span>
+          <span className="chip chipTipo">{nombreTipo(item)}</span>
         </div>
         {imagenes.length > 1 && <div className="miniaturas" aria-label="Galería de fotos">
           {imagenes.map((foto, indice) => <button
@@ -115,6 +159,28 @@ export default function DetalleAlojamiento({ usuario }) {
           <p className="detalleDireccion">📍 {item.direccion}</p>
           <p className="detallePrecio">{precio(item.precio)} <small>/ mes</small></p>
           <p>{item.descripcion}</p>
+          {(condiciones.length > 0 || comodidades.length > 0 || item.normas) && <div className="detalleCondiciones">
+            <h2>Condiciones del alojamiento</h2>
+            {(condiciones.length > 0 || comodidades.length > 0) && <div className="chipsCondiciones">
+              {condiciones.map((condicion) => <span className="chipCondicion" key={condicion}>
+                {condicion}
+              </span>)}
+              {comodidades.map((comodidad) => <span
+                className="chipCondicion comodidad"
+                key={comodidad.comodidad_id}
+              >
+                {comodidad.nombre}
+              </span>)}
+            </div>}
+            {item.normas && <div className="normasAlojamiento">
+              <strong>Normas del arrendador</strong>
+              <p>{item.normas}</p>
+            </div>}
+            <p className="textoPequeno">
+              Estas condiciones las define el arrendador. Si tienes dudas,
+              consúltale antes de alquilar.
+            </p>
+          </div>}
           <p className="detalleFecha">Publicado el {formatearFecha(item.fecha_publicacion)}</p>
         </div>
       </section>
@@ -162,7 +228,7 @@ export default function DetalleAlojamiento({ usuario }) {
             <span aria-hidden="true">📱</span> {formatearTelefono(contacto.telefono)}
           </p>
           {enlace
-            ? <a className="btn whatsapp ancho" href={enlace} target="_blank" rel="noopener noreferrer">
+            ? <a className="btn whatsapp ancho" href={enlace} target="_blank" rel="noopener noreferrer" onClick={registrarContacto}>
               <IconoWhatsApp /> Escribir por WhatsApp
             </a>
             : <p className="aviso">El arrendador aún no registró un teléfono de contacto.</p>}

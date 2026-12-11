@@ -34,6 +34,21 @@ class Alojamiento(Base):
     destacado: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     fecha_publicacion: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
+    # Politicas de admision y condiciones declaradas por el arrendador.
+    # Son informativas y opcionales: no bloquean la publicacion.
+    genero_aceptado: Mapped[str] = mapped_column(
+        String(20), nullable=False, server_default="indiferente"
+    )
+    publico_objetivo: Mapped[str] = mapped_column(
+        String(20), nullable=False, server_default="todos"
+    )
+    edad_min: Mapped[int | None] = mapped_column(Integer)
+    edad_max: Mapped[int | None] = mapped_column(Integer)
+    capacidad_max: Mapped[int | None] = mapped_column(Integer)
+    acepta_parejas: Mapped[bool | None] = mapped_column(Boolean)
+    acepta_mascotas: Mapped[bool | None] = mapped_column(Boolean)
+    normas: Mapped[str | None] = mapped_column(Text)
+
     # UBIGEO y catálogo de tipos (opcionales para no romper datos previos).
     distrito_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("alquiler.ubigeo_distritos.distrito_id")
@@ -44,6 +59,14 @@ class Alojamiento(Base):
 
     distrito_ref: Mapped[Distrito | None] = relationship(lazy="joined")
     tipo_ref: Mapped[TipoAlojamiento | None] = relationship(lazy="joined")
+
+    # Comodidades reales del inmueble (relacion M:N existente).
+    comodidades: Mapped[list["Comodidad"]] = relationship(
+        "Comodidad",
+        secondary="alquiler.alojamiento_comodidades",
+        order_by="Comodidad.nombre",
+        lazy="selectin",
+    )
 
     # selectin evita N+1 al listar publicaciones y alimenta la foto de portada.
     imagenes: Mapped[list["ImagenAlojamiento"]] = relationship(
@@ -56,6 +79,16 @@ class Alojamiento(Base):
     def imagen_principal_id(self) -> int | None:
         """Primera imagen de la publicación, usada en tarjetas y catálogo."""
         return self.imagenes[0].imagen_id if self.imagenes else None
+
+    @property
+    def imagenes_ids(self) -> list[int]:
+        """Ids de todas las fotos, en el orden de la galería."""
+        return [imagen.imagen_id for imagen in self.imagenes]
+
+    @property
+    def comodidad_ids(self) -> list[int]:
+        """Ids de las comodidades declaradas por el arrendador."""
+        return [comodidad.comodidad_id for comodidad in self.comodidades]
 
     @property
     def distrito_completo(self) -> str:

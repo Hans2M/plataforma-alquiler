@@ -23,6 +23,16 @@ class RepositorioCompanerosSQLAlchemy:
             select(PerfilCompanero).where(PerfilCompanero.buscador_id == uid)
         )
 
+    def perfiles_activos(self) -> list[PerfilCompanero]:
+        """Perfiles activos para calcular demanda potencial agregada."""
+        return list(
+            self.db.scalars(
+                select(PerfilCompanero)
+                .where(PerfilCompanero.estado == "activo")
+                .order_by(PerfilCompanero.perfil_id)
+            )
+        )
+
     def coincidencias(
         self, uid: int, perfil: PerfilCompanero, filtros: dict | None = None
     ) -> list[CoincidenciaCompanero]:

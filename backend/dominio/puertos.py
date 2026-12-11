@@ -8,9 +8,12 @@ entidades de dominio puras es un siguiente paso; aquí ya se invierte la
 dependencia respecto a los repositorios concretos.
 """
 
+from datetime import datetime
+from decimal import Decimal
 from typing import Protocol
 
-from dominio.consultas import CoincidenciaCompanero
+from dominio.consultas import CoincidenciaCompanero, ConteoEventos
+from modelos.alerta_alojamiento import AlertaAlojamiento
 from modelos.alojamiento import Alojamiento, Comodidad, ImagenAlojamiento
 from modelos.catalogos import CatalogoEstado, TipoAlojamiento
 from modelos.perfil_companero import (
@@ -67,9 +70,24 @@ class RepositorioAlojamientos(Protocol):
         distrito_id: int | None = None,
         provincia_id: int | None = None,
         departamento_id: int | None = None,
+        genero_aceptado: str | None = None,
+        publico_objetivo: str | None = None,
+        personas: int | None = None,
+        acepta_mascotas: bool | None = None,
+        comodidad_ids: list[int] | None = None,
     ) -> list[Alojamiento]: ...
 
     def de_arrendador(self, uid: int) -> list[Alojamiento]: ...
+
+    def activos(self, limite: int = 100) -> list[Alojamiento]: ...
+
+    def promedio_precio_zona(
+        self,
+        distrito_id: int | None,
+        distrito: str,
+        tipo: str,
+        excluir_id: int,
+    ) -> Decimal | None: ...
 
     def por_id(self, alojamiento_id: int) -> Alojamiento | None: ...
 
@@ -96,6 +114,8 @@ class RepositorioAlojamientos(Protocol):
 
 class RepositorioCompaneros(Protocol):
     def por_buscador(self, uid: int) -> PerfilCompanero | None: ...
+
+    def perfiles_activos(self) -> list[PerfilCompanero]: ...
 
     def coincidencias(
         self,
@@ -159,6 +179,43 @@ class RepositorioCatalogos(Protocol):
     def departamentos(self) -> list[Departamento]: ...
 
     def distrito(self, distrito_id: int) -> Distrito | None: ...
+
+
+class RepositorioDemanda(Protocol):
+    def registrar(
+        self,
+        alojamiento_id: int,
+        tipo: str,
+        usuario_id: int | None = None,
+    ) -> None: ...
+
+    def conteos(
+        self,
+        alojamiento_ids: list[int],
+        desde: datetime,
+    ) -> dict[int, ConteoEventos]: ...
+
+
+class RepositorioAlertas(Protocol):
+    def crear(
+        self,
+        buscador_id: int,
+        alojamiento_id: int,
+        puntaje: int,
+        motivos: tuple[str, ...],
+    ) -> bool: ...
+
+    def listar(
+        self, buscador_id: int, limite: int = 20
+    ) -> list[AlertaAlojamiento]: ...
+
+    def contar(self, buscador_id: int) -> int: ...
+
+    def contar_no_leidas(self, buscador_id: int) -> int: ...
+
+    def marcar_leida(self, buscador_id: int, alerta_id: int) -> bool: ...
+
+    def marcar_todas(self, buscador_id: int) -> int: ...
 
 
 class RepositorioVerificaciones(Protocol):
