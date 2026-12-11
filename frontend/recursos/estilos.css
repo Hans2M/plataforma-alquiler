@@ -581,8 +581,7 @@ nav > a.navPerfil { gap: 8px; }
 .filtroUbigeo { grid-column: span 8; }
 .filtroGenero { grid-column: span 3; }
 .filtroPublico { grid-column: span 3; }
-.filtroPersonas { grid-column: span 2; }
-.filtroComodidad { grid-column: span 4; }
+.filtroComodidad { grid-column: span 6; }
 .filtroPublicado { grid-column: span 6; }
 .filtroOrden { grid-column: span 4; }
 
@@ -1817,8 +1816,7 @@ input[type="file"] { padding: 9px; font-size: 0.9rem; }
   .filtroPublicado { grid-column: span 4; grid-row: 2; }
   .filtroGenero { grid-column: span 3; grid-row: 3; }
   .filtroPublico { grid-column: span 3; grid-row: 3; }
-  .filtroPersonas { grid-column: span 2; grid-row: 4; }
-  .filtroComodidad { grid-column: span 4; grid-row: 4; }
+  .filtroComodidad { grid-column: 1 / -1; grid-row: 4; }
   .filtroOrden { grid-column: span 4; grid-row: 5; }
   .limpiarFiltros { grid-column: 5 / span 2; grid-row: 5; align-self: end; justify-self: end; }
   .chipFiltro { padding: 6px 10px; }
@@ -1857,7 +1855,6 @@ input[type="file"] { padding: 9px; font-size: 0.9rem; }
   .buscador.filtrosAbiertos .filtroUbigeo,
   .buscador.filtrosAbiertos .filtroGenero,
   .buscador.filtrosAbiertos .filtroPublico,
-  .buscador.filtrosAbiertos .filtroPersonas,
   .buscador.filtrosAbiertos .filtroComodidad,
   .buscador.filtrosAbiertos .filtroPublicado,
   .buscador.filtrosAbiertos .filtroOrden,

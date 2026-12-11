@@ -18,7 +18,6 @@ const VACIO = {
   orden: 'recientes',
   genero_aceptado: '',
   publico_objetivo: '',
-  personas: '',
   comodidad_id: '',
 };
 
@@ -71,7 +70,9 @@ export default function Inicio({ usuario }) {
 
     setCargando(true);
     try {
-      setItems(await get('/alojamientos?' + parametros(filtros)));
+      const params = parametros(filtros);
+      params.set('limite', '48');
+      setItems(await get('/alojamientos?' + params));
     } catch (e) {
       setError(e.message);
       setItems([]);
@@ -115,7 +116,7 @@ export default function Inicio({ usuario }) {
   const hayFiltros = f.departamento_id !== '' || f.provincia_id !== '' || f.distrito_id !== ''
     || f.tipo !== '' || f.precio_min !== '' || f.precio_max !== '' || f.dias !== ''
     || f.orden !== 'recientes' || f.genero_aceptado !== ''
-    || f.publico_objetivo !== '' || f.personas !== '' || f.comodidad_id !== '';
+    || f.publico_objetivo !== '' || f.comodidad_id !== '';
 
   const filtrosActivos = [
     f.tipo,
@@ -126,7 +127,6 @@ export default function Inicio({ usuario }) {
     f.orden === 'recientes' ? '' : f.orden,
     f.genero_aceptado,
     f.publico_objetivo,
-    f.personas,
     f.comodidad_id,
   ].filter(Boolean).length;
 
@@ -264,22 +264,6 @@ export default function Inicio({ usuario }) {
               <option value="familias">Familias</option>
             </select>
           </label>
-
-          <div className="filtroGrupo filtroPersonas">
-            <label className="buscadorEtiqueta" htmlFor="filtro-personas">Personas</label>
-            <input
-              id="filtro-personas"
-              className="campoFiltro"
-              type="number"
-              inputMode="numeric"
-              min="1"
-              max="20"
-              placeholder="N.º"
-              value={f.personas}
-              onChange={e => cambiar('personas', e.target.value)}
-              onBlur={e => aplicar({ personas: e.target.value })}
-            />
-          </div>
 
           <label className="filtroGrupo filtroComodidad">
             <span className="buscadorEtiqueta">Comodidad</span>
