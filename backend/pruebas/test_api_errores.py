@@ -62,6 +62,7 @@ def test_error_de_dominio_se_traduce_a_409(cliente):
             "nombre_completo": "Ana Torres",
             "correo": "ana@example.com",
             "contrasena": "unaClaveSegura1",
+            "telefono": "987654321",
             "numero_documento": "12345678",
         },
     )

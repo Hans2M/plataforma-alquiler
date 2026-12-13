@@ -22,7 +22,7 @@ class RegistroBuscador(BaseModel):
     nombre_completo: str = Field(min_length=2, max_length=150)
     correo: EmailStr
     contrasena: str = Field(min_length=10, max_length=128)
-    telefono: str | None = None
+    telefono: str
     tipo_documento: TiposDocumento = "DNI"
     numero_documento: str
     # Comprobante firmado que emite /consulta-dni tras validar en RENIEC.
@@ -47,24 +47,15 @@ class RegistroBuscador(BaseModel):
             raise ValueError(mensaje)
         if self.tipo_documento == "PASAPORTE":
             self.numero_documento = self.numero_documento.upper()
-        if self.telefono and not re.fullmatch(r"\d{7,9}", self.telefono):
-            raise ValueError("El teléfono debe tener entre 7 y 9 dígitos")
+        if not re.fullmatch(r"\d{9}", self.telefono):
+            raise ValueError(
+                "El teléfono debe tener 9 dígitos (celular para WhatsApp)"
+            )
         return self
 
 class RegistroArrendador(RegistroBuscador):
-    # El teléfono es obligatorio: es el canal de contacto con el buscador.
-    telefono: str
+    # El teléfono ya es obligatorio en la clase base; el RUC es propio.
     ruc: str
-
-    @field_validator("telefono")
-    @classmethod
-    def validar_telefono_arrendador(cls, valor: str) -> str:
-        if not re.fullmatch(r"\d{9}", valor):
-            raise ValueError(
-                "El teléfono del arrendador debe tener 9 dígitos "
-                "(celular para WhatsApp)"
-            )
-        return valor
 
     @field_validator("ruc", mode="before")
     @classmethod

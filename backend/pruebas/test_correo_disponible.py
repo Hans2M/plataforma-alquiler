@@ -26,6 +26,7 @@ def registrar(servicio, correo="ana@example.com"):
             nombre_completo="Ana Torres",
             correo=correo,
             contrasena="unaClaveSegura1",
+            telefono="987654321",
             numero_documento="12345678",
         ),
         "buscador",

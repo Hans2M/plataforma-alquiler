@@ -29,10 +29,8 @@ function validar(f, rol) {
   if (f.nombres.trim().length < 2) return 'Ingresa tus nombres.';
   if (f.apellido_paterno.trim().length < 2) return 'Ingresa tu apellido paterno.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo.trim())) return 'Ingresa un correo electrónico válido.';
-  if (rol === 'arrendador') {
-    if (!/^\d{9}$/.test(f.telefono)) return 'El teléfono del arrendador debe tener 9 dígitos (celular para WhatsApp).';
-  } else if (f.telefono && !/^\d{7,9}$/.test(f.telefono)) {
-    return 'El teléfono debe tener entre 7 y 9 dígitos.';
+  if (!/^\d{9}$/.test(f.telefono)) {
+    return 'El teléfono debe tener 9 dígitos (celular para WhatsApp).';
   }
   const documento = DOCUMENTOS[f.tipo_documento];
   if (!documento.patron.test(f.numero_documento)) return documento.mensaje;
@@ -367,9 +365,9 @@ export default function Registro() {
             >{correoAviso.texto}</span>}
           </label>
 
-          <label>Teléfono / WhatsApp {esArrendador ? '(obligatorio)' : '(opcional)'}
+          <label>Teléfono / WhatsApp (obligatorio)
             <input
-              required={esArrendador}
+              required
               type="tel"
               autoComplete="tel"
               inputMode="numeric"
@@ -380,9 +378,7 @@ export default function Registro() {
               onChange={e => cambiar('telefono', e.target.value)}
             />
             <span className="ayudaCampo">
-              {esArrendador
-                ? '9 dígitos.'
-                : 'Opcional. Entre 7 y 9 dígitos.'}
+              9 dígitos, celular para WhatsApp.
             </span>
           </label>
         </div>

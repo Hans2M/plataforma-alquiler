@@ -7,6 +7,7 @@ def datos_buscador(**cambios):
         'nombre_completo': 'Ana Torres',
         'correo': 'ana@example.com',
         'contrasena': 'unaClaveSegura1',
+        'telefono': '987654321',
         'numero_documento': '12345678',
     }
     base.update(cambios)
@@ -52,8 +53,8 @@ def test_documento_es_obligatorio():
             contrasena='unaClaveSegura1',
         )
 
-def test_telefono_debe_tener_entre_siete_y_nueve_digitos():
-    with pytest.raises(ValidationError, match='entre 7 y 9 dígitos'):
+def test_telefono_debe_tener_nueve_digitos():
+    with pytest.raises(ValidationError, match='9 dígitos'):
         datos_buscador(telefono='123')
 
 def test_telefono_valido_se_acepta():
@@ -95,6 +96,16 @@ def test_arrendador_valido_con_ruc():
 def test_contrasena_corta_rechazada():
     with pytest.raises(ValidationError, match='at least 10 characters'):
         datos_buscador(contrasena='123456789')
+
+def test_telefono_es_obligatorio_para_buscador():
+    with pytest.raises(ValidationError, match='Field required'):
+        RegistroBuscador(
+            nombre_completo='Ana Torres',
+            correo='ana@example.com',
+            contrasena='unaClaveSegura1',
+            numero_documento='12345678',
+        )
+
 
 def test_telefono_es_obligatorio_para_arrendador():
     with pytest.raises(ValidationError, match='Field required'):

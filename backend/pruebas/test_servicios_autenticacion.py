@@ -25,6 +25,7 @@ def datos_buscador(**cambios):
         "nombre_completo": "Ana Torres",
         "correo": "ana@example.com",
         "contrasena": "unaClaveSegura1",
+        "telefono": "987654321",
         "numero_documento": "12345678",
     }
     base.update(cambios)
@@ -96,6 +97,7 @@ def test_solo_el_dni_puede_acreditarse_con_reniec():
         nombre_completo="Ana Torres",
         correo="ana@example.com",
         contrasena="unaClaveSegura1",
+        telefono="987654321",
         tipo_documento="CE",
         numero_documento="123456789",
         comprobante_identidad="ok",
