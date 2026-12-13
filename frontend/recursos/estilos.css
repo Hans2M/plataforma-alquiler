@@ -4543,3 +4543,167 @@ html[data-tema="claro"] .chatBurbuja {
   .soporteFaqTitulo { flex-direction: column; align-items: stretch; }
   .soporteFaqTitulo .btn { width: 100%; }
 }
+
+/* ---------- Animaciones e interacciones del inicio ---------- */
+.hero .contenedor { position: relative; z-index: 1; }
+
+.heroFondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heroOrbe {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.7;
+  filter: blur(2px);
+  translate: calc(var(--hero-x, 0) * 18px) calc(var(--hero-y, 0) * 12px);
+  transition: translate 0.35s ease-out;
+  animation: orbeFlotar 14s ease-in-out infinite alternate;
+}
+
+.heroOrbeA {
+  top: -90px;
+  left: 5%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle at 35% 35%, rgba(124, 224, 211, 0.42), transparent 68%);
+}
+
+.heroOrbeB {
+  right: 5%;
+  bottom: -120px;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(120, 190, 235, 0.34), transparent 70%);
+  animation-delay: -5s;
+}
+
+.heroOrbeC {
+  top: 22%;
+  left: 44%;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(20, 178, 150, 0.26), transparent 68%);
+  animation-delay: -9s;
+}
+
+.heroEntrada {
+  animation: heroEntrada 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.heroEntrada1 { animation-delay: 0.05s; }
+.heroEntrada2 { animation-delay: 0.14s; }
+.heroEntrada3 { animation-delay: 0.24s; }
+.heroEntrada4 { animation-delay: 0.36s; }
+
+.hero h1 em {
+  position: relative;
+  display: inline-block;
+}
+
+.hero h1 em::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -0.02em;
+  left: 0;
+  height: 0.08em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal-claro), rgba(255, 255, 255, 0.78));
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: subrayadoHero 0.9s 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.buscador {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.buscador:hover { border-color: rgba(17, 153, 139, 0.42); }
+
+.buscador:focus-within {
+  border-color: rgba(17, 153, 139, 0.62);
+  box-shadow:
+    0 28px 70px rgba(6, 28, 48, 0.4),
+    0 0 0 1px rgba(17, 153, 139, 0.18);
+}
+
+.buscadorBoton {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.buscadorBoton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.38) 45%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+
+.buscadorBoton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(18, 109, 175, 0.38);
+}
+
+.buscadorBoton:hover::after { transform: translateX(120%); }
+.buscadorBoton:active { transform: translateY(0) scale(0.985); }
+
+.revelarInicio {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.revelarInicio.visible { opacity: 1; transform: none; }
+
+.rejillaAnimada > .tarjeta {
+  animation: tarjetaEntrada 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.rejillaAnimada > .tarjeta:nth-child(2) { animation-delay: 0.04s; }
+.rejillaAnimada > .tarjeta:nth-child(3) { animation-delay: 0.08s; }
+.rejillaAnimada > .tarjeta:nth-child(4) { animation-delay: 0.12s; }
+.rejillaAnimada > .tarjeta:nth-child(5) { animation-delay: 0.16s; }
+.rejillaAnimada > .tarjeta:nth-child(6) { animation-delay: 0.2s; }
+.rejillaAnimada > .tarjeta:nth-child(7) { animation-delay: 0.24s; }
+.rejillaAnimada > .tarjeta:nth-child(8) { animation-delay: 0.28s; }
+.rejillaAnimada > .tarjeta:nth-child(9) { animation-delay: 0.32s; }
+.rejillaAnimada > .tarjeta:nth-child(10) { animation-delay: 0.36s; }
+.rejillaAnimada > .tarjeta:nth-child(11) { animation-delay: 0.4s; }
+.rejillaAnimada > .tarjeta:nth-child(12) { animation-delay: 0.44s; }
+
+@keyframes heroEntrada {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes subrayadoHero {
+  to { transform: scaleX(1); }
+}
+
+@keyframes orbeFlotar {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(0, -22px, 0) scale(1.06); }
+}
+
+@keyframes tarjetaEntrada {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revelarInicio { opacity: 1 !important; transform: none !important; }
+  .heroEntrada,
+  .heroOrbe,
+  .hero h1 em::after,
+  .rejillaAnimada > .tarjeta { animation: none !important; }
+}

@@ -138,6 +138,42 @@ export default function Inicio({ usuario }) {
   }, []);
 
   useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (reduce?.matches) return undefined;
+    const nodos = document.querySelectorAll('.revelarInicio');
+    if (!nodos.length) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      nodos.forEach((nodo) => nodo.classList.add('visible'));
+      return undefined;
+    }
+    const observador = new IntersectionObserver((entradas) => {
+      entradas.forEach((entrada) => {
+        if (entrada.isIntersecting) {
+          entrada.target.classList.add('visible');
+          observador.unobserve(entrada.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px' });
+    nodos.forEach((nodo) => observador.observe(nodo));
+    return () => observador.disconnect();
+  }, [paraTi, items.length]);
+
+  function moverHero(evento) {
+    if (evento.pointerType && evento.pointerType !== 'mouse') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = evento.currentTarget.getBoundingClientRect();
+    const x = ((evento.clientX - rect.left) / rect.width - 0.5).toFixed(3);
+    const y = ((evento.clientY - rect.top) / rect.height - 0.5).toFixed(3);
+    evento.currentTarget.style.setProperty('--hero-x', x);
+    evento.currentTarget.style.setProperty('--hero-y', y);
+  }
+
+  function salirHero(evento) {
+    evento.currentTarget.style.setProperty('--hero-x', '0');
+    evento.currentTarget.style.setProperty('--hero-y', '0');
+  }
+
+  useEffect(() => {
     if (usuario?.rol !== 'buscador') {
       setParaTi(null);
       return undefined;
@@ -193,10 +229,20 @@ export default function Inicio({ usuario }) {
   }
 
   return <>
-    <section className={`hero ${filtrosAbiertos ? 'heroFiltrosAbiertos' : ''}`}><div className="contenedor">
-      <div className="etiqueta">Encuentra tu próximo espacio</div>
-      <h1>Tu nuevo alojamiento, <em>más cerca.</em></h1>
-      <p>Busca habitaciones, departamentos y casas, sin importar tu ocupación.</p>
+    <section
+      className={`hero ${filtrosAbiertos ? 'heroFiltrosAbiertos' : ''}`}
+      onPointerMove={moverHero}
+      onPointerLeave={salirHero}
+    >
+      <div className="heroFondo" aria-hidden="true">
+        <span className="heroOrbe heroOrbeA" />
+        <span className="heroOrbe heroOrbeB" />
+        <span className="heroOrbe heroOrbeC" />
+      </div>
+      <div className="contenedor">
+      <div className="etiqueta heroEntrada heroEntrada1">Encuentra tu próximo espacio</div>
+      <h1 className="heroEntrada heroEntrada2">Tu nuevo alojamiento, <em>más cerca.</em></h1>
+      <p className="heroEntrada heroEntrada3">Busca habitaciones, departamentos y casas, sin importar tu ocupación.</p>
 
       {filtrosAbiertos && <div
         className="fondoFiltros"
@@ -205,7 +251,7 @@ export default function Inicio({ usuario }) {
       />}
 
       <form
-        className={`buscador ${filtrosAbiertos ? 'filtrosAbiertos' : ''}`}
+        className={`buscador heroEntrada heroEntrada4 ${filtrosAbiertos ? 'filtrosAbiertos' : ''}`}
         onSubmit={buscar}
         role="search"
         aria-label="Buscar alojamientos"
@@ -395,7 +441,7 @@ export default function Inicio({ usuario }) {
     </div></section>
 
     {usuario?.rol === 'buscador' && (cargandoParaTi || paraTi) && (
-      <section className="contenedor seccionParaTi">
+      <section className="contenedor seccionParaTi revelarInicio">
         <div className="seccionTitulo">
           <div>
             <p className="etiqueta">PARA TI</p>
@@ -410,7 +456,7 @@ export default function Inicio({ usuario }) {
           ? <p>Cargando recomendaciones…</p>
           : paraTi.personalizado
             ? paraTi.recomendaciones.length
-              ? <div className="rejilla">
+              ? <div className="rejilla rejillaAnimada">
                 {paraTi.recomendaciones.map(r => (
                   <Tarjeta
                     key={`para-ti-${r.alojamiento.alojamiento_id}`}
@@ -433,7 +479,7 @@ export default function Inicio({ usuario }) {
       </section>
     )}
 
-    <section className="contenedor seccion">
+    <section className="contenedor seccion revelarInicio">
       <div className="seccionTitulo">
         <div>
           <p className="etiqueta">ALOJAMIENTOS</p>
@@ -459,7 +505,7 @@ export default function Inicio({ usuario }) {
         ? <p>Cargando alojamientos…</p>
         : items.length
           ? <>
-            <div className="rejilla">{items.map(i => <Tarjeta key={i.alojamiento_id} item={i} />)}</div>
+            <div className="rejilla rejillaAnimada">{items.map(i => <Tarjeta key={i.alojamiento_id} item={i} />)}</div>
             <div className="piePaginaCatalogo">
               <p className="textoPequeno">
                 Mostrando {items.length} de {total}
