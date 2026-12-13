@@ -12,7 +12,14 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Protocol
 
-from dominio.consultas import CoincidenciaCompanero, ConteoEventos
+from dominio.consultas import (
+    CoincidenciaCompanero,
+    ConteoEventos,
+    DetalleAlojamientoAdmin,
+    DetalleUsuarioAdmin,
+    ReporteAdmin,
+    ResumenAdmin,
+)
 from modelos.alerta_alojamiento import AlertaAlojamiento
 from modelos.alojamiento import Alojamiento, Comodidad, ImagenAlojamiento
 from modelos.catalogos import CatalogoEstado, TipoAlojamiento
@@ -202,6 +209,18 @@ class RepositorioCatalogos(Protocol):
 
     def agregar_preferencia(self, preferencia: CatalogoPreferencia) -> None: ...
 
+    def comodidades(self) -> list[Comodidad]: ...
+
+    def comodidad(self, comodidad_id: int) -> Comodidad | None: ...
+
+    def comodidad_por_nombre(self, nombre: str) -> Comodidad | None: ...
+
+    def agregar_comodidad(self, comodidad: Comodidad) -> None: ...
+
+    def comodidad_en_uso(self, comodidad_id: int) -> bool: ...
+
+    def eliminar_comodidad(self, comodidad: Comodidad) -> None: ...
+
     def departamentos(self) -> list[Departamento]: ...
 
     def distrito(self, distrito_id: int) -> Distrito | None: ...
@@ -252,3 +271,63 @@ class RepositorioVerificaciones(Protocol):
     def por_id(self, verificacion_id: int, bloquear: bool = False) -> VerificacionIdentidad | None: ...
 
     def agregar(self, verificacion: VerificacionIdentidad) -> None: ...
+
+
+class RepositorioAdministracion(Protocol):
+    """Consultas y mutaciones exclusivas del panel administrativo."""
+
+    def resumen(self) -> ResumenAdmin: ...
+
+    def usuarios(
+        self,
+        buscar: str | None,
+        rol: str | None,
+        estado: str | None,
+        pagina: int,
+        limite: int,
+    ) -> tuple[list[Usuario], int]: ...
+
+    def detalle_usuario(self, uid: int) -> DetalleUsuarioAdmin | None: ...
+
+    def actualizar_usuario(self, usuario: Usuario, campos: dict) -> None: ...
+
+    def alojamientos(
+        self,
+        buscar: str | None,
+        estado: str | None,
+        tipo: str | None,
+        arrendador_id: int | None,
+        pagina: int,
+        limite: int,
+    ) -> tuple[list[Alojamiento], int]: ...
+
+    def detalle_alojamiento(
+        self, alojamiento_id: int
+    ) -> DetalleAlojamientoAdmin | None: ...
+
+    def actualizar_alojamiento(
+        self, alojamiento: Alojamiento, campos: dict
+    ) -> None: ...
+
+    def reporte(
+        self, tipo: str, desde: datetime, hasta: datetime
+    ) -> ReporteAdmin: ...
+
+    def auditoria(
+        self,
+        pagina: int,
+        limite: int,
+        entidad: str | None,
+        admin_id: int | None,
+    ) -> tuple[list[dict], int]: ...
+
+    def registrar_auditoria(
+        self,
+        admin_id: int,
+        accion: str,
+        entidad: str,
+        entidad_id: int | None = None,
+        detalle: str | None = None,
+        motivo: str | None = None,
+        ip: str | None = None,
+    ) -> None: ...

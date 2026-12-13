@@ -3,6 +3,8 @@
 from dominio.errores import Conflicto, NoEncontrado
 from dominio.puertos import RepositorioCatalogos
 from esquemas.datos import (
+    ComodidadEditar,
+    ComodidadEntrada,
     EstadoCatalogoEditar,
     HabitoCatalogoEditar,
     HabitoCatalogoEntrada,
@@ -11,6 +13,7 @@ from esquemas.datos import (
     TipoAlojamientoEditar,
     TipoAlojamientoEntrada,
 )
+from modelos.alojamiento import Comodidad
 from modelos.catalogos import CatalogoEstado, TipoAlojamiento
 from modelos.perfil_companero import CatalogoHabito, CatalogoPreferencia
 from modelos.ubigeo import Departamento
@@ -46,6 +49,47 @@ class ServicioCatalogos:
         self, incluir_inactivos: bool = False
     ) -> list[CatalogoPreferencia]:
         return self.catalogos.preferencias(incluir_inactivos)
+
+    # --- Comodidades --------------------------------------------------------
+    def comodidades(self) -> list[Comodidad]:
+        return self.catalogos.comodidades()
+
+    def crear_comodidad(self, datos: ComodidadEntrada) -> Comodidad:
+        nombre = datos.nombre.strip()
+        if self.catalogos.comodidad_por_nombre(nombre) is not None:
+            raise Conflicto("Ya existe una comodidad con ese nombre")
+        comodidad = Comodidad(nombre=nombre)
+        self.catalogos.agregar_comodidad(comodidad)
+        return comodidad
+
+    def editar_comodidad(
+        self, comodidad_id: int, datos: ComodidadEditar
+    ) -> Comodidad:
+        comodidad = self.catalogos.comodidad(comodidad_id)
+        if comodidad is None:
+            raise NoEncontrado("Comodidad no encontrada")
+        cambios = datos.model_dump(exclude_unset=True)
+        nombre = cambios.get("nombre")
+        if nombre:
+            existente = self.catalogos.comodidad_por_nombre(nombre)
+            if (
+                existente is not None
+                and existente.comodidad_id != comodidad.comodidad_id
+            ):
+                raise Conflicto("Ya existe una comodidad con ese nombre")
+        for clave, valor in cambios.items():
+            setattr(comodidad, clave, valor)
+        return comodidad
+
+    def eliminar_comodidad(self, comodidad_id: int) -> None:
+        comodidad = self.catalogos.comodidad(comodidad_id)
+        if comodidad is None:
+            raise NoEncontrado("Comodidad no encontrada")
+        if self.catalogos.comodidad_en_uso(comodidad_id):
+            raise Conflicto(
+                "La comodidad está asignada a publicaciones y no se puede eliminar"
+            )
+        self.catalogos.eliminar_comodidad(comodidad)
 
     # --- Tipos de alojamiento ----------------------------------------------
     def crear_tipo(self, datos: TipoAlojamientoEntrada) -> TipoAlojamiento:

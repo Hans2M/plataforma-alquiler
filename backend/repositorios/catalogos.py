@@ -3,6 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from modelos.alojamiento import AlojamientoComodidad, Comodidad
 from modelos.catalogos import CatalogoEstado, TipoAlojamiento
 from modelos.perfil_companero import CatalogoHabito, CatalogoPreferencia
 from modelos.ubigeo import Departamento, Distrito
@@ -102,6 +103,38 @@ class RepositorioCatalogosSQLAlchemy:
 
     def agregar_preferencia(self, preferencia: CatalogoPreferencia) -> None:
         self.db.add(preferencia)
+        self.db.flush()
+
+    # --- Comodidades --------------------------------------------------------
+    def comodidades(self) -> list[Comodidad]:
+        return list(
+            self.db.scalars(select(Comodidad).order_by(Comodidad.nombre))
+        )
+
+    def comodidad(self, comodidad_id: int) -> Comodidad | None:
+        return self.db.get(Comodidad, comodidad_id)
+
+    def comodidad_por_nombre(self, nombre: str) -> Comodidad | None:
+        return self.db.scalar(
+            select(Comodidad).where(Comodidad.nombre.ilike(nombre.strip()))
+        )
+
+    def agregar_comodidad(self, comodidad: Comodidad) -> None:
+        self.db.add(comodidad)
+        self.db.flush()
+
+    def comodidad_en_uso(self, comodidad_id: int) -> bool:
+        return (
+            self.db.scalar(
+                select(AlojamientoComodidad.alojamiento_id)
+                .where(AlojamientoComodidad.comodidad_id == comodidad_id)
+                .limit(1)
+            )
+            is not None
+        )
+
+    def eliminar_comodidad(self, comodidad: Comodidad) -> None:
+        self.db.delete(comodidad)
         self.db.flush()
 
     # --- UBIGEO -------------------------------------------------------------

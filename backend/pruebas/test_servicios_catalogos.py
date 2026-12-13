@@ -4,6 +4,8 @@ import pytest
 
 from dominio.errores import Conflicto, NoEncontrado
 from esquemas.datos import (
+    ComodidadEditar,
+    ComodidadEntrada,
     EstadoCatalogoEditar,
     HabitoCatalogoEntrada,
     PreferenciaCatalogoEntrada,
@@ -121,3 +123,29 @@ def test_crear_habito_y_preferencia_con_nombre_unico(entorno):
         servicio.crear_preferencia(
             PreferenciaCatalogoEntrada(nombre="Compañero nocturno")
         )
+
+
+def test_comodidades_crear_editar_y_eliminar(entorno):
+    servicio, repositorio = entorno
+
+    creada = servicio.crear_comodidad(ComodidadEntrada(nombre="Piscina"))
+    assert creada.comodidad_id == 10
+
+    with pytest.raises(Conflicto, match="comodidad"):
+        servicio.crear_comodidad(ComodidadEntrada(nombre="piscina"))
+
+    editada = servicio.editar_comodidad(
+        creada.comodidad_id, ComodidadEditar(nombre="Piscina techada")
+    )
+    assert editada.nombre == "Piscina techada"
+
+    servicio.eliminar_comodidad(creada.comodidad_id)
+    assert repositorio.comodidad(creada.comodidad_id) is None
+
+
+def test_no_elimina_comodidad_asignada(entorno):
+    servicio, repositorio = entorno
+    repositorio.comodidades_en_uso.add(1)
+
+    with pytest.raises(Conflicto, match="asignada"):
+        servicio.eliminar_comodidad(1)

@@ -1,9 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { get, patch, post } from '../../servicios/api.js';
+import { del, get, patch, post } from '../../servicios/api.js';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 
-const VACIO = { tipos: [], estados: [], habitos: [], preferencias: [] };
+const VACIO = {
+  tipos: [],
+  estados: [],
+  habitos: [],
+  preferencias: [],
+  comodidades: [],
+};
 
 const NUEVO_TIPO = { codigo: '', nombre: '', descripcion: '', orden: '10' };
 const NUEVO_HABITO = { nombre: '', categoria: 'convivencia', orden: '10' };
@@ -138,6 +143,8 @@ export default function Catalogos() {
   const [nuevoTipo, setNuevoTipo] = useState(NUEVO_TIPO);
   const [nuevoHabito, setNuevoHabito] = useState(NUEVO_HABITO);
   const [nuevaPreferencia, setNuevaPreferencia] = useState(NUEVA_PREFERENCIA);
+  const [nuevaComodidad, setNuevaComodidad] = useState('');
+  const [comodidadEditando, setComodidadEditando] = useState(null);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -248,6 +255,52 @@ export default function Catalogos() {
     }
   }
 
+  async function crearComodidad(e) {
+    e.preventDefault();
+    setError('');
+    setMensaje('');
+    try {
+      await post('/administracion/catalogos/comodidades', {
+        nombre: nuevaComodidad.trim(),
+      });
+      setNuevaComodidad('');
+      setMensaje('Comodidad creada.');
+      await cargar();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function guardarComodidad(e) {
+    e.preventDefault();
+    setError('');
+    setMensaje('');
+    try {
+      await patch(
+        `/administracion/catalogos/comodidades/${comodidadEditando.comodidad_id}`,
+        { nombre: comodidadEditando.nombre.trim() },
+      );
+      setComodidadEditando(null);
+      setMensaje('Comodidad actualizada.');
+      await cargar();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function eliminarComodidad(comodidad) {
+    if (!window.confirm(`¿Eliminar la comodidad "${comodidad.nombre}"?`)) return;
+    setError('');
+    setMensaje('');
+    try {
+      await del(`/administracion/catalogos/comodidades/${comodidad.comodidad_id}`);
+      setMensaje('Comodidad eliminada.');
+      await cargar();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function crearPreferencia(e) {
     e.preventDefault();
     setError('');
@@ -267,16 +320,14 @@ export default function Catalogos() {
     }
   }
 
-  return <main className="contenedor seccion">
-    <p className="etiqueta">ADMINISTRACIÓN</p>
+  return <div className="catalogosAdmin">
     <div className="seccionTitulo">
       <div>
-        <h1>Catálogos de la plataforma</h1>
+        <h2>Catálogos de la plataforma</h2>
         <p className="textoPequeno">
           Los códigos internos son fijos; aquí se editan las etiquetas, el orden y la visibilidad.
         </p>
       </div>
-      <Link className="btn secundario" to="/administracion">Volver a administración</Link>
     </div>
     <Mensaje error={error} correcto={mensaje} />
 
@@ -467,6 +518,76 @@ export default function Catalogos() {
             <button className="btn" type="submit">Crear preferencia</button>
           </form>
         </section>
+
+        <section className="panel catalogoSeccion">
+          <h2>Comodidades</h2>
+          <p className="textoPequeno">
+            Se asignan a las publicaciones. Solo pueden eliminarse si ninguna
+            publicación las está usando.
+          </p>
+
+          {(datos.comodidades || []).map((comodidad) => comodidadEditando?.comodidad_id === comodidad.comodidad_id
+            ? <form
+              className="catalogoFila catalogoEdicion"
+              key={comodidad.comodidad_id}
+              onSubmit={guardarComodidad}
+            >
+              <label>Nombre
+                <input
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  value={comodidadEditando.nombre}
+                  onChange={(e) => setComodidadEditando({
+                    ...comodidadEditando,
+                    nombre: e.target.value,
+                  })}
+                />
+              </label>
+              <div className="acciones">
+                <button className="btn" type="submit">Guardar</button>
+                <button className="btn texto" type="button" onClick={() => setComodidadEditando(null)}>
+                  Cancelar
+                </button>
+              </div>
+            </form>
+            : <article className="catalogoFila" key={comodidad.comodidad_id}>
+              <div className="catalogoResumen">
+                <strong>{comodidad.nombre}</strong>
+                <span className="textoPequeno">Comodidad de la publicación</span>
+              </div>
+              <div className="acciones">
+                <button
+                  className="btn secundario"
+                  type="button"
+                  onClick={() => setComodidadEditando({ ...comodidad })}
+                >
+                  Editar
+                </button>
+                <button
+                  className="btn texto eliminarCatalogo"
+                  type="button"
+                  onClick={() => eliminarComodidad(comodidad)}
+                >
+                  Eliminar
+                </button>
+              </div>
+            </article>)}
+
+          <form className="catalogoNuevo" onSubmit={crearComodidad}>
+            <h3>Nueva comodidad</h3>
+            <label>Nombre
+              <input
+                required
+                minLength={2}
+                maxLength={100}
+                value={nuevaComodidad}
+                onChange={(e) => setNuevaComodidad(e.target.value)}
+              />
+            </label>
+            <button className="btn" type="submit">Crear comodidad</button>
+          </form>
+        </section>
       </>}
-  </main>;
+  </div>;
 }

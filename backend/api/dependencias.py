@@ -12,6 +12,7 @@ from configuracion.base_datos import obtener_db
 from configuracion.configuracion import settings
 from dominio.puertos import (
     RepositorioAccesos,
+    RepositorioAdministracion,
     RepositorioAlertas,
     RepositorioAlojamientos,
     RepositorioCatalogos,
@@ -20,6 +21,7 @@ from dominio.puertos import (
     RepositorioUsuarios,
     RepositorioVerificaciones,
 )
+from repositorios.administracion import RepositorioAdministracionSQLAlchemy
 from repositorios.alertas import RepositorioAlertasSQLAlchemy
 from repositorios.alojamientos import RepositorioAlojamientosSQLAlchemy
 from repositorios.catalogos import RepositorioCatalogosSQLAlchemy
@@ -34,6 +36,7 @@ from servicios.autenticacion import ServicioAutenticacion
 from servicios.catalogos import ServicioCatalogos
 from servicios.companeros import ServicioCompaneros
 from servicios.reniec import ServicioReniec
+from servicios.reportes import ServicioReportes
 from servicios.usuarios import ServicioUsuarios
 from servicios.verificaciones import ServicioVerificaciones
 
@@ -127,10 +130,23 @@ def servicio_verificaciones(
     return ServicioVerificaciones(verificaciones, usuarios)
 
 
+def repositorio_administracion(
+    db: Session = Depends(obtener_db, scope="function"),
+) -> RepositorioAdministracion:
+    return RepositorioAdministracionSQLAlchemy(db)
+
+
 def servicio_administracion(
     usuarios: RepositorioUsuarios = Depends(repositorio_usuarios),
+    admin: RepositorioAdministracion = Depends(repositorio_administracion),
 ) -> ServicioAdministracion:
-    return ServicioAdministracion(usuarios)
+    return ServicioAdministracion(usuarios, admin)
+
+
+def servicio_reportes(
+    admin: RepositorioAdministracion = Depends(repositorio_administracion),
+) -> ServicioReportes:
+    return ServicioReportes(admin)
 
 
 def servicio_catalogos(

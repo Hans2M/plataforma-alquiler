@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from modelos.alojamiento import Alojamiento
+    from modelos.usuario import Usuario
 
 
 @dataclass(frozen=True)
@@ -160,3 +161,72 @@ class AlertasBuscador:
     total: int
     no_leidas: int
     items: tuple[AlertaPublicacion, ...] = field(default_factory=tuple)
+
+
+@dataclass(frozen=True)
+class ResumenAdmin:
+    """Indicadores agregados para el panel de administracion."""
+
+    usuarios_total: int = 0
+    buscadores: int = 0
+    arrendadores: int = 0
+    administradores: int = 0
+    cuentas_pendientes: int = 0
+    cuentas_suspendidas: int = 0
+    alojamientos_total: int = 0
+    alojamientos_activos: int = 0
+    alojamientos_inactivos: int = 0
+    alojamientos_destacados: int = 0
+    vistas: int = 0
+    contactos: int = 0
+    favoritos: int = 0
+    alertas: int = 0
+    verificaciones_pendientes: int = 0
+    accesos_24h: int = 0
+    registros_30d: int = 0
+
+
+@dataclass(frozen=True)
+class PaginaAdmin:
+    """Listado paginado del panel administrativo."""
+
+    items: list[object]
+    total: int
+    pagina: int
+    limite: int
+
+
+@dataclass(frozen=True)
+class DetalleUsuarioAdmin:
+    """Cuenta con sus metricas de actividad para revision."""
+
+    usuario: "Usuario"
+    alojamientos: int = 0
+    favoritos: int = 0
+    alertas: int = 0
+    accesos: int = 0
+    ultimo_acceso: datetime | None = None
+    verificaciones: int = 0
+
+
+@dataclass(frozen=True)
+class DetalleAlojamientoAdmin:
+    """Publicacion con sus metricas de demanda para moderacion."""
+
+    alojamiento: "Alojamiento"
+    vistas: int = 0
+    contactos: int = 0
+    favoritos: int = 0
+    imagenes: int = 0
+
+
+@dataclass(frozen=True)
+class ReporteAdmin:
+    """Reporte tabular reutilizable para JSON, CSV y PDF."""
+
+    tipo: str
+    titulo: str
+    periodo: str
+    columnas: tuple[str, ...]
+    filas: tuple[tuple[str | int | float, ...], ...] = ()
+    resumen: tuple[tuple[str, str | int | float], ...] = ()

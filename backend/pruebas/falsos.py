@@ -598,9 +598,14 @@ class RepositorioCatalogosFalso:
                 orden=10,
             )
         ]
+        self.comodidades_catalogo = {
+            1: Comodidad(comodidad_id=1, nombre="Wi-Fi")
+        }
+        self.comodidades_en_uso: set[int] = set()
         self._siguiente_tipo = 10
         self._siguiente_habito = 10
         self._siguiente_preferencia = 10
+        self._siguiente_comodidad = 10
 
     def tipos(self, incluir_inactivos: bool = False) -> list[TipoAlojamiento]:
         return [
@@ -708,6 +713,33 @@ class RepositorioCatalogosFalso:
         preferencia.preferencia_id = self._siguiente_preferencia
         self._siguiente_preferencia += 1
         self.preferencias_catalogo.append(preferencia)
+
+    def comodidades(self) -> list[Comodidad]:
+        return list(self.comodidades_catalogo.values())
+
+    def comodidad(self, comodidad_id: int) -> Comodidad | None:
+        return self.comodidades_catalogo.get(comodidad_id)
+
+    def comodidad_por_nombre(self, nombre: str) -> Comodidad | None:
+        return next(
+            (
+                c
+                for c in self.comodidades_catalogo.values()
+                if c.nombre.lower() == nombre.strip().lower()
+            ),
+            None,
+        )
+
+    def agregar_comodidad(self, comodidad: Comodidad) -> None:
+        comodidad.comodidad_id = self._siguiente_comodidad
+        self._siguiente_comodidad += 1
+        self.comodidades_catalogo[comodidad.comodidad_id] = comodidad
+
+    def comodidad_en_uso(self, comodidad_id: int) -> bool:
+        return comodidad_id in self.comodidades_en_uso
+
+    def eliminar_comodidad(self, comodidad: Comodidad) -> None:
+        self.comodidades_catalogo.pop(comodidad.comodidad_id)
 
     def departamentos(self) -> list[Departamento]:
         return [

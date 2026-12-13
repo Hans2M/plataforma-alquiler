@@ -17,6 +17,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from configuracion.base_datos import Base
 from modelos.catalogos import TipoAlojamiento
 from modelos.ubigeo import Distrito
+from modelos.usuario import Usuario
 
 class Alojamiento(Base):
     __tablename__ = "alojamientos"
@@ -59,6 +60,14 @@ class Alojamiento(Base):
 
     distrito_ref: Mapped[Distrito | None] = relationship(lazy="joined")
     tipo_ref: Mapped[TipoAlojamiento | None] = relationship(lazy="joined")
+    # Solo lectura: el panel administrativo muestra al propietario.
+    arrendador: Mapped[Usuario | None] = relationship(
+        "Usuario",
+        primaryjoin="Alojamiento.arrendador_id == Usuario.usuario_id",
+        foreign_keys="[Alojamiento.arrendador_id]",
+        lazy="joined",
+        viewonly=True,
+    )
 
     # Comodidades reales del inmueble (relacion M:N existente).
     comodidades: Mapped[list["Comodidad"]] = relationship(
@@ -108,6 +117,14 @@ class Alojamiento(Base):
     @property
     def tipo_nombre(self) -> str:
         return self.tipo_ref.nombre if self.tipo_ref is not None else self.tipo
+
+    @property
+    def arrendador_nombre(self) -> str | None:
+        return self.arrendador.nombre_completo if self.arrendador else None
+
+    @property
+    def arrendador_correo(self) -> str | None:
+        return self.arrendador.correo if self.arrendador else None
 
 class Comodidad(Base):
     __tablename__ = "comodidades"

@@ -24,6 +24,7 @@ services:
       - ./sql/08_demanda_alojamiento.sql:/docker-entrypoint-initdb.d/08_demanda_alojamiento.sql:ro
       - ./sql/09_alertas_alojamiento.sql:/docker-entrypoint-initdb.d/09_alertas_alojamiento.sql:ro
       - ./sql/10_favoritos.sql:/docker-entrypoint-initdb.d/10_favoritos.sql:ro
+      - ./sql/11_auditoria_admin.sql:/docker-entrypoint-initdb.d/11_auditoria_admin.sql:ro
     networks: [interna]
 
   backend:

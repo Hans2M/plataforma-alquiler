@@ -10,6 +10,11 @@ import Alertas from '../paginas/buscador/Alertas.jsx';
 import Favoritos from '../paginas/buscador/Favoritos.jsx';
 import MisAlojamientos from '../paginas/arrendador/MisAlojamientos.jsx';
 import Administracion from '../paginas/administrador/Administracion.jsx';
+import ResumenAdmin from '../paginas/administrador/ResumenAdmin.jsx';
+import UsuariosAdmin from '../paginas/administrador/UsuariosAdmin.jsx';
+import AlojamientosAdmin from '../paginas/administrador/AlojamientosAdmin.jsx';
+import ReportesAdmin from '../paginas/administrador/ReportesAdmin.jsx';
+import AuditoriaAdmin from '../paginas/administrador/AuditoriaAdmin.jsx';
 import Catalogos from '../paginas/administrador/Catalogos.jsx';
 
 function Proteger({usuario,roles,children}) {
@@ -28,8 +33,14 @@ export default function Rutas({usuario,alIngresar}){
   <Route path="/mis-alojamientos" element={<Proteger usuario={usuario} roles={['arrendador']}><MisAlojamientos/></Proteger>}/>
   <Route path="/companeros" element={<Proteger usuario={usuario} roles={['buscador']}><Companeros/></Proteger>}/>
   <Route path="/alertas" element={<Proteger usuario={usuario} roles={['buscador']}><Alertas/></Proteger>}/>
-  <Route path="/administracion" element={<Proteger usuario={usuario} roles={['administrador']}><Administracion/></Proteger>}/>
-  <Route path="/administracion/catalogos" element={<Proteger usuario={usuario} roles={['administrador']}><Catalogos/></Proteger>}/>
+  <Route path="/administracion" element={<Proteger usuario={usuario} roles={['administrador']}><Administracion/></Proteger>}>
+    <Route index element={<ResumenAdmin/>}/>
+    <Route path="usuarios" element={<UsuariosAdmin/>}/>
+    <Route path="alojamientos" element={<AlojamientosAdmin/>}/>
+    <Route path="reportes" element={<ReportesAdmin/>}/>
+    <Route path="auditoria" element={<AuditoriaAdmin/>}/>
+    <Route path="catalogos" element={<Catalogos/>}/>
+  </Route>
   <Route path="*" element={<Navigate to="/"/>}/>
  </Routes>
 }

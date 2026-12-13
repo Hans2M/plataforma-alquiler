@@ -1,26 +1,45 @@
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import date, datetime, time, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 
 from api.dependencias import (
     servicio_administracion,
     servicio_catalogos,
+    servicio_reportes,
     servicio_verificaciones,
 )
+from configuracion.configuracion import settings
 from esquemas.datos import (
+    AlojamientoAdminDetalleSalida,
+    AlojamientoAdminEditar,
+    AlojamientoAdminSalida,
+    AuditoriaSalida,
     CatalogosAdminSalida,
+    ComodidadEditar,
+    ComodidadEntrada,
+    ComodidadSalida,
+    ConfiguracionAdminSalida,
     EstadoCatalogoEditar,
     EstadoCatalogoSalida,
     EstadoCuentaEntrada,
     HabitoCatalogoEditar,
     HabitoCatalogoEntrada,
     HabitoCatalogoSalida,
+    PaginaAlojamientosAdminSalida,
+    PaginaAuditoriaSalida,
+    PaginaUsuariosAdminSalida,
     PreferenciaCatalogoEditar,
     PreferenciaCatalogoEntrada,
     PreferenciaCatalogoSalida,
+    ReporteSalida,
+    ResumenAdminSalida,
     RevisionEntrada,
     TipoAlojamientoEditar,
     TipoAlojamientoEntrada,
     TipoAlojamientoSalida,
+    UsuarioAdminDetalleSalida,
+    UsuarioAdminEditar,
     UsuarioSalida,
     VerificacionSalida,
 )
@@ -28,11 +47,301 @@ from modelos.usuario import Usuario
 from seguridad.autenticacion import rol_requerido
 from servicios.administracion import ServicioAdministracion
 from servicios.catalogos import ServicioCatalogos
+from servicios.reportes import ServicioReportes
 from servicios.verificaciones import ServicioVerificaciones
 from utilidades.archivos import ruta_segura
 
 router = APIRouter(prefix='/api/administracion', tags=['Administración'])
 
+
+def _ip(req: Request) -> str | None:
+    return req.client.host if req.client else None
+
+
+def _rango(
+    desde: date | None, hasta: date | None
+) -> tuple[datetime, datetime]:
+    hoy = datetime.now(timezone.utc).date()
+    fin = hasta or hoy
+    inicio = desde or (fin - timedelta(days=30))
+    if inicio > fin:
+        raise HTTPException(
+            status_code=400,
+            detail='La fecha inicial no puede superar a la fecha final',
+        )
+    return (
+        datetime.combine(inicio, time.min, tzinfo=timezone.utc),
+        datetime.combine(fin, time.max, tzinfo=timezone.utc),
+    )
+
+
+def _reporte_salida(reporte) -> ReporteSalida:
+    return ReporteSalida(
+        tipo=reporte.tipo,
+        titulo=reporte.titulo,
+        periodo=reporte.periodo,
+        columnas=list(reporte.columnas),
+        filas=[list(fila) for fila in reporte.filas],
+        resumen={clave: valor for clave, valor in reporte.resumen},
+    )
+
+
+# ------------------------- Resumen -------------------------
+
+@router.get('/resumen', response_model=ResumenAdminSalida)
+def resumen(
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    return servicio.resumen()
+
+
+@router.get('/configuracion', response_model=ConfiguracionAdminSalida)
+def configuracion(
+    u: Usuario = Depends(rol_requerido('administrador')),
+):
+    """Vista segura de la configuración; nunca expone secretos."""
+    return ConfiguracionAdminSalida(
+        app_env=settings.app_env.value,
+        log_level=settings.log_level.value,
+        access_token_minutes=settings.access_token_minutes,
+        max_upload_mb=settings.max_upload_mb,
+        almacenamiento='local',
+        reniec_configurada=bool(settings.factiliza_token.strip()),
+    )
+
+
+# ------------------------- Usuarios -------------------------
+
+@router.get('/usuarios/buscar', response_model=PaginaUsuariosAdminSalida)
+def buscar_usuarios(
+    buscar: str | None = None,
+    rol: str | None = None,
+    estado: str | None = None,
+    pagina: int = Query(1, ge=1),
+    limite: int = Query(12, ge=1, le=50),
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    pagina_datos = servicio.usuarios_paginados(
+        buscar, rol, estado, pagina, limite
+    )
+    return PaginaUsuariosAdminSalida(
+        items=[
+            UsuarioSalida.model_validate(item)
+            for item in pagina_datos.items
+        ],
+        total=pagina_datos.total,
+        pagina=pagina_datos.pagina,
+        limite=pagina_datos.limite,
+    )
+
+
+@router.get('/usuarios', response_model=list[UsuarioSalida])
+def usuarios(
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    """Listado histórico; se conserva para clientes anteriores."""
+    return servicio.listar_usuarios()
+
+
+@router.get(
+    '/usuarios/{uid}', response_model=UsuarioAdminDetalleSalida
+)
+def detalle_usuario(
+    uid: int,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    detalle = servicio.detalle_usuario(uid)
+    return UsuarioAdminDetalleSalida(
+        usuario=UsuarioSalida.model_validate(detalle.usuario),
+        tipo_documento=detalle.usuario.tipo_documento,
+        documento=detalle.usuario.numero_documento,
+        metricas={
+            'alojamientos': detalle.alojamientos,
+            'favoritos': detalle.favoritos,
+            'alertas': detalle.alertas,
+            'accesos': detalle.accesos,
+            'ultimo_acceso': (
+                detalle.ultimo_acceso.isoformat()
+                if detalle.ultimo_acceso
+                else None
+            ),
+            'verificaciones': detalle.verificaciones,
+        },
+    )
+
+
+@router.patch('/usuarios/{uid}', response_model=UsuarioSalida)
+def editar_usuario(
+    uid: int,
+    entrada: UsuarioAdminEditar,
+    req: Request,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    return servicio.editar_usuario(u, uid, entrada, _ip(req))
+
+
+@router.patch('/usuarios/{uid}/estado', response_model=UsuarioSalida)
+def estado_cuenta(
+    uid: int,
+    entrada: EstadoCuentaEntrada,
+    req: Request,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    return servicio.cambiar_estado(
+        u, uid, entrada.estado_cuenta, entrada.motivo, _ip(req)
+    )
+
+
+# ---------------------- Alojamientos -----------------------
+
+@router.get(
+    '/alojamientos', response_model=PaginaAlojamientosAdminSalida
+)
+def alojamientos(
+    buscar: str | None = None,
+    estado: str | None = None,
+    tipo: str | None = None,
+    arrendador_id: int | None = Query(None, gt=0),
+    pagina: int = Query(1, ge=1),
+    limite: int = Query(12, ge=1, le=50),
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    pagina_datos = servicio.alojamientos_paginados(
+        buscar, estado, tipo, arrendador_id, pagina, limite
+    )
+    return PaginaAlojamientosAdminSalida(
+        items=[
+            AlojamientoAdminSalida.model_validate(item)
+            for item in pagina_datos.items
+        ],
+        total=pagina_datos.total,
+        pagina=pagina_datos.pagina,
+        limite=pagina_datos.limite,
+    )
+
+
+@router.get(
+    '/alojamientos/{aid}', response_model=AlojamientoAdminDetalleSalida
+)
+def detalle_alojamiento(
+    aid: int,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    detalle = servicio.detalle_alojamiento(aid)
+    return AlojamientoAdminDetalleSalida(
+        alojamiento=AlojamientoAdminSalida.model_validate(
+            detalle.alojamiento
+        ),
+        metricas={
+            'vistas': detalle.vistas,
+            'contactos': detalle.contactos,
+            'favoritos': detalle.favoritos,
+            'imagenes': detalle.imagenes,
+        },
+    )
+
+
+@router.patch(
+    '/alojamientos/{aid}', response_model=AlojamientoAdminSalida
+)
+def editar_alojamiento(
+    aid: int,
+    entrada: AlojamientoAdminEditar,
+    req: Request,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    alojamiento = servicio.editar_alojamiento(u, aid, entrada, _ip(req))
+    return AlojamientoAdminSalida.model_validate(alojamiento)
+
+
+# ------------------------- Reportes -------------------------
+
+@router.get('/reportes/{tipo}', response_model=ReporteSalida)
+def reporte(
+    tipo: str,
+    desde: date | None = None,
+    hasta: date | None = None,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioReportes = Depends(servicio_reportes),
+):
+    inicio, fin = _rango(desde, hasta)
+    return _reporte_salida(servicio.generar(tipo, inicio, fin))
+
+
+@router.get('/reportes/{tipo}/csv')
+def reporte_csv(
+    tipo: str,
+    desde: date | None = None,
+    hasta: date | None = None,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioReportes = Depends(servicio_reportes),
+):
+    inicio, fin = _rango(desde, hasta)
+    reporte_datos = servicio.generar(tipo, inicio, fin)
+    nombre = f"aloja-red-{tipo}-{date.today():%Y%m%d}.csv"
+    return Response(
+        content=servicio.csv(reporte_datos),
+        media_type='text/csv; charset=utf-8',
+        headers={
+            'Content-Disposition': f'attachment; filename="{nombre}"',
+            'Cache-Control': 'no-store',
+        },
+    )
+
+
+@router.get('/reportes/{tipo}/pdf')
+def reporte_pdf(
+    tipo: str,
+    desde: date | None = None,
+    hasta: date | None = None,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioReportes = Depends(servicio_reportes),
+):
+    inicio, fin = _rango(desde, hasta)
+    reporte_datos = servicio.generar(tipo, inicio, fin)
+    nombre = f"aloja-red-{tipo}-{date.today():%Y%m%d}.pdf"
+    return Response(
+        content=servicio.pdf(reporte_datos),
+        media_type='application/pdf',
+        headers={
+            'Content-Disposition': f'attachment; filename="{nombre}"',
+            'Cache-Control': 'no-store',
+        },
+    )
+
+
+# ------------------------- Auditoria -------------------------
+
+@router.get('/auditoria', response_model=PaginaAuditoriaSalida)
+def auditoria(
+    entidad: str | None = None,
+    admin_id: int | None = Query(None, gt=0),
+    pagina: int = Query(1, ge=1),
+    limite: int = Query(12, ge=1, le=50),
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioAdministracion = Depends(servicio_administracion),
+):
+    pagina_datos = servicio.auditoria(
+        pagina, limite, entidad, admin_id
+    )
+    return PaginaAuditoriaSalida(
+        items=[AuditoriaSalida(**item) for item in pagina_datos.items],
+        total=pagina_datos.total,
+        pagina=pagina_datos.pagina,
+        limite=pagina_datos.limite,
+    )
+
+
+# ------------------------- Catálogos -------------------------
 
 @router.get('/catalogos', response_model=CatalogosAdminSalida)
 def catalogos(
@@ -45,7 +354,53 @@ def catalogos(
         'estados': servicio.estados(incluir_inactivos=True),
         'habitos': servicio.habitos(incluir_inactivos=True),
         'preferencias': servicio.preferencias(incluir_inactivos=True),
+        'comodidades': servicio.comodidades(),
     }
+
+
+@router.get(
+    '/catalogos/comodidades', response_model=list[ComodidadSalida]
+)
+def comodidades(
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioCatalogos = Depends(servicio_catalogos),
+):
+    return servicio.comodidades()
+
+
+@router.post(
+    '/catalogos/comodidades',
+    response_model=ComodidadSalida,
+    status_code=201,
+)
+def crear_comodidad(
+    entrada: ComodidadEntrada,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioCatalogos = Depends(servicio_catalogos),
+):
+    return servicio.crear_comodidad(entrada)
+
+
+@router.patch(
+    '/catalogos/comodidades/{comodidad_id}',
+    response_model=ComodidadSalida,
+)
+def editar_comodidad(
+    comodidad_id: int,
+    entrada: ComodidadEditar,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioCatalogos = Depends(servicio_catalogos),
+):
+    return servicio.editar_comodidad(comodidad_id, entrada)
+
+
+@router.delete('/catalogos/comodidades/{comodidad_id}', status_code=204)
+def eliminar_comodidad(
+    comodidad_id: int,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioCatalogos = Depends(servicio_catalogos),
+) -> None:
+    servicio.eliminar_comodidad(comodidad_id)
 
 
 @router.post('/catalogos/tipos', response_model=TipoAlojamientoSalida, status_code=201)
@@ -129,21 +484,7 @@ def editar_preferencia(
     return servicio.editar_preferencia(preferencia_id, entrada)
 
 
-@router.get('/usuarios', response_model=list[UsuarioSalida])
-def usuarios(
-    u: Usuario = Depends(rol_requerido('administrador')),
-    servicio: ServicioAdministracion = Depends(servicio_administracion),
-):
-    return servicio.listar_usuarios()
-
-@router.patch('/usuarios/{uid}/estado', response_model=UsuarioSalida)
-def estado_cuenta(
-    uid: int,
-    entrada: EstadoCuentaEntrada,
-    u: Usuario = Depends(rol_requerido('administrador')),
-    servicio: ServicioAdministracion = Depends(servicio_administracion),
-):
-    return servicio.cambiar_estado(u, uid, entrada.estado_cuenta)
+# ---------------------- Verificaciones ----------------------
 
 @router.get('/verificaciones', response_model=list[VerificacionSalida])
 def verificaciones(
@@ -151,6 +492,7 @@ def verificaciones(
     servicio: ServicioVerificaciones = Depends(servicio_verificaciones),
 ):
     return servicio.pendientes()
+
 
 @router.get('/verificaciones/{vid}/documento')
 def documento(
@@ -165,6 +507,7 @@ def documento(
         ruta,
         headers={'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'},
     )
+
 
 @router.post('/verificaciones/{vid}/revision', response_model=VerificacionSalida)
 def revision(

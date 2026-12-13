@@ -410,6 +410,7 @@ class RevisionEntrada(BaseModel):
 
 class EstadoCuentaEntrada(BaseModel):
     estado_cuenta: Literal['pendiente','verificada','suspendida']
+    motivo: str | None = Field(default=None, max_length=300)
 
 
 class HabitoCatalogoSalida(LecturaBase):
@@ -547,3 +548,146 @@ class CatalogosAdminSalida(BaseModel):
     estados: list[EstadoCatalogoSalida]
     habitos: list[HabitoCatalogoSalida]
     preferencias: list[PreferenciaCatalogoSalida]
+    comodidades: list[ComodidadSalida] = Field(default_factory=list)
+
+
+# ---------------------- Panel administrativo ----------------------
+
+class ResumenAdminSalida(LecturaBase):
+    usuarios_total: int = 0
+    buscadores: int = 0
+    arrendadores: int = 0
+    administradores: int = 0
+    cuentas_pendientes: int = 0
+    cuentas_suspendidas: int = 0
+    alojamientos_total: int = 0
+    alojamientos_activos: int = 0
+    alojamientos_inactivos: int = 0
+    alojamientos_destacados: int = 0
+    vistas: int = 0
+    contactos: int = 0
+    favoritos: int = 0
+    alertas: int = 0
+    verificaciones_pendientes: int = 0
+    accesos_24h: int = 0
+    registros_30d: int = 0
+
+
+class UsuarioAdminEditar(BaseModel):
+    nombre_completo: str | None = Field(
+        default=None, min_length=2, max_length=150
+    )
+    telefono: str | None = Field(default=None, max_length=25)
+
+    @field_validator("nombre_completo", "telefono", mode="before")
+    @classmethod
+    def limpiar_texto(cls, valor):
+        if isinstance(valor, str):
+            valor = valor.strip()
+            return valor or None
+        return valor
+
+
+class PaginaUsuariosAdminSalida(BaseModel):
+    items: list[UsuarioSalida] = Field(default_factory=list)
+    total: int
+    pagina: int
+    limite: int
+
+
+class UsuarioAdminDetalleSalida(BaseModel):
+    usuario: UsuarioSalida
+    tipo_documento: str | None = None
+    documento: str | None = None
+    metricas: dict[str, int | str | None] = Field(default_factory=dict)
+
+
+class AlojamientoAdminSalida(AlojamientoSalida):
+    arrendador_nombre: str | None = None
+    arrendador_correo: str | None = None
+
+
+class PaginaAlojamientosAdminSalida(BaseModel):
+    items: list[AlojamientoAdminSalida] = Field(default_factory=list)
+    total: int
+    pagina: int
+    limite: int
+
+
+class AlojamientoAdminDetalleSalida(BaseModel):
+    alojamiento: AlojamientoAdminSalida
+    metricas: dict[str, int | str | None] = Field(default_factory=dict)
+
+
+class AlojamientoAdminEditar(BaseModel):
+    titulo: str | None = Field(default=None, min_length=3, max_length=150)
+    descripcion: str | None = Field(default=None, min_length=5)
+    precio: Decimal | None = Field(
+        default=None, gt=0, max_digits=12, decimal_places=2
+    )
+    estado: Literal['activo', 'inactivo', 'alquilado'] | None = None
+    destacado: bool | None = None
+    genero_aceptado: Literal[
+        'femenino', 'masculino', 'mixto', 'indiferente'
+    ] | None = None
+    publico_objetivo: Literal[
+        'estudiantes', 'trabajadores', 'familias', 'todos'
+    ] | None = None
+    capacidad_max: int | None = Field(default=None, ge=1, le=20)
+    acepta_parejas: bool | None = None
+    acepta_mascotas: bool | None = None
+    normas: str | None = Field(default=None, max_length=500)
+
+    @field_validator("titulo", "descripcion", "normas", mode="before")
+    @classmethod
+    def limpiar_alojamiento(cls, valor):
+        if isinstance(valor, str):
+            valor = valor.strip()
+            return valor or None
+        return valor
+
+
+class ReporteSalida(BaseModel):
+    tipo: str
+    titulo: str
+    periodo: str
+    columnas: list[str] = Field(default_factory=list)
+    filas: list[list[str | int | float]] = Field(default_factory=list)
+    resumen: dict[str, str | int | float] = Field(default_factory=dict)
+
+
+class AuditoriaSalida(BaseModel):
+    auditoria_id: int
+    admin_id: int
+    admin_nombre: str | None = None
+    accion: str
+    entidad: str
+    entidad_id: int | None = None
+    detalle: str | None = None
+    motivo: str | None = None
+    ip: str | None = None
+    fecha_hora: datetime
+
+
+class PaginaAuditoriaSalida(BaseModel):
+    items: list[AuditoriaSalida] = Field(default_factory=list)
+    total: int
+    pagina: int
+    limite: int
+
+
+class ComodidadEntrada(BaseModel):
+    nombre: str = Field(min_length=2, max_length=100)
+
+
+class ComodidadEditar(BaseModel):
+    nombre: str | None = Field(default=None, min_length=2, max_length=100)
+
+
+class ConfiguracionAdminSalida(BaseModel):
+    app_env: str
+    log_level: str
+    access_token_minutes: int
+    max_upload_mb: int
+    almacenamiento: str
+    reniec_configurada: bool

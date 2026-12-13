@@ -92,4 +92,26 @@ export const post = (ruta, obj) => solicitar(ruta, { method: 'POST', body: JSON.
 export const put = (ruta, obj) => solicitar(ruta, { method: 'PUT', body: JSON.stringify(obj) });
 export const patch = (ruta, obj) => solicitar(ruta, { method: 'PATCH', body: JSON.stringify(obj) });
 export const del = (ruta) => solicitar(ruta, { method: 'DELETE' });
+
+export async function descargar(ruta) {
+  const cabeceras = {};
+  if (token()) cabeceras.Authorization = `Bearer ${token()}`;
+  const respuesta = await fetch(API + ruta, { headers: cabeceras });
+  if (!respuesta.ok) {
+    const dato = await respuesta.json().catch(() => ({}));
+    throw new Error(mensajeDeError(dato, respuesta.status));
+  }
+  const disposicion = respuesta.headers.get('Content-Disposition') || '';
+  const coincidencia = disposicion.match(/filename="?([^";]+)"?/i);
+  const nombre = coincidencia ? coincidencia[1] : 'reporte';
+  const blob = await respuesta.blob();
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 export const subir = (ruta, archivo) => { const datos = new FormData(); datos.append('archivo', archivo); return solicitar(ruta, { method: 'POST', body: datos }); };
