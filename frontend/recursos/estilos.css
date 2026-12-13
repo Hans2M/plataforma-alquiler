@@ -4364,48 +4364,6 @@ html[data-tema="oscuro"] .alertaFoto {
 .soporteExito h3 { margin: 0; }
 .soporteExito p { margin: 0; color: var(--texto-medio); line-height: 1.6; }
 
-/* Temas frecuentes */
-.soporteTemas { display: grid; gap: 14px; }
-
-.soporteTemasGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-}
-
-.temaSoporte {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--borde);
-  border-radius: 14px;
-  background: var(--superficie);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: var(--sombra-sm);
-  transition: transform 0.16s ease, border-color 0.16s ease;
-}
-
-.temaSoporte:hover { border-color: var(--azul-borde); transform: translateY(-2px); }
-
-.temaSoporteIcono {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 3px;
-  border-radius: 11px;
-  background: var(--azul-tinte);
-  color: var(--azul-texto);
-}
-
-.temaSoporte strong { color: var(--texto-fuerte); font-size: 0.9rem; }
-.temaSoporte small { color: var(--texto-tenue); font-size: 0.76rem; line-height: 1.4; }
-.temaSoporteAccion { margin-top: 4px; color: var(--azul-texto); font-size: 0.74rem; font-weight: 700; }
-
 /* Seguimiento administrativo */
 .soporteDetalleCabecera {
   display: flex;
@@ -4449,10 +4407,27 @@ html[data-tema="oscuro"] .alertaFoto {
   .chatAviso { padding: 8px 14px 10px; }
   .panelSoporteForm { padding: 18px; }
   .chatCabecera { padding: 13px 14px; }
-  .soporteTemasGrid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 430px) {
-  .soporteTemasGrid { grid-template-columns: 1fr; }
   .chatReiniciar { display: none; }
+}
+
+
+html[data-tema="claro"] .chatChip {
+  background: #e8f3fb;
+  border-color: #b9d7ea;
+  color: #0b4f7a;
+  font-weight: 700;
+}
+
+html[data-tema="claro"] .chatChip:hover:not(:disabled) {
+  background: #d7ebf9;
+  border-color: #8fc0dd;
+}
+
+html[data-tema="claro"] .chatBurbuja {
+  background: #f2f7fb;
+  border-color: #d5e3ee;
+  color: #2c4356;
 }

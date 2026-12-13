@@ -1,12 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import ChatSoporte from '../../componentes/soporte/ChatSoporte.jsx';
 import FormularioSoporte from '../../componentes/soporte/FormularioSoporte.jsx';
-import IconoPanel from '../../componentes/comunes/IconosPanel.jsx';
 import Migas from '../../componentes/comunes/Migas.jsx';
-import { TEMAS_SOPORTE } from '../../servicios/soporte.js';
 
 export default function Soporte({ usuario }) {
-  const [preguntaRapida, setPreguntaRapida] = useState(null);
   const formulario = useRef(null);
 
   function abrirFormulario() {
@@ -14,17 +11,6 @@ export default function Soporte({ usuario }) {
     setTimeout(() => {
       formulario.current?.querySelector('input')?.focus();
     }, 450);
-  }
-
-  function consultarTema(tema) {
-    setPreguntaRapida({
-      faq: tema.faq,
-      token: `${tema.faq.id}-${Date.now()}`,
-    });
-    document.getElementById('chatSoporte')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
   }
 
   return <main className="contenedor seccion paginaSoporte">
@@ -61,7 +47,6 @@ export default function Soporte({ usuario }) {
       <section className="panel panelSoporteChat" id="chatSoporte">
         <ChatSoporte
           usuario={usuario}
-          preguntaExterna={preguntaRapida}
           onAbrirFormulario={abrirFormulario}
         />
       </section>
@@ -70,32 +55,5 @@ export default function Soporte({ usuario }) {
         <FormularioSoporte usuario={usuario} />
       </section>
     </div>
-
-    <section className="soporteTemas" aria-labelledby="titulo-temas-soporte">
-      <div className="seccionTitulo">
-        <div>
-          <p className="etiqueta">TEMAS FRECUENTES</p>
-          <h2 id="titulo-temas-soporte">Explora por tema</h2>
-          <p className="textoPequeno">
-            Toca un tema y el asistente responderá al instante.
-          </p>
-        </div>
-      </div>
-      <div className="soporteTemasGrid">
-        {TEMAS_SOPORTE.map((tema) => <button
-          key={tema.id}
-          type="button"
-          className="temaSoporte"
-          onClick={() => consultarTema(tema)}
-        >
-          <span className="temaSoporteIcono">
-            <IconoPanel nombre={tema.icono} tamano={22} />
-          </span>
-          <strong>{tema.titulo}</strong>
-          <small>{tema.detalle}</small>
-          <span className="temaSoporteAccion" aria-hidden="true">Preguntar →</span>
-        </button>)}
-      </div>
-    </section>
   </main>;
 }

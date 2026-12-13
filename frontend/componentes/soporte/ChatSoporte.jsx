@@ -33,11 +33,7 @@ function AvatarUsuario({ usuario }) {
   return <span className="chatAvatar usuario" aria-hidden="true">{iniciales}</span>;
 }
 
-export default function ChatSoporte({
-  usuario,
-  preguntaExterna,
-  onAbrirFormulario,
-}) {
+export default function ChatSoporte({ usuario, onAbrirFormulario }) {
   const [mensajes, setMensajes] = useState([{
     id: nuevoId(),
     autor: 'bot',
@@ -49,7 +45,6 @@ export default function ChatSoporte({
   const [texto, setTexto] = useState('');
   const [escribiendo, setEscribiendo] = useState(false);
   const fin = useRef(null);
-  const externaAnterior = useRef('');
   const temporizador = useRef(null);
 
   useEffect(() => () => clearTimeout(temporizador.current), []);
@@ -93,19 +88,6 @@ export default function ChatSoporte({
       sugerencias: relacionadasDe(faq),
     }));
   }
-
-  useEffect(() => {
-    if (!preguntaExterna) return;
-    if (preguntaExterna.faq) {
-      if (preguntaExterna.token === externaAnterior.current) return;
-      externaAnterior.current = preguntaExterna.token;
-      preguntarFaq(preguntaExterna.faq);
-      return;
-    }
-    if (preguntaExterna === externaAnterior.current) return;
-    externaAnterior.current = preguntaExterna;
-    enviar(preguntaExterna);
-  }, [preguntaExterna]);
 
   function reiniciar() {
     clearTimeout(temporizador.current);
