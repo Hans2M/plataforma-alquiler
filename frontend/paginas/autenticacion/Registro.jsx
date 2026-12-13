@@ -65,7 +65,7 @@ export default function Registro() {
     .join(' ');
   const nombresBloqueados = f.tipo_documento === 'DNI' && avisoDni?.tipo !== 'error';
   const textoAyuda = consultandoDni
-    ? 'Consultando RENIEC…'
+    ? 'Verificando documento…'
     : avisoDni
       ? avisoDni.texto
       : '';
@@ -96,7 +96,7 @@ export default function Registro() {
           setComprobanteDni(datos.comprobante_identidad || null);
           setAvisoDni({
             tipo: 'ok',
-            texto: 'DNI verificado con RENIEC. Tu cuenta quedará verificada.',
+            texto: 'DNI verificado. Tu cuenta quedará verificada.',
           });
         })
         .catch((err) => {
