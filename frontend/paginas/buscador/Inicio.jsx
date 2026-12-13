@@ -7,6 +7,7 @@ import IconoPanel from '../../componentes/comunes/IconosPanel.jsx';
 import SelectorUbigeo from '../../componentes/ubigeo/SelectorUbigeo.jsx';
 import { get } from '../../servicios/api.js';
 import { useCatalogosAlojamiento } from '../../servicios/catalogos.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 const VACIO = {
   departamento_id: '',
@@ -65,6 +66,7 @@ export default function Inicio({ usuario }) {
   const [paraTi, setParaTi] = useState(null);
   const [cargandoParaTi, setCargandoParaTi] = useState(false);
   const catalogos = useCatalogosAlojamiento();
+  const { t } = useI18n();
 
   async function buscar(evento, filtros = f, paginaSolicitada = 1) {
     evento?.preventDefault();
@@ -242,9 +244,9 @@ export default function Inicio({ usuario }) {
         <span className="heroOrbe heroOrbeC" />
       </div>
       <div className="contenedor">
-      <div className="etiqueta heroEntrada heroEntrada1">Encuentra tu próximo espacio</div>
-      <h1 className="heroEntrada heroEntrada2">Tu nuevo alojamiento, <em>más cerca.</em></h1>
-      <p className="heroEntrada heroEntrada3">Busca habitaciones, departamentos y casas, sin importar tu ocupación.</p>
+      <div className="etiqueta heroEntrada heroEntrada1">{t('Encuentra tu próximo espacio')}</div>
+      <h1 className="heroEntrada heroEntrada2">{t('Tu nuevo alojamiento,')} <em>{t('más cerca.')}</em></h1>
+      <p className="heroEntrada heroEntrada3">{t('Busca habitaciones, departamentos y casas, sin importar tu ocupación.')}</p>
 
       {filtrosAbiertos && <div
         className="fondoFiltros"
@@ -256,26 +258,26 @@ export default function Inicio({ usuario }) {
         className={`buscador heroEntrada heroEntrada4 ${filtrosAbiertos ? 'filtrosAbiertos' : ''}`}
         onSubmit={buscar}
         role="search"
-        aria-label="Buscar alojamientos"
+        aria-label={t('Buscar alojamientos')}
       >
         <div className="buscadorCampos">
           <label className="campoBuscador campoCompleto">
-            <span>Tipo de alojamiento</span>
+            <span>{t('Tipo de alojamiento')}</span>
             <select
-              aria-label="Tipo de alojamiento"
+              aria-label={t('Tipo de alojamiento')}
               value={f.tipo}
               onChange={e => aplicar({ tipo: e.target.value })}
             >
-              <option value="">Todos los tipos</option>
-              <option value="habitacion">Cuartos</option>
+              <option value="">{t('Todos los tipos')}</option>
+              <option value="habitacion">{t('Cuartos')}</option>
               {catalogos.tipos.filter(tipo => tipo.codigo !== 'habitacion').map((tipo) => (
-                <option key={tipo.tipo_id} value={tipo.codigo}>{tipo.nombre}</option>
+                <option key={tipo.tipo_id} value={tipo.codigo}>{t(tipo.nombre)}</option>
               ))}
             </select>
           </label>
 
           <div className="buscadorAcciones">
-            <button className="btn buscadorBoton" type="submit">Buscar</button>
+            <button className="btn buscadorBoton" type="submit">{t('Buscar')}</button>
             <button
               type="button"
               className="buscadorToggle"
@@ -284,7 +286,7 @@ export default function Inicio({ usuario }) {
               onClick={() => setFiltrosAbiertos(abiertos => !abiertos)}
             >
               <IconoPanel nombre="ajustes" tamano={17} />
-              Filtros
+              {t('Filtros')}
               {filtrosActivos > 0 && <span className="contadorFiltros">{filtrosActivos}</span>}
               <svg
                 className="chevronFiltros"
@@ -306,36 +308,36 @@ export default function Inicio({ usuario }) {
 
         <div className="buscadorFiltros" id="filtrosBuscador">
           <div className="filtrosCabecera">
-            <strong>Filtros</strong>
+            <strong>{t('Filtros')}</strong>
             <button
               type="button"
               className="cerrarFiltros"
-              aria-label="Cerrar filtros"
+              aria-label={t('Cerrar filtros')}
               onClick={() => setFiltrosAbiertos(false)}
             >×</button>
           </div>
 
           <div className="filtroGrupo filtroPrecios">
-            <span className="buscadorEtiqueta">Precio (S/)</span>
+            <span className="buscadorEtiqueta">{t('Precio (S/)')}</span>
             <div className="preciosCampos">
               <input
                 className="campoFiltro"
-                aria-label="Precio mínimo"
+                aria-label={t('Precio mínimo')}
                 type="number"
                 inputMode="decimal"
                 min="0"
-                placeholder="Mín."
+                placeholder={t('Mín.')}
                 value={f.precio_min}
                 onChange={e => cambiar('precio_min', e.target.value)}
               />
               <span className="guionPrecio" aria-hidden="true">–</span>
               <input
                 className="campoFiltro"
-                aria-label="Precio máximo"
+                aria-label={t('Precio máximo')}
                 type="number"
                 inputMode="decimal"
                 min="0"
-                placeholder="Máx."
+                placeholder={t('Máx.')}
                 value={f.precio_max}
                 onChange={e => cambiar('precio_max', e.target.value)}
               />
@@ -343,7 +345,7 @@ export default function Inicio({ usuario }) {
           </div>
 
           <div className="filtroGrupo filtroUbigeo">
-            <span className="buscadorEtiqueta">Ubicación</span>
+            <span className="buscadorEtiqueta">{t('Ubicación')}</span>
             <SelectorUbigeo
               variante="buscador"
               compacto
@@ -356,51 +358,51 @@ export default function Inicio({ usuario }) {
           </div>
 
           <label className="filtroGrupo filtroGenero">
-            <span className="buscadorEtiqueta">Género aceptado</span>
+            <span className="buscadorEtiqueta">{t('Género aceptado')}</span>
             <select
-              aria-label="Género aceptado"
+              aria-label={t('Género aceptado')}
               value={f.genero_aceptado}
               onChange={e => aplicar({ genero_aceptado: e.target.value })}
             >
-              <option value="">Cualquiera</option>
-              <option value="femenino">Acepta damas</option>
-              <option value="masculino">Acepta varones</option>
-              <option value="mixto">Mixto</option>
+              <option value="">{t('Cualquiera')}</option>
+              <option value="femenino">{t('Acepta damas')}</option>
+              <option value="masculino">{t('Acepta varones')}</option>
+              <option value="mixto">{t('Mixto')}</option>
             </select>
           </label>
 
           <label className="filtroGrupo filtroPublico">
-            <span className="buscadorEtiqueta">Público</span>
+            <span className="buscadorEtiqueta">{t('Público')}</span>
             <select
-              aria-label="Público objetivo"
+              aria-label={t('Público objetivo')}
               value={f.publico_objetivo}
               onChange={e => aplicar({ publico_objetivo: e.target.value })}
             >
-              <option value="">Todos</option>
-              <option value="estudiantes">Estudiantes</option>
-              <option value="trabajadores">Trabajadores</option>
-              <option value="familias">Familias</option>
+              <option value="">{t('Todos')}</option>
+              <option value="estudiantes">{t('Estudiantes')}</option>
+              <option value="trabajadores">{t('Trabajadores')}</option>
+              <option value="familias">{t('Familias')}</option>
             </select>
           </label>
 
           <label className="filtroGrupo filtroComodidad">
-            <span className="buscadorEtiqueta">Comodidad</span>
+            <span className="buscadorEtiqueta">{t('Comodidad')}</span>
             <select
-              aria-label="Comodidad"
+              aria-label={t('Comodidad')}
               value={f.comodidad_id}
               onChange={e => aplicar({ comodidad_id: e.target.value })}
             >
-              <option value="">Cualquiera</option>
+              <option value="">{t('Cualquiera')}</option>
               {catalogos.comodidades.map((comodidad) => (
                 <option key={comodidad.comodidad_id} value={comodidad.comodidad_id}>
-                  {comodidad.nombre}
+                  {t(comodidad.nombre)}
                 </option>
               ))}
             </select>
           </label>
 
           <div className="filtroGrupo filtroPublicado">
-            <span className="buscadorEtiqueta" id="etiquetaPublicado">Publicado</span>
+            <span className="buscadorEtiqueta" id="etiquetaPublicado">{t('Publicado')}</span>
             <div className="chipsFecha" role="group" aria-labelledby="etiquetaPublicado">
               {FECHAS.map(([valor, etiqueta]) => <button
                 key={valor || 'todas'}
@@ -408,25 +410,25 @@ export default function Inicio({ usuario }) {
                 className={`chipFiltro ${f.dias === valor ? 'activo' : ''}`}
                 aria-pressed={f.dias === valor}
                 onClick={() => aplicar({ dias: valor })}
-              >{etiqueta}</button>)}
+              >{t(etiqueta)}</button>)}
             </div>
           </div>
 
           <label className="filtroGrupo filtroOrden">
-            <span className="buscadorEtiqueta">Ordenar por</span>
+            <span className="buscadorEtiqueta">{t('Ordenar por')}</span>
             <select
-              aria-label="Ordenar por"
+              aria-label={t('Ordenar por')}
               value={f.orden}
               onChange={e => aplicar({ orden: e.target.value })}
             >
               {ORDENES.map(([valor, etiqueta]) => (
-                <option key={valor} value={valor}>{etiqueta}</option>
+                <option key={valor} value={valor}>{t(etiqueta)}</option>
               ))}
             </select>
           </label>
 
           <button type="button" className="limpiarFiltros" onClick={limpiar}>
-            Limpiar filtros
+            {t('Limpiar filtros')}
           </button>
 
           <div className="pieFiltros">
@@ -435,7 +437,7 @@ export default function Inicio({ usuario }) {
               className="btn ancho aplicarFiltros"
               onClick={() => setFiltrosAbiertos(false)}
             >
-              Ver resultados
+              {t('Ver resultados')}
             </button>
           </div>
         </div>
@@ -446,16 +448,16 @@ export default function Inicio({ usuario }) {
       <section className="contenedor seccionParaTi revelarInicio">
         <div className="seccionTitulo">
           <div>
-            <p className="etiqueta">PARA TI</p>
-            <h2>Recomendado según tu perfil</h2>
+            <p className="etiqueta">{t('PARA TI')}</p>
+            <h2>{t('Recomendado según tu perfil')}</h2>
           </div>
           {paraTi?.personalizado && (
-            <Link className="enlacePerfil" to="/companeros">Editar mi perfil</Link>
+            <Link className="enlacePerfil" to="/companeros">{t('Editar mi perfil')}</Link>
           )}
         </div>
 
         {cargandoParaTi
-          ? <p>Cargando recomendaciones…</p>
+          ? <p>{t('Cargando recomendaciones…')}</p>
           : paraTi.personalizado
             ? paraTi.recomendaciones.length
               ? <div className="rejilla rejillaAnimada">
@@ -469,14 +471,14 @@ export default function Inicio({ usuario }) {
                 ))}
               </div>
               : <div className="vacio">
-                <p>Todavía no hay publicaciones compatibles con tu perfil. El catálogo completo sigue abajo para que lo explores.</p>
+                <p>{t('Todavía no hay publicaciones compatibles con tu perfil. El catálogo completo sigue abajo para que lo explores.')}</p>
               </div>
             : <div className="avisoCatalogo">
               <div>
-                <strong>Completa tu perfil de convivencia</strong>
-                <p>Con tu presupuesto, distrito y preferencias ordenamos las publicaciones según lo que buscas.</p>
+                <strong>{t('Completa tu perfil de convivencia')}</strong>
+                <p>{t('Con tu presupuesto, distrito y preferencias ordenamos las publicaciones según lo que buscas.')}</p>
               </div>
-              <Link className="btn secundario" to="/companeros">Completar perfil</Link>
+              <Link className="btn secundario" to="/companeros">{t('Completar perfil')}</Link>
             </div>}
       </section>
     )}
@@ -484,13 +486,13 @@ export default function Inicio({ usuario }) {
     <section className="contenedor seccion revelarInicio">
       <div className="seccionTitulo">
         <div>
-          <p className="etiqueta">ALOJAMIENTOS</p>
-          <h2>{hayFiltros ? 'Resultados de tu búsqueda' : 'Espacios disponibles'}</h2>
+          <p className="etiqueta">{t('ALOJAMIENTOS')}</p>
+          <h2>{t(hayFiltros ? 'Resultados de tu búsqueda' : 'Espacios disponibles')}</h2>
         </div>
         <p className="resultadosConteo" aria-live="polite">
           {cargando && !items.length
-            ? 'Buscando…'
-            : <><strong>{total}</strong> {total === 1 ? 'espacio' : 'espacios'}</>}
+            ? t('Buscando…')
+            : <><strong>{total}</strong> {t(total === 1 ? 'espacio' : 'espacios')}</>}
         </p>
       </div>
 
@@ -504,13 +506,13 @@ export default function Inicio({ usuario }) {
 
       <Mensaje error={error} />
       {cargando && !items.length
-        ? <p>Cargando alojamientos…</p>
+        ? <p>{t('Cargando alojamientos…')}</p>
         : items.length
           ? <>
             <div className="rejilla rejillaAnimada">{items.map(i => <Tarjeta key={i.alojamiento_id} item={i} />)}</div>
             <div className="piePaginaCatalogo">
               <p className="textoPequeno">
-                Mostrando {items.length} de {total}
+                {t('Mostrando {n} de {total}', { n: items.length, total })}
               </p>
               {hayMas && <button
                 className="btn secundario"
@@ -518,17 +520,17 @@ export default function Inicio({ usuario }) {
                 onClick={cargarMas}
                 disabled={cargandoMas}
               >
-                {cargandoMas ? 'Cargando…' : 'Cargar más'}
+                {t(cargandoMas ? 'Cargando…' : 'Cargar más')}
               </button>}
             </div>
           </>
           : <div className="vacio">
             {hayFiltros
               ? <>
-                <p>No encontramos alojamientos con esos filtros. Prueba cambiando la ubicación o ampliando el precio.</p>
-                <button className="btn secundario" type="button" onClick={limpiar}>Limpiar filtros</button>
+                <p>{t('No encontramos alojamientos con esos filtros. Prueba cambiando la ubicación o ampliando el precio.')}</p>
+                <button className="btn secundario" type="button" onClick={limpiar}>{t('Limpiar filtros')}</button>
               </>
-              : 'Aún no hay alojamientos publicados. Los arrendadores pueden crear el primero.'}
+              : t('Aún no hay alojamientos publicados. Los arrendadores pueden crear el primero.')}
           </div>}
     </section>
   </>;

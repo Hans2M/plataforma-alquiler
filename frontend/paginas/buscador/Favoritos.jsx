@@ -5,12 +5,14 @@ import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 import Migas from '../../componentes/comunes/Migas.jsx';
 import { useFavoritos } from '../../componentes/comunes/FavoritosContexto.jsx';
 import { get } from '../../servicios/api.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 export default function Favoritos() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(true);
   const { esFavorito } = useFavoritos();
+  const { t } = useI18n();
 
   useEffect(() => {
     let vigente = true;
@@ -38,25 +40,25 @@ export default function Favoritos() {
 
     <div className="seccionTitulo">
       <div>
-        <p className="etiqueta">GUARDADOS</p>
-        <h2>Mis favoritos</h2>
+        <p className="etiqueta">{t('GUARDADOS')}</p>
+        <h2>{t('Mis favoritos')}</h2>
       </div>
       <p className="resultadosConteo" aria-live="polite">
-        <strong>{visibles.length}</strong> {visibles.length === 1 ? 'espacio' : 'espacios'}
+        <strong>{visibles.length}</strong> {t(visibles.length === 1 ? 'espacio' : 'espacios')}
       </p>
     </div>
 
     <Mensaje error={error} />
 
     {cargando
-      ? <p>Cargando tus favoritos…</p>
+      ? <p>{t('Cargando tus favoritos…')}</p>
       : visibles.length
         ? <div className="rejilla">
           {visibles.map((item) => <Tarjeta key={item.alojamiento_id} item={item} />)}
         </div>
         : <div className="vacio">
-          <p>Todavía no guardaste ningún alojamiento. Toca el corazón en una publicación para tenerla a mano.</p>
-          <Link className="btn" to="/">Explorar alojamientos</Link>
+          <p>{t('Todavía no guardaste ningún alojamiento. Toca el corazón en una publicación para tenerla a mano.')}</p>
+          <Link className="btn" to="/">{t('Explorar alojamientos')}</Link>
         </div>}
   </main>;
 }

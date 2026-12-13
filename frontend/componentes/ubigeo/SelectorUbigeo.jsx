@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { buscarDistrito } from '../../servicios/catalogos.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 /**
  * Campo desplegable propio para el buscador.
@@ -141,6 +142,7 @@ export default function SelectorUbigeo({
   invalido = false,
   descritoPor,
 }) {
+  const { t } = useI18n();
   const contenedorRef = useRef(null);
   const [abierto, setAbierto] = useState(null);
 
@@ -200,10 +202,10 @@ export default function SelectorUbigeo({
   if (buscador) {
     return <div className="selectorUbigeo selectorUbigeoBuscador" ref={contenedorRef}>
       <CampoUbigeo
-        etiqueta="Departamento"
+        etiqueta={t('Departamento')}
         valor={dep}
-        texto={departamento?.nombre || (requerido ? 'Selecciona' : 'Departamento')}
-        vacio={requerido ? 'Selecciona' : 'Todos'}
+        texto={departamento?.nombre || t(requerido ? 'Selecciona' : 'Departamento')}
+        vacio={t(requerido ? 'Selecciona' : 'Todos')}
         opciones={departamentos.map((d) => ({ valor: String(d.departamento_id), texto: d.nombre }))}
         abierto={abierto === 'dep'}
         onAbrir={() => setAbierto('dep')}
@@ -217,10 +219,10 @@ export default function SelectorUbigeo({
       />
 
       <CampoUbigeo
-        etiqueta="Provincia"
+        etiqueta={t('Provincia')}
         valor={prov}
-        texto={provincia?.nombre || (requerido ? 'Selecciona' : 'Provincia')}
-        vacio={requerido ? 'Selecciona' : 'Todas'}
+        texto={provincia?.nombre || t(requerido ? 'Selecciona' : 'Provincia')}
+        vacio={t(requerido ? 'Selecciona' : 'Todas')}
         opciones={(departamento?.provincias || []).map((p) => ({ valor: String(p.provincia_id), texto: p.nombre }))}
         deshabilitado={!departamento}
         abierto={abierto === 'prov'}
@@ -235,10 +237,10 @@ export default function SelectorUbigeo({
       />
 
       <CampoUbigeo
-        etiqueta="Distrito"
+        etiqueta={t('Distrito')}
         valor={String(distritoId || '')}
-        texto={distrito?.nombre || (requerido ? 'Selecciona' : 'Distrito')}
-        vacio={requerido ? 'Selecciona' : 'Todos'}
+        texto={distrito?.nombre || t(requerido ? 'Selecciona' : 'Distrito')}
+        vacio={t(requerido ? 'Selecciona' : 'Todos')}
         opciones={(provincia?.distritos || []).map((d) => ({ valor: String(d.distrito_id), texto: d.nombre }))}
         deshabilitado={!provincia}
         abierto={abierto === 'dist'}
@@ -256,7 +258,7 @@ export default function SelectorUbigeo({
 
   return <div className="selectorUbigeo">
     <label className={campo}>
-      <Titulo>Departamento</Titulo>
+      <Titulo>{t('Departamento')}</Titulo>
       <select
         aria-invalid={invalido || undefined}
         aria-describedby={descritoPor}
@@ -268,7 +270,7 @@ export default function SelectorUbigeo({
           distritoId: '',
         })}
       >
-        <option value="">{requerido ? 'Selecciona' : 'Todos'}</option>
+        <option value="">{t(requerido ? 'Selecciona' : 'Todos')}</option>
         {departamentos.map((d) => (
           <option key={d.departamento_id} value={d.departamento_id}>{d.nombre}</option>
         ))}
@@ -276,7 +278,7 @@ export default function SelectorUbigeo({
     </label>
 
     <label className={campo}>
-      <Titulo>Provincia</Titulo>
+      <Titulo>{t('Provincia')}</Titulo>
       <select
         aria-invalid={invalido || undefined}
         aria-describedby={descritoPor}
@@ -288,7 +290,7 @@ export default function SelectorUbigeo({
           distritoId: '',
         })}
       >
-        <option value="">{requerido ? 'Selecciona' : 'Todas'}</option>
+        <option value="">{t(requerido ? 'Selecciona' : 'Todas')}</option>
         {(departamento?.provincias || []).map((p) => (
           <option key={p.provincia_id} value={p.provincia_id}>{p.nombre}</option>
         ))}
@@ -296,7 +298,7 @@ export default function SelectorUbigeo({
     </label>
 
     <label className={campo}>
-      <Titulo>Distrito</Titulo>
+      <Titulo>{t('Distrito')}</Titulo>
       <select
         aria-invalid={invalido || undefined}
         aria-describedby={descritoPor}
@@ -305,7 +307,7 @@ export default function SelectorUbigeo({
         required={requerido}
         onChange={(e) => notificar({ distritoId: e.target.value })}
       >
-        <option value="">{requerido ? 'Selecciona' : 'Todos'}</option>
+        <option value="">{t(requerido ? 'Selecciona' : 'Todos')}</option>
         {(provincia?.distritos || []).map((d) => (
           <option key={d.distrito_id} value={d.distrito_id}>{d.nombre}</option>
         ))}

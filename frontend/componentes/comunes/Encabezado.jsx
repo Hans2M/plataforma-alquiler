@@ -2,12 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import IconoMarca from './IconoMarca.jsx';
 import IconoPanel from './IconosPanel.jsx';
+import SelectorIdioma from './SelectorIdioma.jsx';
 import { useFavoritos } from './FavoritosContexto.jsx';
 import { get } from '../../servicios/api.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 export default function Encabezado({ usuario, salir, tema, alternarTema }) {
+  const { t } = useI18n();
   const oscuro = tema === 'oscuro';
-  const etiquetaTema = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  const etiquetaTema = t(oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
   const { cantidad: favoritos } = useFavoritos();
 
   const [abierto, setAbierto] = useState(false);
@@ -69,7 +72,7 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
 
   const iniciales = (usuario?.nombre_completo || '')
     .trim().split(/\s+/).slice(0, 2).map((p) => p.charAt(0)).join('').toUpperCase();
-  const primerNombre = (usuario?.nombre_completo || '').trim().split(/\s+/)[0] || 'Mi cuenta';
+  const primerNombre = (usuario?.nombre_completo || '').trim().split(/\s+/)[0] || t('Mi cuenta');
   const insigniaAlertas = alertasSinLeer > 0;
 
   function cerrarSesion() {
@@ -80,12 +83,12 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
 
   return <header className="header">
     <div className="contenedor barra">
-      <Link className="marca" to="/" aria-label="AlojaRed, ir al inicio">
+      <Link className="marca" to="/" aria-label={t('AlojaRed, ir al inicio')}>
         <IconoMarca />
         <span className="marcaTexto">Aloja<span>Red</span></span>
       </Link>
-      <nav id="menu-principal" className={abierto ? 'abierta' : ''} aria-label="Navegación principal">
-        <NavLink to="/">Explorar</NavLink>
+      <nav id="menu-principal" className={abierto ? 'abierta' : ''} aria-label={t('Navegación principal')}>
+        <NavLink to="/">{t('Explorar')}</NavLink>
         {usuario
           ? <div className="menuUsuario" ref={contenedorUsuario}>
             <button
@@ -104,7 +107,7 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
               <span className="nombreUsuario">{primerNombre}</span>
               {insigniaAlertas && <span
                 className="contadorAlertas"
-                aria-label={`${alertasSinLeer} alertas sin leer`}
+                aria-label={t('{n} alertas sin leer', { n: alertasSinLeer })}
               >{alertasSinLeer > 9 ? '9+' : alertasSinLeer}</span>}
               <svg
                 className="chevronUsuario"
@@ -128,34 +131,34 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
                 <span>{usuario.correo}</span>
               </div>
 
-              <NavLink role="menuitem" to="/panel">Mi panel</NavLink>
+              <NavLink role="menuitem" to="/panel">{t('Mi panel')}</NavLink>
               {usuario.rol !== 'administrador' && <NavLink role="menuitem" to="/favoritos">
-                Mis favoritos
+                {t('Mis favoritos')}
                 {favoritos > 0 && <span className="contadorMenu">{favoritos > 99 ? '99+' : favoritos}</span>}
               </NavLink>}
               {usuario.rol === 'buscador' && <NavLink role="menuitem" to="/alertas">
-                Alertas
+                {t('Alertas')}
                 {insigniaAlertas && <span className="contadorMenu">{alertasSinLeer > 9 ? '9+' : alertasSinLeer}</span>}
               </NavLink>}
               {usuario.rol === 'buscador' && <NavLink role="menuitem" to="/companeros">
-                Compartir vivienda
+                {t('Compartir vivienda')}
               </NavLink>}
               {usuario.rol === 'arrendador' && <NavLink role="menuitem" to="/mis-alojamientos">
-                Mis alojamientos
+                {t('Mis alojamientos')}
               </NavLink>}
               {usuario.rol === 'administrador' && <NavLink role="menuitem" to="/administracion">
-                Administración
+                {t('Administración')}
               </NavLink>}
               <button type="button" role="menuitem" className="menuUsuarioSalir" onClick={cerrarSesion}>
-                Salir
+                {t('Salir')}
               </button>
             </div>}
           </div>
           : <>
-            <NavLink to="/ingresar">Ingresar</NavLink>
-            <Link className="btn" to="/registro">Registrarse</Link>
+            <NavLink to="/ingresar">{t('Ingresar')}</NavLink>
+            <Link className="btn" to="/registro">{t('Registrarse')}</Link>
           </>}
-        {usuario?.rol !== 'administrador' && <NavLink to="/soporte">Soporte</NavLink>}
+        {usuario?.rol !== 'administrador' && <NavLink to="/soporte">{t('Soporte')}</NavLink>}
       </nav>
       <button
         className="botonTema"
@@ -167,13 +170,14 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
       >
         <IconoPanel nombre={oscuro ? 'sol' : 'luna'} tamano={20} />
       </button>
+      <SelectorIdioma />
       <button
         ref={botonMenu}
         className="menuBoton"
         type="button"
         aria-expanded={abierto}
         aria-controls="menu-principal"
-        aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
+        aria-label={t(abierto ? 'Cerrar menú' : 'Abrir menú')}
         onClick={() => setAbierto(!abierto)}
       >
         <span /><span /><span />

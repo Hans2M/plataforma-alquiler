@@ -4781,3 +4781,78 @@ html[data-tema="claro"] .chatBurbuja {
   .heroSlide.activa { opacity: 1; transform: none; }
   .heroPuntos { display: none; }
 }
+
+/* ---------- Selector de idioma ---------- */
+.selectorIdioma {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.botonIdioma {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-sm);
+  background: var(--superficie);
+  color: var(--texto-medio);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.botonIdioma span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.botonIdioma:hover,
+.botonIdioma.abierto {
+  border-color: var(--azul-borde);
+  background: var(--azul-tinte);
+  color: var(--azul-texto);
+}
+
+.menuIdioma {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+  min-width: 160px;
+  padding: 6px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--superficie);
+  box-shadow: var(--sombra-alta);
+}
+
+.menuIdioma button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--texto-medio);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuIdioma button:hover { background: var(--azul-tinte-suave); color: var(--azul-texto); }
+.menuIdioma button.activo { background: var(--azul-tinte); color: var(--azul-texto); }
+
+@media (max-width: 900px) {
+  .selectorIdioma { margin-right: 2px; }
+}

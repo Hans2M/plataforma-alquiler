@@ -5,12 +5,14 @@ import { ProveedorFavoritos } from './componentes/comunes/FavoritosContexto.jsx'
 import Rutas from './rutas/Rutas.jsx';
 import { perfilActual, cerrarSesion } from './servicios/autenticacion.js';
 import { aplicarTema, guardarTema, temaGuardado, temaInicial } from './servicios/tema.js';
+import { useI18n } from './i18n/I18nContexto.jsx';
 
 export default function App() {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [tema, setTema] = useState(temaInicial);
   const navegar = useNavigate();
+  const { t } = useI18n();
 
   useEffect(() => {
     perfilActual()
@@ -48,7 +50,7 @@ export default function App() {
   }
 
   return <>
-    <a className="saltarContenido" href="#contenido">Saltar al contenido</a>
+    <a className="saltarContenido" href="#contenido">{t('Saltar al contenido')}</a>
     <ProveedorFavoritos usuario={usuario}>
       <Encabezado
         usuario={usuario}
@@ -58,7 +60,7 @@ export default function App() {
       />
       <div id="contenido" tabIndex={-1}>
         {cargando
-          ? <main className="contenedor seccion">Cargando sesión…</main>
+          ? <main className="contenedor seccion">{t('Cargando sesión…')}</main>
           : <Rutas usuario={usuario} alIngresar={setUsuario} />}
       </div>
     </ProveedorFavoritos>
@@ -67,13 +69,13 @@ export default function App() {
         <div className="pieMarca">
           <span className="pieNombre">AlojaRed</span>
           <span className="pieLema">
-            Encuentra tu espacio y a las personas con quienes compartirlo.
+            {t('Encuentra tu espacio y a las personas con quienes compartirlo.')}
           </span>
         </div>
         <p className="pieMeta">
-          Plataforma web de gestión y búsqueda de alojamientos
+          {t('Plataforma web de gestión y búsqueda de alojamientos')}
           <span aria-hidden="true"> · </span>
-          Proyecto académico 2026-II
+          {t('Proyecto académico 2026-II')}
         </p>
       </div>
     </footer>

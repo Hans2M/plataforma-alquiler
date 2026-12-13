@@ -2,22 +2,24 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BotonFavorito from '../comunes/BotonFavorito.jsx';
 import { precio, nombreTipo } from '../../servicios/formato.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 const FOTO_REFERENCIA = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=70';
 
-function textoPublicacion(fecha) {  if (!fecha) return '';
+function textoPublicacion(fecha, t, idioma) {  if (!fecha) return '';
   const valor = new Date(fecha);
   if (Number.isNaN(valor.getTime())) return '';
   const dias = Math.floor((Date.now() - valor.getTime()) / 86400000);
-  if (dias <= 0) return 'Publicado hoy';
-  if (dias === 1) return 'Publicado ayer';
-  if (dias < 30) return `Publicado hace ${dias} días`;
-  return `Publicado el ${valor.toLocaleDateString('es-PE', {
+  if (dias <= 0) return t('Publicado hoy');
+  if (dias === 1) return t('Publicado ayer');
+  if (dias < 30) return t('Publicado hace {dias} días', { dias });
+  return `${t('Publicado')} ${valor.toLocaleDateString(idioma === 'en' ? 'en-US' : 'es-PE', {
     day: '2-digit', month: 'short', year: 'numeric',
   })}`;
 }
 
 export default function Tarjeta({ item, puntaje = 0, motivos = [] }) {
+  const { t, idioma } = useI18n();
   const ids = Array.isArray(item.imagenes_ids) && item.imagenes_ids.length
     ? item.imagenes_ids
     : (item.imagen_principal_id ? [item.imagen_principal_id] : []);
@@ -27,7 +29,7 @@ export default function Tarjeta({ item, puntaje = 0, motivos = [] }) {
   const evitoClic = useRef(false);
   const total = fotos.length;
   const actual = Math.min(indice, Math.max(total - 1, 0));
-  const publicado = textoPublicacion(item.fecha_publicacion);
+  const publicado = textoPublicacion(item.fecha_publicacion, t, idioma);
 
   useEffect(() => {
     setIndice(0);
@@ -72,37 +74,37 @@ export default function Tarjeta({ item, puntaje = 0, motivos = [] }) {
             key={url}
             className="fotoTarjeta"
             src={url}
-            alt={`Foto ${i + 1} de ${item.titulo}`}
+            alt={t('Foto {n} de {titulo}', { n: i + 1, titulo: item.titulo })}
             loading="lazy"
           />)}
         </div>
         : <img
           className="fotoTarjeta"
           src={FOTO_REFERENCIA}
-          alt="Imagen de referencia"
+          alt={t('Imagen de referencia')}
           loading="lazy"
         />}
       <Link
         className="fotoTarjetaEnlace"
         to={`/alojamientos/${item.alojamiento_id}`}
-        aria-label={`Ver detalle de ${item.titulo}`}
+        aria-label={t('Ver detalle de {titulo}', { titulo: item.titulo })}
         onClick={alClicEnlace}
       />
       <BotonFavorito
         alojamientoId={item.alojamiento_id}
         className="favoritoTarjeta"
       />
-      <span className="chip">{nombreTipo(item)}</span>
+      <span className="chip">{t(nombreTipo(item))}</span>
       {puntaje > 0 && (
-        <span className="chipAfinidad" title="Afinidad con tu perfil de convivencia">
-          {puntaje}/100 para ti
+        <span className="chipAfinidad" title={t('Afinidad con tu perfil de convivencia')}>
+          {t('{puntaje}/100 para ti', { puntaje })}
         </span>
       )}
       {total > 1 && <>
         <button
           type="button"
           className="carruselFlecha anterior"
-          aria-label="Foto anterior"
+          aria-label={t('Foto anterior')}
           onClick={() => mover(-1)}
         >
           <span aria-hidden="true">‹</span>
@@ -110,17 +112,17 @@ export default function Tarjeta({ item, puntaje = 0, motivos = [] }) {
         <button
           type="button"
           className="carruselFlecha siguiente"
-          aria-label="Foto siguiente"
+          aria-label={t('Foto siguiente')}
           onClick={() => mover(1)}
         >
           <span aria-hidden="true">›</span>
         </button>
-        <div className="carruselPuntos" role="group" aria-label="Fotos de la publicación">
+        <div className="carruselPuntos" role="group" aria-label={t('Fotos de la publicación')}>
           {fotos.map((url, i) => <button
             key={url}
             type="button"
             className={`carruselPunto${i === actual ? ' activo' : ''}`}
-            aria-label={`Ver foto ${i + 1} de ${total}`}
+            aria-label={t('Ver foto {n} de {total}', { n: i + 1, total })}
             aria-current={i === actual ? 'true' : undefined}
             onClick={() => setIndice(i)}
           />)}
@@ -135,14 +137,14 @@ export default function Tarjeta({ item, puntaje = 0, motivos = [] }) {
       <p className="clamp">{item.descripcion}</p>
       {publicado && <p className="tarjetaFecha">{publicado}</p>}
       {motivos.length > 0 && (
-        <ul className="motivosTarjeta" aria-label="Motivos de la recomendación">
+        <ul className="motivosTarjeta" aria-label={t('Motivos de la recomendación')}>
           {motivos.slice(0, 3).map(motivo => <li key={motivo}>{motivo}</li>)}
         </ul>
       )}
       <div className="tarjetaPie">
         <strong>{precio(item.precio)}</strong>
         <Link className="verDetalle" to={`/alojamientos/${item.alojamiento_id}`}>
-          Ver detalle <span aria-hidden="true">→</span>
+          {t('Ver detalle')} <span aria-hidden="true">→</span>
         </Link>
       </div>
     </div>

@@ -3,17 +3,19 @@ import { Link } from 'react-router-dom';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 import { get, post } from '../../servicios/api.js';
 import { precio, nombreTipo } from '../../servicios/formato.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
-function fechaCorta(fecha) {
+function fechaCorta(fecha, idioma) {
   if (!fecha) return '';
   const valor = new Date(fecha);
   if (Number.isNaN(valor.getTime())) return '';
-  return valor.toLocaleDateString('es-PE', {
+  return valor.toLocaleDateString(idioma === 'en' ? 'en-US' : 'es-PE', {
     day: '2-digit', month: 'short', year: 'numeric',
   });
 }
 
 export default function Alertas() {
+  const { t, idioma } = useI18n();
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -65,11 +67,11 @@ export default function Alertas() {
   }
 
   return <main className="contenedor seccion alertasPagina">
-    <p className="etiqueta">AVISOS</p>
+    <p className="etiqueta">{t('AVISOS')}</p>
     <div className="seccionTitulo">
       <div>
-        <h1>Alertas de alojamientos</h1>
-        <p>Publicaciones nuevas que encajan con tu perfil de convivencia y presupuesto.</p>
+        <h1>{t('Alertas de alojamientos')}</h1>
+        <p>{t('Publicaciones nuevas que encajan con tu perfil de convivencia y presupuesto.')}</p>
       </div>
       {datos && datos.no_leidas > 0 && <button
         type="button"
@@ -77,29 +79,26 @@ export default function Alertas() {
         onClick={marcarTodas}
         disabled={procesando === 'todas'}
       >
-        {procesando === 'todas' ? 'Marcando…' : 'Marcar todas como leídas'}
+        {t(procesando === 'todas' ? 'Marcando…' : 'Marcar todas como leídas')}
       </button>}
     </div>
 
     <Mensaje error={error} />
 
-    {cargando && <p>Cargando alertas…</p>}
+    {cargando && <p>{t('Cargando alertas…')}</p>}
 
     {!cargando && datos && <>
       <div className="alertasResumen">
-        <span><strong>{datos.no_leidas}</strong> sin leer</span>
-        <span><strong>{datos.total}</strong> en total</span>
+        <span><strong>{datos.no_leidas}</strong> {t('sin leer')}</span>
+        <span><strong>{datos.total}</strong> {t('en total')}</span>
       </div>
 
       {datos.items.length === 0
         ? <div className="vacio">
-          <p>
-            Aún no tienes alertas. Cuando aparezca una publicación compatible con
-            tu perfil, la verás aquí.
-          </p>
+          <p>{t('Aún no tienes alertas. Cuando aparezca una publicación compatible con tu perfil, la verás aquí.')}</p>
           <div className="alertasVacioAcciones">
-            <Link className="btn secundario" to="/companeros">Revisar mi perfil</Link>
-            <Link className="btn" to="/">Explorar catálogo</Link>
+            <Link className="btn secundario" to="/companeros">{t('Revisar mi perfil')}</Link>
+            <Link className="btn" to="/">{t('Explorar catálogo')}</Link>
           </div>
         </div>
         : <div className="alertasLista">
@@ -114,29 +113,29 @@ export default function Alertas() {
             >
               <div className="alertaFoto">
                 {imagen
-                  ? <img src={imagen} alt={`Foto de ${item.titulo}`} loading="lazy" />
+                  ? <img src={imagen} alt={t('Foto de {titulo}', { titulo: item.titulo })} loading="lazy" />
                   : <span aria-hidden="true">⌂</span>}
               </div>
               <div className="alertaContenido">
                 <div className="alertaCabecera">
                   <span className={`chipEstado ${alerta.leida ? 'inactivo' : 'activo'}`}>
-                    {alerta.leida ? 'Leída' : 'Nueva'}
+                    {t(alerta.leida ? 'Leída' : 'Nueva')}
                   </span>
-                  <span className="alertaPuntaje">{alerta.puntaje}/100 de afinidad</span>
+                  <span className="alertaPuntaje">{t('{puntaje}/100 de afinidad', { puntaje: alerta.puntaje })}</span>
                 </div>
                 <h2>
                   <Link to={`/alojamientos/${item.alojamiento_id}`}>{item.titulo}</Link>
                 </h2>
                 <p className="alertaMeta">
-                  {item.distrito_completo || item.distrito} · {nombreTipo(item)} ·{' '}
-                  {precio(item.precio)} <small>/ mes</small>
+                  {item.distrito_completo || item.distrito} · {t(nombreTipo(item))} ·{' '}
+                  {precio(item.precio)} <small>{t('/ mes')}</small>
                 </p>
                 {alerta.motivos.length > 0 && <ul className="motivosTarjeta">
                   {alerta.motivos.map((motivo) => <li key={motivo}>{motivo}</li>)}
                 </ul>}
                 <div className="alertaPie">
                   <span className="textoPequeno">
-                    Recibida el {fechaCorta(alerta.creada_en)}
+                    {t('Recibida el')} {fechaCorta(alerta.creada_en, idioma)}
                   </span>
                   <div className="acciones">
                     {!alerta.leida && <button
@@ -145,10 +144,10 @@ export default function Alertas() {
                       onClick={() => marcar(alerta)}
                       disabled={procesando === alerta.alerta_id}
                     >
-                      {procesando === alerta.alerta_id ? 'Marcando…' : 'Marcar leída'}
+                      {t(procesando === alerta.alerta_id ? 'Marcando…' : 'Marcar leída')}
                     </button>}
                     <Link className="btn" to={`/alojamientos/${item.alojamiento_id}`}>
-                      Ver publicación
+                      {t('Ver publicación')}
                     </Link>
                   </div>
                 </div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import IconoPanel from '../../componentes/comunes/IconosPanel.jsx';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 import { del, subir } from '../../servicios/api.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 const PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
 const TAMANO_MAXIMO = 5 * 1024 * 1024;
@@ -81,6 +82,7 @@ function iniciales(nombre = '') {
 }
 
 export default function Panel({ usuario, alActualizar }) {
+  const { t } = useI18n();
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [subiendo, setSubiendo] = useState(false);
@@ -113,10 +115,10 @@ export default function Panel({ usuario, alActualizar }) {
     setError('');
     setAviso('');
     if (!PERMITIDOS.includes(archivo.type)) {
-      return setError('Elige una imagen JPG, PNG o WebP.');
+      return setError(t('Elige una imagen JPG, PNG o WebP.'));
     }
     if (archivo.size > TAMANO_MAXIMO) {
-      return setError('La imagen supera los 5 MB. Elige una más liviana.');
+      return setError(t('La imagen supera los 5 MB. Elige una más liviana.'));
     }
 
     setSubiendo(true);
@@ -124,7 +126,7 @@ export default function Panel({ usuario, alActualizar }) {
       const actualizado = await subir('/usuarios/me/foto', archivo);
       alActualizar(actualizado);
       setVersion((valor) => valor + 1);
-      avisar('Foto de perfil actualizada.');
+      avisar(t('Foto de perfil actualizada.'));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -140,7 +142,7 @@ export default function Panel({ usuario, alActualizar }) {
       const actualizado = await del('/usuarios/me/foto');
       alActualizar(actualizado);
       setVersion((valor) => valor + 1);
-      avisar('Foto de perfil eliminada.');
+      avisar(t('Foto de perfil eliminada.'));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -153,14 +155,14 @@ export default function Panel({ usuario, alActualizar }) {
       <div className="perfilAvatar">
         <span className="perfilAvatarMarco">
           {foto
-            ? <img src={foto} alt={`Foto de perfil de ${usuario.nombre_completo}`} />
+            ? <img src={foto} alt={t('Foto de perfil de {nombre}', { nombre: usuario.nombre_completo })} />
             : <span className="perfilIniciales" aria-hidden="true">{iniciales(usuario.nombre_completo)}</span>}
         </span>
         <button
           type="button"
           className="perfilAvatarBoton"
-          aria-label={foto ? 'Cambiar foto de perfil' : 'Subir foto de perfil'}
-          title={foto ? 'Cambiar foto' : 'Subir foto'}
+          aria-label={t(foto ? 'Cambiar foto de perfil' : 'Subir foto de perfil')}
+          title={t(foto ? 'Cambiar foto' : 'Subir foto')}
           onClick={() => entrada.current?.click()}
           disabled={subiendo}
         >
@@ -171,25 +173,25 @@ export default function Panel({ usuario, alActualizar }) {
           className="entradaFoto"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          aria-label="Elegir foto de perfil"
+          aria-label={t('Elegir foto de perfil')}
           onChange={subirFoto}
           disabled={subiendo}
         />
       </div>
 
       <div className="perfilDatos">
-        <p className="etiqueta">MI PANEL</p>
-        <h1 id="titulo-panel">Hola, {usuario.nombre_completo}</h1>
+        <p className="etiqueta">{t('MI PANEL')}</p>
+        <h1 id="titulo-panel">{t('Hola, {nombre}', { nombre: usuario.nombre_completo })}</h1>
         <p className="perfilCorreo">{usuario.correo}</p>
 
         <div className="perfilInsignias">
           <span className="insigniaPerfil rol">
             <IconoPanel nombre={rol.icono} tamano={16} />
-            {rol.etiqueta}
+            {t(rol.etiqueta)}
           </span>
           <span className={`insigniaPerfil ${estado.tono}`}>
             <IconoPanel nombre={estado.icono} tamano={16} />
-            {estado.etiqueta}
+            {t(estado.etiqueta)}
           </span>
         </div>
 
@@ -200,7 +202,7 @@ export default function Panel({ usuario, alActualizar }) {
             onClick={() => entrada.current?.click()}
             disabled={subiendo}
           >
-            {subiendo ? 'Guardando…' : foto ? 'Cambiar foto' : 'Subir foto'}
+            {t(subiendo ? 'Guardando…' : foto ? 'Cambiar foto' : 'Subir foto')}
           </button>
           {foto && <button
             type="button"
@@ -209,9 +211,9 @@ export default function Panel({ usuario, alActualizar }) {
             disabled={subiendo}
           >
             <IconoPanel nombre="basura" tamano={16} />
-            Quitar
+            {t('Quitar')}
           </button>}
-          <span className="textoPequeno">JPG, PNG o WebP, hasta 5 MB.</span>
+          <span className="textoPequeno">{t('JPG, PNG o WebP, hasta 5 MB.')}</span>
         </div>
 
         {error && <Mensaje error={error} />}
@@ -222,16 +224,16 @@ export default function Panel({ usuario, alActualizar }) {
     <section aria-labelledby="titulo-opciones">
       <div className="seccionTitulo opcionesTitulo">
         <div>
-          <p className="etiqueta">ACCESOS RÁPIDOS</p>
-          <h2 id="titulo-opciones">¿Qué quieres hacer hoy?</h2>
+          <p className="etiqueta">{t('ACCESOS RÁPIDOS')}</p>
+          <h2 id="titulo-opciones">{t('¿Qué quieres hacer hoy?')}</h2>
         </div>
       </div>
       <div className="rejilla opcionesPanel">
         {opciones.map((opcion) => <Link className="opcionPanel" to={opcion.ruta} key={opcion.ruta}>
           <span className="opcionPanelIcono"><IconoPanel nombre={opcion.icono} tamano={26} /></span>
-          <h3>{opcion.titulo}</h3>
-          <p>{opcion.descripcion}</p>
-          <span className="opcionPanelEnlace" aria-hidden="true">Abrir sección <span>→</span></span>
+          <h3>{t(opcion.titulo)}</h3>
+          <p>{t(opcion.descripcion)}</p>
+          <span className="opcionPanelEnlace" aria-hidden="true">{t('Abrir sección')} <span>→</span></span>
         </Link>)}
       </div>
     </section>

@@ -2,8 +2,10 @@ import React, { useRef } from 'react';
 import ChatSoporte from '../../componentes/soporte/ChatSoporte.jsx';
 import FormularioSoporte from '../../componentes/soporte/FormularioSoporte.jsx';
 import Migas from '../../componentes/comunes/Migas.jsx';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 export default function Soporte({ usuario }) {
+  const { t } = useI18n();
   const formulario = useRef(null);
 
   function abrirFormulario() {
@@ -18,22 +20,18 @@ export default function Soporte({ usuario }) {
 
     <section className="soporteHero">
       <div className="soporteHeroTexto">
-        <p className="etiqueta">CENTRO DE AYUDA</p>
-        <h1>Estamos para ayudarte</h1>
-        <p>
-          Resuelve tus dudas al instante con el asistente virtual o envía tu
-          caso al equipo. También puedes escribirnos si necesitas revisar una
-          situación personal.
-        </p>
+        <p className="etiqueta">{t('CENTRO DE AYUDA')}</p>
+        <h1>{t('Estamos para ayudarte')}</h1>
+        <p>{t('Resuelve tus dudas al instante con el asistente virtual o envía tu caso al equipo. También puedes escribirnos si necesitas revisar una situación personal.')}</p>
         <div className="soporteIndicadores">
-          <span><strong>24 h</strong> respuesta promedio</span>
-          <span><strong>100%</strong> gratuito</span>
-          <span><strong>Privado</strong> tus datos protegidos</span>
+          <span><strong>24 h</strong> {t('respuesta promedio')}</span>
+          <span><strong>100%</strong> {t('gratuito')}</span>
+          <span><strong>{t('Privado')}</strong> {t('tus datos protegidos')}</span>
         </div>
       </div>
       <div className="soporteHeroArte" aria-hidden="true">
-        <span className="soporteBurbuja uno">¿Cómo publico?</span>
-        <span className="soporteBurbuja dos">¿Cómo contacto?</span>
+        <span className="soporteBurbuja uno">{t('¿Cómo publico?')}</span>
+        <span className="soporteBurbuja dos">{t('¿Cómo contacto?')}</span>
         <span className="soporteHeroIcono">
           <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />

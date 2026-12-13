@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import IconoMarca from '../comunes/IconoMarca.jsx';
 import IconoPanel from '../comunes/IconosPanel.jsx';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 const BENEFICIOS = [
   {
@@ -22,6 +23,7 @@ const BENEFICIOS = [
 ];
 
 export default function MarcoAutenticacion({ children, variante = 'ingresar' }) {
+  const { t } = useI18n();
   const esRegistro = variante === 'registro';
 
   return <main className="paginaAuth">
@@ -29,18 +31,18 @@ export default function MarcoAutenticacion({ children, variante = 'ingresar' }) 
       <section className="marcoAutenticacion">
         <aside className="ladoMarcaAuth">
           <span className="brilloAuth" aria-hidden="true" />
-          <Link className="marcaAuth" to="/" aria-label="AlojaRed, volver al inicio">
+          <Link className="marcaAuth" to="/" aria-label={t('AlojaRed, volver al inicio')}>
             <IconoMarca />
             <span className="marcaTexto">Aloja<span>Red</span></span>
           </Link>
 
           <div className="textoMarcaAuth">
             <h2>{esRegistro
-              ? 'Tu próximo hogar empieza aquí.'
-              : 'Tu espacio te está esperando.'}</h2>
+              ? t('Tu próximo hogar empieza aquí.')
+              : t('Tu espacio te está esperando.')}</h2>
             <p>{esRegistro
-              ? 'Crea tu cuenta y conecta con arrendadores y compañeros de forma segura.'
-              : 'Ingresa para revisar tus contactos, tu perfil y las publicaciones que te interesan.'}</p>
+              ? t('Crea tu cuenta y conecta con arrendadores y compañeros de forma segura.')
+              : t('Ingresa para revisar tus contactos, tu perfil y las publicaciones que te interesan.')}</p>
           </div>
 
           <ul className="beneficiosAuth">
@@ -55,7 +57,7 @@ export default function MarcoAutenticacion({ children, variante = 'ingresar' }) 
 
           <p className="selloAuth">
             <IconoPanel nombre="escudo" tamano={16} />
-            Identidad verificada y datos protegidos
+            {t('Identidad verificada y datos protegidos')}
           </p>
 
           <span className="ilustracionAuth" aria-hidden="true">

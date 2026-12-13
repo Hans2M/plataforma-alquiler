@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Mensaje from '../comunes/Mensaje.jsx';
 import { post } from '../../servicios/api.js';
 import { CATEGORIAS_SOPORTE } from '../../servicios/soporte.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 const VACIO = {
   nombre: '',
@@ -12,6 +13,7 @@ const VACIO = {
 };
 
 export default function FormularioSoporte({ usuario }) {
+  const { t } = useI18n();
   const [datos, setDatos] = useState({
     ...VACIO,
     nombre: usuario?.nombre_completo || '',
@@ -39,7 +41,7 @@ export default function FormularioSoporte({ usuario }) {
     evento.preventDefault();
     setError('');
     if (datos.mensaje.trim().length < 10) {
-      return setError('Cuéntanos un poco más: el mensaje debe tener al menos 10 caracteres.');
+      return setError(t('Cuéntanos un poco más: el mensaje debe tener al menos 10 caracteres.'));
     }
     setEnviando(true);
     try {
@@ -66,14 +68,13 @@ export default function FormularioSoporte({ usuario }) {
   if (ticket) {
     return <section className="soporteExito" role="status" aria-live="polite">
       <span className="soporteExitoIcono" aria-hidden="true">✓</span>
-      <h3>Mensaje recibido</h3>
+      <h3>{t('Mensaje recibido')}</h3>
       <p>
-        Tu consulta quedó registrada con el código
-        {' '}<strong>{ticket.codigo}</strong>. El equipo de soporte
-        responderá al correo indicado.
+        {t('Tu consulta quedó registrada con el código')}
+        {' '}<strong>{ticket.codigo}</strong>. {t('El equipo de soporte responderá al correo indicado.')}
       </p>
       <button className="btn secundario" type="button" onClick={() => setTicket(null)}>
-        Enviar otra consulta
+        {t('Enviar otra consulta')}
       </button>
     </section>;
   }
@@ -87,17 +88,15 @@ export default function FormularioSoporte({ usuario }) {
         </svg>
       </span>
       <div>
-        <h3>Escríbenos</h3>
-        <p className="textoPequeno">
-          Para casos personales, consultas que requieran revisión o sugerencias.
-        </p>
+        <h3>{t('Escríbenos')}</h3>
+        <p className="textoPequeno">{t('Para casos personales, consultas que requieran revisión o sugerencias.')}</p>
       </div>
     </div>
 
     <Mensaje error={error} />
 
     <div className="filaAuth">
-      <label>Nombre completo
+      <label>{t('Nombre completo')}
         <input
           id="soporte-nombre"
           required
@@ -108,7 +107,7 @@ export default function FormularioSoporte({ usuario }) {
           onChange={(e) => cambiar('nombre', e.target.value)}
         />
       </label>
-      <label>Correo electrónico
+      <label>{t('Correo electrónico')}
         <input
           id="soporte-correo"
           required
@@ -121,49 +120,46 @@ export default function FormularioSoporte({ usuario }) {
       </label>
     </div>
 
-    <label>Categoría
+    <label>{t('Categoría')}
       <select
         id="soporte-categoria"
         value={datos.categoria}
         onChange={(e) => cambiar('categoria', e.target.value)}
       >
-        {CATEGORIAS_SOPORTE.map(([valor, etiqueta]) => <option key={valor} value={valor}>{etiqueta}</option>)}
+        {CATEGORIAS_SOPORTE.map(([valor, etiqueta]) => <option key={valor} value={valor}>{t(etiqueta)}</option>)}
       </select>
     </label>
 
-    <label>Asunto
+    <label>{t('Asunto')}
       <input
         id="soporte-asunto"
         required
         minLength={3}
         maxLength={150}
-        placeholder="Resumen de tu consulta"
+        placeholder={t('Resumen de tu consulta')}
         value={datos.asunto}
         onChange={(e) => cambiar('asunto', e.target.value)}
       />
     </label>
 
-    <label>Mensaje
+    <label>{t('Mensaje')}
       <textarea
         id="soporte-mensaje"
         required
         rows={6}
         minLength={10}
         maxLength={2000}
-        placeholder="Cuéntanos qué necesitas, qué pasó y qué esperabas que ocurriera."
+        placeholder={t('Cuéntanos qué necesitas, qué pasó y qué esperabas que ocurriera.')}
         value={datos.mensaje}
         onChange={(e) => cambiar('mensaje', e.target.value)}
       />
       <span className="soporteContador">{datos.mensaje.length}/2000</span>
     </label>
 
-    <p className="soportePrivacidad">
-      Al enviar aceptas que el equipo de AlojaRed use estos datos únicamente
-      para responder tu consulta. No compartas contraseñas ni códigos.
-    </p>
+    <p className="soportePrivacidad">{t('Al enviar aceptas que el equipo de AlojaRed use estos datos únicamente para responder tu consulta. No compartas contraseñas ni códigos.')}</p>
 
     <button className="btn ancho" type="submit" disabled={enviando}>
-      {enviando ? 'Enviando…' : 'Enviar mensaje al equipo'}
+      {t(enviando ? 'Enviando…' : 'Enviar mensaje al equipo')}
     </button>
   </form>;
 }

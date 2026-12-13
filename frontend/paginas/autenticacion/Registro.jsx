@@ -5,6 +5,7 @@ import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 import MarcoAutenticacion from '../../componentes/autenticacion/MarcoAutenticacion.jsx';
 import IconoPanel from '../../componentes/comunes/IconosPanel.jsx';
 import IconoOjo from '../../componentes/comunes/IconoOjo.jsx';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 const DOCUMENTOS = {
   DNI: { etiqueta: 'DNI', longitud: 8, mensaje: 'El DNI debe tener exactamente 8 dígitos.', patron: /^\d{8}$/ },
@@ -25,22 +26,23 @@ const inicial = {
   confirmacion: '',
 };
 
-function validar(f, rol) {
-  if (f.nombres.trim().length < 2) return 'Ingresa tus nombres.';
-  if (f.apellido_paterno.trim().length < 2) return 'Ingresa tu apellido paterno.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo.trim())) return 'Ingresa un correo electrónico válido.';
+function validar(f, rol, t) {
+  if (f.nombres.trim().length < 2) return t('Ingresa tus nombres.');
+  if (f.apellido_paterno.trim().length < 2) return t('Ingresa tu apellido paterno.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo.trim())) return t('Ingresa un correo electrónico válido.');
   if (!/^\d{9}$/.test(f.telefono)) {
-    return 'El teléfono debe tener 9 dígitos (celular para WhatsApp).';
+    return t('El teléfono debe tener 9 dígitos (celular para WhatsApp).');
   }
   const documento = DOCUMENTOS[f.tipo_documento];
-  if (!documento.patron.test(f.numero_documento)) return documento.mensaje;
-  if (rol === 'arrendador' && !/^\d{11}$/.test(f.ruc)) return 'El RUC debe tener exactamente 11 dígitos.';
-  if (f.contrasena.length < 10) return 'La contraseña debe tener al menos 10 caracteres.';
-  if (f.contrasena !== f.confirmacion) return 'Las contraseñas no coinciden.';
+  if (!documento.patron.test(f.numero_documento)) return t(documento.mensaje);
+  if (rol === 'arrendador' && !/^\d{11}$/.test(f.ruc)) return t('El RUC debe tener exactamente 11 dígitos.');
+  if (f.contrasena.length < 10) return t('La contraseña debe tener al menos 10 caracteres.');
+  if (f.contrasena !== f.confirmacion) return t('Las contraseñas no coinciden.');
   return '';
 }
 
 export default function Registro() {
+  const { t } = useI18n();
   const [rol, setRol] = useState('buscador');
   const [f, setF] = useState(inicial);
   const [error, setError] = useState('');
@@ -65,7 +67,7 @@ export default function Registro() {
     .join(' ');
   const nombresBloqueados = f.tipo_documento === 'DNI' && avisoDni?.tipo !== 'error';
   const textoAyuda = consultandoDni
-    ? 'Verificando documento…'
+    ? t('Verificando documento…')
     : avisoDni
       ? avisoDni.texto
       : '';
@@ -96,7 +98,7 @@ export default function Registro() {
           setComprobanteDni(datos.comprobante_identidad || null);
           setAvisoDni({
             tipo: 'ok',
-            texto: 'DNI verificado. Tu cuenta quedará verificada.',
+            texto: t('DNI verificado. Tu cuenta quedará verificada.'),
           });
         })
         .catch((err) => {
@@ -124,13 +126,13 @@ export default function Registro() {
     }
     let activo = true;
     const temporizador = setTimeout(() => {
-      setCorreoAviso({ tipo: 'consultando', texto: 'Verificando correo…' });
+      setCorreoAviso({ tipo: 'consultando', texto: t('Verificando correo…') });
       get(`/autenticacion/correo-disponible?correo=${encodeURIComponent(correo)}`)
         .then((datos) => {
           if (!activo) return;
           setCorreoAviso({
             tipo: datos.disponible ? 'ok' : 'error',
-            texto: datos.mensaje,
+            texto: t(datos.mensaje),
           });
         })
         .catch(() => {
@@ -180,12 +182,12 @@ export default function Registro() {
     e.preventDefault();
     setError('');
     setCorrecto('');
-    if (consultandoDni) return setError('Espera a que terminemos de consultar tu DNI.');
-    const problema = validar(f, rol);
+    if (consultandoDni) return setError(t('Espera a que terminemos de consultar tu DNI.'));
+    const problema = validar(f, rol, t);
     if (problema) return setError(problema);
     if (correoAviso?.tipo === 'error') return setError(correoAviso.texto);
     if (correoAviso?.tipo === 'consultando') {
-      return setError('Espera a que terminemos de verificar tu correo.');
+      return setError(t('Espera a que terminemos de verificar tu correo.'));
     }
     setEnviando(true);
     try {
@@ -205,7 +207,7 @@ export default function Registro() {
         datos.ruc = f.ruc;
       }
       await post('/autenticacion/registro/' + rol, datos);
-      setCorrecto('Cuenta creada. Ahora puedes ingresar.');
+      setCorrecto(t('Cuenta creada. Ahora puedes ingresar.'));
       setTimeout(() => navegar('/ingresar'), 900);
     } catch (err) {
       setError(err.message);
@@ -216,30 +218,30 @@ export default function Registro() {
 
   return <MarcoAutenticacion variante="registro">
     <header className="cabeceraAuth">
-      <p className="etiqueta">ÚNETE A LA PLATAFORMA</p>
-      <h1>Crear una cuenta</h1>
-      <p>Publica o encuentra alojamiento con contacto seguro y verificado.</p>
+      <p className="etiqueta">{t('ÚNETE A LA PLATAFORMA')}</p>
+      <h1>{t('Crear una cuenta')}</h1>
+      <p>{t('Publica o encuentra alojamiento con contacto seguro y verificado.')}</p>
     </header>
 
     <Mensaje error={error} correcto={correcto} />
 
     <form className="formAuth" onSubmit={enviar} noValidate>
       <fieldset className="grupoRol">
-        <legend>Tipo de cuenta</legend>
+        <legend>{t('Tipo de cuenta')}</legend>
         <div className="rolesAuth">
           <label className={`rolAuth ${rol === 'buscador' ? 'activo' : ''}`}>
             <input
               type="radio"
               name="rol"
               value="buscador"
-              aria-label="Buscador de alojamiento"
+              aria-label={t('Buscador de alojamiento')}
               checked={rol === 'buscador'}
               onChange={() => cambiarRol('buscador')}
             />
             <span className="rolIcono"><IconoPanel nombre="buscar" tamano={20} /></span>
             <span className="rolTexto">
-              <strong>Busco alojamiento</strong>
-              <small>Habitaciones, departamentos y compañeros.</small>
+              <strong>{t('Busco alojamiento')}</strong>
+              <small>{t('Habitaciones, departamentos y compañeros.')}</small>
             </span>
             <span className="rolMarca" aria-hidden="true" />
           </label>
@@ -249,14 +251,14 @@ export default function Registro() {
               type="radio"
               name="rol"
               value="arrendador"
-              aria-label="Arrendador"
+              aria-label={t('Arrendador')}
               checked={rol === 'arrendador'}
               onChange={() => cambiarRol('arrendador')}
             />
             <span className="rolIcono"><IconoPanel nombre="casa" tamano={20} /></span>
             <span className="rolTexto">
-              <strong>Ofrezco alojamiento</strong>
-              <small>Publica y recibe contactos por WhatsApp.</small>
+              <strong>{t('Ofrezco alojamiento')}</strong>
+              <small>{t('Publica y recibe contactos por WhatsApp.')}</small>
             </span>
             <span className="rolMarca" aria-hidden="true" />
           </label>
@@ -264,10 +266,10 @@ export default function Registro() {
       </fieldset>
 
       <div className="seccionAuth">
-        <h2>Documento de identidad</h2>
+        <h2>{t('Documento de identidad')}</h2>
 
         <div className="filaAuth">
-          <label>Tipo de documento
+          <label>{t('Tipo de documento')}
             <select
               value={f.tipo_documento}
               onChange={e => {
@@ -279,12 +281,12 @@ export default function Registro() {
               }}
             >
               <option value="DNI">DNI</option>
-              <option value="CE">Carné de extranjería</option>
-              <option value="PASAPORTE">Pasaporte</option>
+              <option value="CE">{t('Carné de extranjería')}</option>
+              <option value="PASAPORTE">{t('Pasaporte')}</option>
             </select>
           </label>
 
-          <label>Número de {documento.etiqueta}
+          <label>{t('Número de documento')}
             <input
               required
               inputMode={f.tipo_documento === 'PASAPORTE' ? 'text' : 'numeric'}
@@ -301,7 +303,7 @@ export default function Registro() {
               >
                 {textoAyuda}
                 {f.tipo_documento === 'DNI' && avisoDni?.tipo === 'error' && !consultandoDni && (
-                  <> <button type="button" className="enlaceAviso" onClick={reintentarDni}>Reintentar</button></>
+                  <> <button type="button" className="enlaceAviso" onClick={reintentarDni}>{t('Reintentar')}</button></>
                 )}
               </span>
             )}
@@ -310,42 +312,42 @@ export default function Registro() {
       </div>
 
       <div className="seccionAuth">
-        <h2>Nombres y apellidos</h2>
+        <h2>{t('Nombres y apellidos')}</h2>
 
-        <label>Nombres
+        <label>{t('Nombres')}
           <input
             required
             readOnly={nombresBloqueados}
             autoComplete="given-name"
             maxLength={80}
             id="registro-nombres"
-            placeholder={nombresBloqueados ? 'Se completa con tu DNI' : 'Tus nombres'}
+            placeholder={nombresBloqueados ? t('Se completa con tu DNI') : t('Tus nombres')}
             value={f.nombres}
             onChange={e => cambiar('nombres', e.target.value)}
           />
         </label>
 
         <div className="filaAuth">
-          <label>Apellido paterno
+          <label>{t('Apellido paterno')}
             <input
               required
               readOnly={nombresBloqueados}
               autoComplete="family-name"
               maxLength={80}
               id="registro-apellido-paterno"
-              placeholder={nombresBloqueados ? 'Se completa con tu DNI' : 'Tu apellido paterno'}
+              placeholder={nombresBloqueados ? t('Se completa con tu DNI') : t('Tu apellido paterno')}
               value={f.apellido_paterno}
               onChange={e => cambiar('apellido_paterno', e.target.value)}
             />
           </label>
 
-          <label>Apellido materno
+          <label>{t('Apellido materno')}
             <input
               readOnly={nombresBloqueados}
               autoComplete="family-name"
               maxLength={80}
               id="registro-apellido-materno"
-              placeholder={nombresBloqueados ? 'Se completa con tu DNI' : 'Tu apellido materno'}
+              placeholder={nombresBloqueados ? t('Se completa con tu DNI') : t('Tu apellido materno')}
               value={f.apellido_materno}
               onChange={e => cambiar('apellido_materno', e.target.value)}
             />
@@ -354,10 +356,10 @@ export default function Registro() {
       </div>
 
       <div className="seccionAuth">
-        <h2>Datos de contacto</h2>
+        <h2>{t('Datos de contacto')}</h2>
 
         <div className="filaAuth">
-          <label>Correo electrónico
+          <label>{t('Correo electrónico')}
             <input required type="email" autoComplete="email" inputMode="email" maxLength={180} id="registro-correo" placeholder="tucorreo@gmail.com" value={f.correo} onChange={e => cambiar('correo', e.target.value)} />
             {correoAviso && <span
               className={`ayudaCampo ${correoAviso.tipo === 'ok' ? 'ayudaExito' : correoAviso.tipo === 'error' ? 'ayudaError' : ''}`}
@@ -365,7 +367,7 @@ export default function Registro() {
             >{correoAviso.texto}</span>}
           </label>
 
-          <label>Teléfono / WhatsApp (obligatorio)
+          <label>{t('Teléfono / WhatsApp (obligatorio)')}
             <input
               required
               type="tel"
@@ -378,23 +380,23 @@ export default function Registro() {
               onChange={e => cambiar('telefono', e.target.value)}
             />
             <span className="ayudaCampo">
-              9 dígitos, celular para WhatsApp.
+              {t('9 dígitos, celular para WhatsApp.')}
             </span>
           </label>
         </div>
 
-        {esArrendador && <label>RUC
+        {esArrendador && <label>{t('RUC')}
           <input required inputMode="numeric" id="registro-ruc" autoComplete="off" placeholder="20123456789" maxLength={11} value={f.ruc} onChange={e => cambiar('ruc', e.target.value)} />
-          <span className="ayudaCampo">11 dígitos. Obligatorio para publicar alojamientos.</span>
+          <span className="ayudaCampo">{t('11 dígitos. Obligatorio para publicar alojamientos.')}</span>
         </label>}
       </div>
 
       <div className="seccionAuth">
-        <h2>Seguridad</h2>
+        <h2>{t('Seguridad')}</h2>
 
         <div className="filaAuth">
           <div className="campoConEtiqueta">
-            <label htmlFor="registro-contrasena">Contraseña</label>
+            <label htmlFor="registro-contrasena">{t('Contraseña')}</label>
             <span className="campoClave">
               <input
                 required
@@ -403,7 +405,7 @@ export default function Registro() {
                 minLength={10}
                 maxLength={128}
                 id="registro-contrasena"
-                placeholder="Mínimo 10 caracteres"
+                placeholder={t('Mínimo 10 caracteres')}
                 className={coinciden ? 'coincide' : noCoinciden ? 'noCoincide' : ''}
                 value={f.contrasena}
                 onChange={e => cambiar('contrasena', e.target.value)}
@@ -411,17 +413,17 @@ export default function Registro() {
               <button
                 type="button"
                 className="botonVer"
-                aria-label={verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-label={t(verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña')}
                 aria-pressed={verContrasena}
-                title={verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                title={t(verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña')}
                 onClick={e => { e.preventDefault(); setVerContrasena(v => !v); }}
               ><IconoOjo abierto={verContrasena} /></button>
             </span>
-            <span className="ayudaCampo">Mínimo 10 caracteres.</span>
+            <span className="ayudaCampo">{t('Mínimo 10 caracteres.')}</span>
           </div>
 
           <div className="campoConEtiqueta">
-            <label htmlFor="registro-confirmacion">Repetir contraseña</label>
+            <label htmlFor="registro-confirmacion">{t('Repetir contraseña')}</label>
             <span className="campoClave">
               <input
                 required
@@ -430,7 +432,7 @@ export default function Registro() {
                 minLength={10}
                 maxLength={128}
                 id="registro-confirmacion"
-                placeholder="Repite tu contraseña"
+                placeholder={t('Repite tu contraseña')}
                 className={coinciden ? 'coincide' : noCoinciden ? 'noCoincide' : ''}
                 value={f.confirmacion}
                 onChange={e => cambiar('confirmacion', e.target.value)}
@@ -438,26 +440,26 @@ export default function Registro() {
               <button
                 type="button"
                 className="botonVer"
-                aria-label={verConfirmacion ? 'Ocultar repetición de contraseña' : 'Mostrar repetición de contraseña'}
+                aria-label={t(verConfirmacion ? 'Ocultar repetición de contraseña' : 'Mostrar repetición de contraseña')}
                 aria-pressed={verConfirmacion}
-                title={verConfirmacion ? 'Ocultar repetición de contraseña' : 'Mostrar repetición de contraseña'}
+                title={t(verConfirmacion ? 'Ocultar repetición de contraseña' : 'Mostrar repetición de contraseña')}
                 onClick={e => { e.preventDefault(); setVerConfirmacion(v => !v); }}
               ><IconoOjo abierto={verConfirmacion} /></button>
             </span>
-            {coinciden && <span className="ayudaCampo ayudaExito">✓ Las contraseñas coinciden.</span>}
-            {noCoinciden && <span className="ayudaCampo ayudaError">Las contraseñas aún no coinciden.</span>}
+            {coinciden && <span className="ayudaCampo ayudaExito">{t('✓ Las contraseñas coinciden.')}</span>}
+            {noCoinciden && <span className="ayudaCampo ayudaError">{t('Las contraseñas aún no coinciden.')}</span>}
           </div>
         </div>
       </div>
 
       <button className="btn ancho btnAuth" type="submit" disabled={enviando || consultandoDni}>
-        {consultandoDni ? 'Consultando DNI…' : enviando ? 'Creando cuenta…' : 'Registrarme'}
+        {t(consultandoDni ? 'Consultando DNI…' : enviando ? 'Creando cuenta…' : 'Registrarme')}
         {!enviando && !consultandoDni && <span aria-hidden="true">→</span>}
       </button>
     </form>
 
     <p className="pieAuth">
-      <span>¿Ya tienes una cuenta?</span>
+      <span>{t('¿Ya tienes una cuenta?')}</span>
       <Link to="/ingresar">Iniciar sesión</Link>
     </p>
   </MarcoAutenticacion>;
