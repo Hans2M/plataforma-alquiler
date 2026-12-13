@@ -4201,9 +4201,16 @@ html[data-tema="oscuro"] .alertaFoto {
 .chatMensaje.usuario .chatBurbuja {
   border: none;
   border-radius: 14px 14px 5px 14px;
-  background: linear-gradient(135deg, #1679b8, #0d9186);
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(18, 109, 175, 0.2);
+  background: linear-gradient(135deg, #0b4f7a 0%, #0a5f63 58%, #08665c 100%);
+  color: #ffffff;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 20, 35, 0.28);
+  box-shadow: 0 8px 20px rgba(10, 70, 100, 0.28);
+}
+
+html[data-tema="claro"] .chatMensaje.usuario .chatBurbuja {
+  background: linear-gradient(135deg, #0a4b73 0%, #075a5e 58%, #075f56 100%);
+  color: #ffffff;
 }
 
 .chatHora {
@@ -4214,7 +4221,7 @@ html[data-tema="oscuro"] .alertaFoto {
   text-align: right;
 }
 
-.chatMensaje.usuario .chatHora { color: rgba(255, 255, 255, 0.72); }
+.chatMensaje.usuario .chatHora { color: rgba(255, 255, 255, 0.92); }
 
 .chatEscribiendo { display: flex; gap: 4px; align-items: center; min-height: 20px; }
 .chatEscribiendo i {
