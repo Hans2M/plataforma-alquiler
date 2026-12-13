@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Tarjeta from '../../componentes/alojamientos/Tarjeta.jsx';
-import HeroFlotantes from '../../componentes/inicio/HeroFlotantes.jsx';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 import IconoPanel from '../../componentes/comunes/IconosPanel.jsx';
 import SelectorUbigeo from '../../componentes/ubigeo/SelectorUbigeo.jsx';
@@ -240,7 +239,6 @@ export default function Inicio({ usuario }) {
         <span className="heroOrbe heroOrbeB" />
         <span className="heroOrbe heroOrbeC" />
       </div>
-      <HeroFlotantes />
       <div className="contenedor">
       <div className="etiqueta heroEntrada heroEntrada1">Encuentra tu próximo espacio</div>
       <h1 className="heroEntrada heroEntrada2">Tu nuevo alojamiento, <em>más cerca.</em></h1>
