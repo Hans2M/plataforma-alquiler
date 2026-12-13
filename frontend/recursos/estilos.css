@@ -4199,17 +4199,16 @@ html[data-tema="oscuro"] .alertaFoto {
 
 .chatBurbuja p { margin: 0; }
 .chatMensaje.usuario .chatBurbuja {
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px 14px 5px 14px;
-  background: linear-gradient(135deg, #0b4f7a 0%, #0a5f63 58%, #08665c 100%);
+  background: linear-gradient(135deg, #1d6fa5 0%, #14547d 100%);
   color: #ffffff;
   font-weight: 600;
-  text-shadow: 0 1px 2px rgba(0, 20, 35, 0.28);
-  box-shadow: 0 8px 20px rgba(10, 70, 100, 0.28);
+  box-shadow: 0 8px 20px rgba(10, 55, 85, 0.22);
 }
 
 html[data-tema="claro"] .chatMensaje.usuario .chatBurbuja {
-  background: linear-gradient(135deg, #0a4b73 0%, #075a5e 58%, #075f56 100%);
+  background: linear-gradient(135deg, #1d6fa5 0%, #14547d 100%);
   color: #ffffff;
 }
 
