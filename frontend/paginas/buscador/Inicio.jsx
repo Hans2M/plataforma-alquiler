@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Tarjeta from '../../componentes/alojamientos/Tarjeta.jsx';
+import HeroSecuencia from '../../componentes/inicio/HeroSecuencia.jsx';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 import IconoPanel from '../../componentes/comunes/IconosPanel.jsx';
 import SelectorUbigeo from '../../componentes/ubigeo/SelectorUbigeo.jsx';
@@ -234,6 +235,7 @@ export default function Inicio({ usuario }) {
       onPointerMove={moverHero}
       onPointerLeave={salirHero}
     >
+      <HeroSecuencia />
       <div className="heroFondo" aria-hidden="true">
         <span className="heroOrbe heroOrbeA" />
         <span className="heroOrbe heroOrbeB" />

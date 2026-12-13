@@ -4707,3 +4707,77 @@ html[data-tema="claro"] .chatBurbuja {
   .hero h1 em::after,
   .rejillaAnimada > .tarjeta { animation: none !important; }
 }
+
+/* ---------- Secuencia de imagenes del hero ---------- */
+.heroSecuencia {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heroSlide {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  transform: scale(1.05);
+  filter: saturate(0.95);
+  transition: opacity 1.4s ease, transform 8s ease;
+}
+
+.heroSlide.activa {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.heroVelo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      105deg,
+      rgba(5, 22, 38, 0.94) 0%,
+      rgba(8, 38, 58, 0.82) 48%,
+      rgba(6, 54, 50, 0.68) 100%
+    ),
+    linear-gradient(0deg, rgba(5, 20, 34, 0.45), transparent 42%);
+}
+
+.heroPuntos {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.heroPuntos span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.heroPuntos span.activo {
+  background: #ffffff;
+  transform: scale(1.25);
+}
+
+.hero .contenedor { z-index: 3; }
+.heroFondo { z-index: 2; }
+
+@media (max-width: 900px) {
+  .heroPuntos { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroSlide { transition: none; transform: none; }
+  .heroSlide.activa { opacity: 1; transform: none; }
+  .heroPuntos { display: none; }
+}
