@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { consultarDni, post } from '../../servicios/api.js';
+import { consultarDni, get, post } from '../../servicios/api.js';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 import MarcoAutenticacion from '../../componentes/autenticacion/MarcoAutenticacion.jsx';
 import IconoPanel from '../../componentes/comunes/IconosPanel.jsx';
@@ -52,6 +52,7 @@ export default function Registro() {
   const [verConfirmacion, setVerConfirmacion] = useState(false);
   const [consultandoDni, setConsultandoDni] = useState(false);
   const [avisoDni, setAvisoDni] = useState(null);
+  const [correoAviso, setCorreoAviso] = useState(null);
   const [comprobanteDni, setComprobanteDni] = useState(null);
   const [reintentoDni, setReintentoDni] = useState(0);
   const dniConsultado = useRef('');
@@ -117,6 +118,33 @@ export default function Registro() {
     };
   }, [f.tipo_documento, f.numero_documento, reintentoDni]);
 
+  useEffect(() => {
+    const correo = f.correo.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+      setCorreoAviso(null);
+      return undefined;
+    }
+    let activo = true;
+    const temporizador = setTimeout(() => {
+      setCorreoAviso({ tipo: 'consultando', texto: 'Verificando correo…' });
+      get(`/autenticacion/correo-disponible?correo=${encodeURIComponent(correo)}`)
+        .then((datos) => {
+          if (!activo) return;
+          setCorreoAviso({
+            tipo: datos.disponible ? 'ok' : 'error',
+            texto: datos.mensaje,
+          });
+        })
+        .catch(() => {
+          if (activo) setCorreoAviso(null);
+        });
+    }, 500);
+    return () => {
+      activo = false;
+      clearTimeout(temporizador);
+    };
+  }, [f.correo]);
+
   function reintentarDni() {
     dniConsultado.current = '';
     setReintentoDni((valor) => valor + 1);
@@ -157,6 +185,10 @@ export default function Registro() {
     if (consultandoDni) return setError('Espera a que terminemos de consultar tu DNI.');
     const problema = validar(f, rol);
     if (problema) return setError(problema);
+    if (correoAviso?.tipo === 'error') return setError(correoAviso.texto);
+    if (correoAviso?.tipo === 'consultando') {
+      return setError('Espera a que terminemos de verificar tu correo.');
+    }
     setEnviando(true);
     try {
       const datos = {
@@ -328,7 +360,11 @@ export default function Registro() {
 
         <div className="filaAuth">
           <label>Correo electrónico
-            <input required type="email" autoComplete="email" inputMode="email" maxLength={180} id="registro-correo" placeholder="tucorreo@ejemplo.com" value={f.correo} onChange={e => cambiar('correo', e.target.value)} />
+            <input required type="email" autoComplete="email" inputMode="email" maxLength={180} id="registro-correo" placeholder="tucorreo@gmail.com" value={f.correo} onChange={e => cambiar('correo', e.target.value)} />
+            {correoAviso && <span
+              className={`ayudaCampo ${correoAviso.tipo === 'ok' ? 'ayudaExito' : correoAviso.tipo === 'error' ? 'ayudaError' : ''}`}
+              aria-live="polite"
+            >{correoAviso.texto}</span>}
           </label>
 
           <label>Teléfono / WhatsApp {esArrendador ? '(obligatorio)' : '(opcional)'}

@@ -45,7 +45,7 @@ export default function Login({ alIngresar }) {
             autoComplete="email"
             inputMode="email"
             required
-            placeholder="tucorreo@ejemplo.com"
+            placeholder="tucorreo@gmail.com"
             value={correo}
             onChange={e => setCorreo(e.target.value)}
           />

@@ -95,6 +95,12 @@ class Credenciales(BaseModel):
     correo: EmailStr
     contrasena: str
 
+
+class CorreoDisponibleSalida(BaseModel):
+    correo: EmailStr
+    disponible: bool
+    mensaje: str
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"

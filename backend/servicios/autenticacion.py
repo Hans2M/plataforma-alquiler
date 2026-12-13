@@ -82,6 +82,10 @@ class ServicioAutenticacion:
             raise Conflicto("Ya existe una cuenta con estos datos") from exc
         return usuario
 
+    def correo_registrado(self, correo: str) -> bool:
+        """Indica si el correo ya tiene una cuenta en la plataforma."""
+        return self.usuarios.por_correo(correo.strip().lower()) is not None
+
     def ingresar(
         self,
         datos: Credenciales,

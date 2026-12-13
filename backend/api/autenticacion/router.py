@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, Request
+from pydantic import EmailStr
 
 from api.dependencias import servicio_autenticacion, servicio_reniec
 from esquemas.datos import (
     ConsultaDniSalida,
+    CorreoDisponibleSalida,
     Credenciales,
     RegistroArrendador,
     RegistroBuscador,
@@ -34,6 +36,28 @@ def registrar_arrendador(
     servicio: ServicioAutenticacion = Depends(servicio_autenticacion),
 ):
     return servicio.registrar(datos, 'arrendador', *metadatos(req))
+
+@router.get('/correo-disponible', response_model=CorreoDisponibleSalida)
+def correo_disponible(
+    correo: EmailStr,
+    servicio: ServicioAutenticacion = Depends(servicio_autenticacion),
+):
+    """Comprueba si el correo puede usarse en un nuevo registro.
+
+    No confirma que el buzón exista o pertenezca a la persona: eso se
+    resuelve con un código de verificación enviado al correo.
+    """
+    disponible = not servicio.correo_registrado(str(correo))
+    return CorreoDisponibleSalida(
+        correo=str(correo).lower(),
+        disponible=disponible,
+        mensaje=(
+            'Correo disponible.'
+            if disponible
+            else 'Este correo ya está registrado.'
+        ),
+    )
+
 
 @router.post('/login', response_model=Token)
 def login(
