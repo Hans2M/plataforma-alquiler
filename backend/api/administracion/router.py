@@ -251,6 +251,25 @@ def editar_alojamiento(
 
 # ------------------------- Reportes -------------------------
 
+@router.get('/reporte-completo/pdf')
+def reporte_completo_pdf(
+    desde: date | None = None,
+    hasta: date | None = None,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioReportes = Depends(servicio_reportes),
+):
+    inicio, fin = _rango(desde, hasta)
+    nombre = f"aloja-red-reporte-completo-{date.today():%Y%m%d}.pdf"
+    return Response(
+        content=servicio.completo_pdf(inicio, fin),
+        media_type='application/pdf',
+        headers={
+            'Content-Disposition': f'attachment; filename="{nombre}"',
+            'Cache-Control': 'no-store',
+        },
+    )
+
+
 @router.get('/reportes/{tipo}', response_model=ReporteSalida)
 def reporte(
     tipo: str,

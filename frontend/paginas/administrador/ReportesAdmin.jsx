@@ -76,6 +76,18 @@ export default function ReportesAdmin() {
     }
   }
 
+  async function bajarCompleto() {
+    setError('');
+    setMensaje('');
+    try {
+      const params = new URLSearchParams({ desde, hasta });
+      await descargar(`/administracion/reporte-completo/pdf?${params}`);
+      setMensaje('Reporte general descargado.');
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
   const grafico = (reporte?.filas || [])
     .map((fila) => ({
       etiqueta: etiquetaFila(fila),
@@ -86,6 +98,20 @@ export default function ReportesAdmin() {
 
   return <>
     <Mensaje error={error} correcto={mensaje} />
+
+    <section className="reporteCompletoTarjeta">
+      <div className="reporteCompletoTexto">
+        <p className="etiqueta">REPORTE GENERAL</p>
+        <h2>Informe completo de AlojaRed</h2>
+        <p>
+          Un solo PDF con portada, logo, indicadores, oferta, demanda,
+          usuarios, actividad, auditoría y soporte. Incluye tablas y gráficos.
+        </p>
+      </div>
+      <button className="btn reporteCompletoBoton" type="button" onClick={bajarCompleto}>
+        Descargar PDF completo
+      </button>
+    </section>
 
     <form className="panel panelAdmin filtrosReporte" onSubmit={cargar}>
       <div className="filtrosReporteCampos">

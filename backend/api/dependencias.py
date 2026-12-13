@@ -146,16 +146,17 @@ def servicio_administracion(
     return ServicioAdministracion(usuarios, admin)
 
 
-def servicio_reportes(
-    admin: RepositorioAdministracion = Depends(repositorio_administracion),
-) -> ServicioReportes:
-    return ServicioReportes(admin)
-
-
 def repositorio_soporte(
     db: Session = Depends(obtener_db, scope="function"),
 ) -> RepositorioSoporte:
     return RepositorioSoporteSQLAlchemy(db)
+
+
+def servicio_reportes(
+    admin: RepositorioAdministracion = Depends(repositorio_administracion),
+    soporte: RepositorioSoporte = Depends(repositorio_soporte),
+) -> ServicioReportes:
+    return ServicioReportes(admin, soporte)
 
 
 def servicio_soporte(

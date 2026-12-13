@@ -36,6 +36,15 @@ class RepositorioSoporteSQLAlchemy:
         )
         return items, total
 
+    def resumen_estados(self) -> dict[str, int]:
+        return dict(
+            self.db.execute(
+                select(SoporteMensaje.estado, func.count()).group_by(
+                    SoporteMensaje.estado
+                )
+            ).all()
+        )
+
     def por_id(self, mensaje_id: int) -> SoporteMensaje | None:
         return self.db.get(SoporteMensaje, mensaje_id)
 

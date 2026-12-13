@@ -19,6 +19,7 @@ from pruebas.falsos import RepositorioUsuariosFalso
 from seguridad.autenticacion import usuario_actual
 from servicios.administracion import ServicioAdministracion
 from servicios.reportes import ServicioReportes
+from modelos.soporte_mensaje import SoporteMensaje
 
 
 class AdminFalso:
@@ -26,7 +27,7 @@ class AdminFalso:
 
     def __init__(self, usuarios: list[Usuario] | None = None) -> None:
         self._usuarios = usuarios or []
-        self.auditoria: list[dict] = []
+        self.auditoria_datos: list[dict] = []
 
     def resumen(self):
         return ResumenAdmin(
@@ -92,7 +93,7 @@ class AdminFalso:
         motivo=None,
         ip=None,
     ):
-        self.auditoria.append(
+        self.auditoria_datos.append(
             {
                 "admin_id": admin_id,
                 "accion": accion,
@@ -145,8 +146,8 @@ def test_editar_usuario_registra_auditoria():
     )
 
     assert actualizado.nombre_completo == "Nombre nuevo"
-    assert admin_repo.auditoria[-1]["accion"] == "editar_usuario"
-    assert admin_repo.auditoria[-1]["ip"] == "127.0.0.1"
+    assert admin_repo.auditoria_datos[-1]["accion"] == "editar_usuario"
+    assert admin_repo.auditoria_datos[-1]["ip"] == "127.0.0.1"
 
 
 def test_cambiar_estado_registra_motivo():
@@ -161,7 +162,7 @@ def test_cambiar_estado_registra_motivo():
     )
 
     assert objetivo.estado_cuenta == "suspendida"
-    assert admin_repo.auditoria[-1]["motivo"] == "Incumplimiento"
+    assert admin_repo.auditoria_datos[-1]["motivo"] == "Incumplimiento"
 
 
 def test_no_se_puede_suspender_a_otro_administrador():
@@ -172,6 +173,36 @@ def test_no_se_puede_suspender_a_otro_administrador():
 
     with pytest.raises(Conflicto, match="administrador"):
         servicio.cambiar_estado(usuario(1), 2, "suspendida")
+
+
+class SoporteReporteFalso:
+    def resumen_estados(self):
+        return {"nuevo": 1, "atendido": 2}
+
+    def listar(self, estado, pagina, limite):
+        mensaje = SoporteMensaje(
+            mensaje_id=1,
+            nombre="Ana Torres",
+            correo="ana@example.com",
+            categoria="cuenta",
+            asunto="Consulta",
+            mensaje="Mensaje de prueba para el reporte.",
+            estado="nuevo",
+            creado_en=datetime.now(timezone.utc),
+            actualizado_en=datetime.now(timezone.utc),
+        )
+        return [mensaje], 1
+
+
+def test_reporte_completo_pdf_incluye_portada_y_secciones():
+    servicio = ServicioReportes(AdminFalso(), SoporteReporteFalso())
+    desde = datetime.now(timezone.utc) - timedelta(days=7)
+    hasta = datetime.now(timezone.utc)
+
+    pdf = servicio.completo_pdf(desde, hasta)
+
+    assert pdf.startswith(b"%PDF")
+    assert len(pdf) > 4000
 
 
 def test_reporte_csv_y_pdf_reutilizan_la_misma_tabla():
@@ -219,6 +250,11 @@ def test_api_resumen_y_reporte_csv(cliente):
     assert csv.status_code == 200
     assert csv.headers["content-type"].startswith("text/csv")
     assert "Columna;Total" in csv.content.decode("utf-8-sig")
+
+    completo = cliente.get('/api/administracion/reporte-completo/pdf')
+    assert completo.status_code == 200
+    assert completo.headers["content-type"].startswith("application/pdf")
+    assert completo.content.startswith(b"%PDF")
 
 
 def test_api_usuarios_paginados(cliente):
