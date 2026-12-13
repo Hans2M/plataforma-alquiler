@@ -8,7 +8,6 @@ import Panel from '../paginas/buscador/Panel.jsx';
 import Companeros from '../paginas/buscador/Companeros.jsx';
 import Alertas from '../paginas/buscador/Alertas.jsx';
 import Favoritos from '../paginas/buscador/Favoritos.jsx';
-import Verificacion from '../paginas/buscador/Verificacion.jsx';
 import MisAlojamientos from '../paginas/arrendador/MisAlojamientos.jsx';
 import Administracion from '../paginas/administrador/Administracion.jsx';
 import Catalogos from '../paginas/administrador/Catalogos.jsx';
@@ -29,7 +28,6 @@ export default function Rutas({usuario,alIngresar}){
   <Route path="/mis-alojamientos" element={<Proteger usuario={usuario} roles={['arrendador']}><MisAlojamientos/></Proteger>}/>
   <Route path="/companeros" element={<Proteger usuario={usuario} roles={['buscador']}><Companeros/></Proteger>}/>
   <Route path="/alertas" element={<Proteger usuario={usuario} roles={['buscador']}><Alertas/></Proteger>}/>
-  <Route path="/verificacion" element={<Proteger usuario={usuario}><Verificacion/></Proteger>}/>
   <Route path="/administracion" element={<Proteger usuario={usuario} roles={['administrador']}><Administracion/></Proteger>}/>
   <Route path="/administracion/catalogos" element={<Proteger usuario={usuario} roles={['administrador']}><Catalogos/></Proteger>}/>
   <Route path="*" element={<Navigate to="/"/>}/>

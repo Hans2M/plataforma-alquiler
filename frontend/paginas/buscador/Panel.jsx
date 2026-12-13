@@ -39,12 +39,6 @@ const OPCIONES = {
       ruta: '/alertas',
       icono: 'alerta',
     },
-    {
-      titulo: 'Verificar identidad',
-      descripcion: 'Acredita quién eres y genera confianza en la comunidad.',
-      ruta: '/verificacion',
-      icono: 'escudo',
-    },
   ],
   arrendador: [
     {
@@ -58,12 +52,6 @@ const OPCIONES = {
       descripcion: 'Compara precios y características de otras publicaciones.',
       ruta: '/',
       icono: 'catalogo',
-    },
-    {
-      titulo: 'Verificar identidad',
-      descripcion: 'Obtén la insignia de cuenta verificada para tus publicaciones.',
-      ruta: '/verificacion',
-      icono: 'escudo',
     },
   ],
   administrador: [

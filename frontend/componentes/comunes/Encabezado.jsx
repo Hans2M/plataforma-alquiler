@@ -146,7 +146,6 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
               {usuario.rol === 'administrador' && <NavLink role="menuitem" to="/administracion">
                 Administración
               </NavLink>}
-              <NavLink role="menuitem" to="/verificacion">Verificar identidad</NavLink>
               <button type="button" role="menuitem" className="menuUsuarioSalir" onClick={cerrarSesion}>
                 Salir
               </button>
