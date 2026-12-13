@@ -4707,3 +4707,103 @@ html[data-tema="claro"] .chatBurbuja {
   .hero h1 em::after,
   .rejillaAnimada > .tarjeta { animation: none !important; }
 }
+
+/* ---------- Tarjetas flotantes del hero ---------- */
+.heroFlotantes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flotanteHero {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  background: rgba(8, 32, 52, 0.58);
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(3, 20, 35, 0.25);
+  backdrop-filter: blur(10px);
+  animation: flotanteHero 7s ease-in-out infinite alternate;
+  translate: calc(var(--hero-x, 0) * 26px) calc(var(--hero-y, 0) * 18px);
+  transition: translate 0.35s ease-out;
+}
+
+.flotanteIcono {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.flotanteIcono.whatsapp { color: #7ce0b4; }
+.flotanteIcono.alerta { color: #ffd166; }
+.flotanteIcono.corazon { color: #ff8c9a; }
+.flotanteIcono.verificado { color: #7ce0d3; }
+.flotanteIcono.escribir { color: #9ed8f2; }
+
+.flotanteTexto { display: grid; gap: 1px; }
+.flotanteTexto strong {
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.flotanteTexto span {
+  color: #c9deea;
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.flotantePunto {
+  width: 7px;
+  height: 7px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.18);
+  animation: pulsoFlotante 2s ease-in-out infinite;
+}
+
+.flotanteMensaje { top: 19%; left: 3%; animation-delay: -1s; }
+.flotanteAlerta { top: 9%; right: 4%; animation-delay: -4s; }
+.flotanteFavorito { top: 30%; left: 7%; animation-delay: -2s; }
+.flotanteVerificado { top: 27%; right: 6%; animation-delay: -5s; }
+
+@keyframes flotanteHero {
+  from { transform: translate3d(0, 0, 0) rotate(-1deg); }
+  to { transform: translate3d(0, -12px, 0) rotate(1deg); }
+}
+
+@keyframes pulsoFlotante {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+@media (max-width: 1150px) {
+  .flotanteFavorito { display: none; }
+}
+
+@media (max-width: 1050px) {
+  .flotanteAlerta,
+  .flotanteVerificado { display: none; }
+}
+
+@media (max-width: 900px) {
+  .heroFlotantes { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flotanteHero,
+  .flotantePunto { animation: none !important; }
+}
