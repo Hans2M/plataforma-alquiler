@@ -139,6 +139,7 @@ class RepositorioAlojamientosFalso:
         ]
         self.distritos = DISTRITOS_FALSOS
         self.tipos = TIPOS_FALSOS
+        self.favoritos_guardados: dict[int, set[int]] = {}
         self._siguiente_id = 1
         self._siguiente_imagen_id = 1
 
@@ -252,6 +253,62 @@ class RepositorioAlojamientosFalso:
 
     def de_arrendador(self, uid: int) -> list[Alojamiento]:
         return [a for a in self.items.values() if a.arrendador_id == uid]
+
+    def contar(
+        self,
+        distrito: str | None,
+        tipo: str | None,
+        precio_max: float | None,
+        texto: str | None,
+        precio_min: float | None = None,
+        dias: int | None = None,
+        distrito_id: int | None = None,
+        provincia_id: int | None = None,
+        departamento_id: int | None = None,
+        genero_aceptado: str | None = None,
+        publico_objetivo: str | None = None,
+        personas: int | None = None,
+        acepta_mascotas: bool | None = None,
+        comodidad_ids: list[int] | None = None,
+    ) -> int:
+        return len(
+            self.buscar(
+                distrito,
+                tipo,
+                precio_max,
+                texto,
+                1,
+                1_000_000,
+                precio_min,
+                dias,
+                "recientes",
+                distrito_id,
+                provincia_id,
+                departamento_id,
+                genero_aceptado,
+                publico_objetivo,
+                personas,
+                acepta_mascotas,
+                comodidad_ids,
+            )
+        )
+
+    def favoritos(self, uid: int) -> list[Alojamiento]:
+        guardados = self.favoritos_guardados.get(uid, set())
+        return [
+            a
+            for a in self.items.values()
+            if a.alojamiento_id in guardados and a.estado == "activo"
+        ]
+
+    def favoritos_ids(self, uid: int) -> list[int]:
+        return list(self.favoritos_guardados.get(uid, set()))
+
+    def agregar_favorito(self, uid: int, alojamiento_id: int) -> None:
+        self.favoritos_guardados.setdefault(uid, set()).add(alojamiento_id)
+
+    def quitar_favorito(self, uid: int, alojamiento_id: int) -> None:
+        self.favoritos_guardados.setdefault(uid, set()).discard(alojamiento_id)
 
     def activos(self, limite: int = 100) -> list[Alojamiento]:
         items = [a for a in self.items.values() if a.estado == "activo"]

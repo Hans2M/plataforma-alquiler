@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     max_upload_mb: int = Field(default=5, ge=1, le=20)
     log_level: LogLevel = LogLevel.INFO
     archivos_dir: Path = Path("/data/archivos")
+    # Consulta de identidad (RENIEC a través de Factiliza). Vacío = deshabilitada.
+    factiliza_token: str = ""
+    factiliza_base_url: str = "https://api.factiliza.com/v1"
+    factiliza_timeout: float = Field(default=45, ge=5, le=60)
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property

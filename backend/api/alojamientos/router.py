@@ -9,12 +9,13 @@ from esquemas.datos import (
     AlojamientoEditar,
     AlojamientoEntrada,
     AlojamientoSalida,
+    CatalogoSalida,
     ContactoArrendadorSalida,
     PanelDemandaSalida,
     RecomendacionesSalida,
 )
 from modelos.usuario import Usuario
-from seguridad.autenticacion import rol_requerido, usuario_opcional
+from seguridad.autenticacion import rol_requerido, usuario_actual, usuario_opcional
 from servicios.alojamientos import ServicioAlojamientos
 from utilidades.archivos import guardar_archivo, ruta_segura
 
@@ -64,6 +65,53 @@ def buscar(
         acepta_mascotas,
         comodidad_ids,
     )
+
+@router.get('/catalogo', response_model=CatalogoSalida)
+def catalogo(
+    distrito: str | None = None,
+    tipo: str | None = None,
+    texto: str | None = None,
+    precio_min: float | None = Query(None, ge=0),
+    precio_max: float | None = Query(None, gt=0),
+    dias: int | None = Query(None, ge=1, le=365),
+    orden: Literal['recientes', 'precio_asc', 'precio_desc'] = 'recientes',
+    pagina: int = Query(1, ge=1),
+    limite: int = Query(12, ge=1, le=50),
+    distrito_id: int | None = Query(None, gt=0),
+    provincia_id: int | None = Query(None, gt=0),
+    departamento_id: int | None = Query(None, gt=0),
+    genero_aceptado: Literal[
+        'femenino', 'masculino', 'mixto', 'indiferente'
+    ] | None = Query(None),
+    publico_objetivo: Literal[
+        'estudiantes', 'trabajadores', 'familias', 'todos'
+    ] | None = Query(None),
+    personas: int | None = Query(None, ge=1, le=20),
+    acepta_mascotas: bool | None = Query(None),
+    comodidad_ids: list[int] | None = Query(None),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+):
+    """Catálogo con total de resultados y soporte de "Cargar más"."""
+    return servicio.buscar_paginado(
+        distrito,
+        tipo,
+        precio_max,
+        texto,
+        pagina,
+        limite,
+        precio_min,
+        dias,
+        orden,
+        distrito_id,
+        provincia_id,
+        departamento_id,
+        genero_aceptado,
+        publico_objetivo,
+        personas,
+        acepta_mascotas,
+        comodidad_ids,
+    )
+
 
 @router.get('/comodidades')
 def comodidades(servicio: ServicioAlojamientos = Depends(servicio_alojamientos)):
@@ -143,6 +191,42 @@ def marcar_alerta_leida(
 ):
     no_leidas = servicio.marcar_alerta(u.usuario_id, alerta_id)
     return {'marcada': True, 'no_leidas': no_leidas}
+
+@router.get('/favoritos', response_model=list[AlojamientoSalida])
+def favoritos(
+    u: Usuario = Depends(usuario_actual),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+):
+    """Publicaciones guardadas por el usuario autenticado."""
+    return servicio.favoritos(u.usuario_id)
+
+
+@router.get('/favoritos/ids')
+def favoritos_ids(
+    u: Usuario = Depends(usuario_actual),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+):
+    """Identificadores guardados, para marcar corazones en el catálogo."""
+    return {'ids': servicio.favoritos_ids(u.usuario_id)}
+
+
+@router.post('/{id_alojamiento}/favorito', status_code=204)
+def guardar_favorito(
+    id_alojamiento: int,
+    u: Usuario = Depends(usuario_actual),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+) -> None:
+    servicio.agregar_favorito(u.usuario_id, id_alojamiento)
+
+
+@router.delete('/{id_alojamiento}/favorito', status_code=204)
+def quitar_favorito(
+    id_alojamiento: int,
+    u: Usuario = Depends(usuario_actual),
+    servicio: ServicioAlojamientos = Depends(servicio_alojamientos),
+) -> None:
+    servicio.quitar_favorito(u.usuario_id, id_alojamiento)
+
 
 @router.get('/{id_alojamiento}', response_model=AlojamientoSalida)
 def detalle(

@@ -1,19 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { post } from '../../servicios/api.js';
+import { consultarDni, post } from '../../servicios/api.js';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
 import MarcoAutenticacion from '../../componentes/autenticacion/MarcoAutenticacion.jsx';
 import IconoPanel from '../../componentes/comunes/IconosPanel.jsx';
 import IconoOjo from '../../componentes/comunes/IconoOjo.jsx';
 
 const DOCUMENTOS = {
-  DNI: { etiqueta: 'DNI', longitud: 8, ayuda: '8 dígitos, sin puntos ni guiones', mensaje: 'El DNI debe tener exactamente 8 dígitos.', patron: /^\d{8}$/ },
-  CE: { etiqueta: 'Carné de extranjería', longitud: 9, ayuda: '9 dígitos', mensaje: 'El carné de extranjería debe tener exactamente 9 dígitos.', patron: /^\d{9}$/ },
-  PASAPORTE: { etiqueta: 'Pasaporte', longitud: 12, ayuda: 'Entre 8 y 12 letras o números', mensaje: 'El pasaporte debe tener entre 8 y 12 letras o números.', patron: /^[A-Za-z0-9]{8,12}$/ },
+  DNI: { etiqueta: 'DNI', longitud: 8, mensaje: 'El DNI debe tener exactamente 8 dígitos.', patron: /^\d{8}$/ },
+  CE: { etiqueta: 'Carné de extranjería', longitud: 9, mensaje: 'El carné de extranjería debe tener exactamente 9 dígitos.', patron: /^\d{9}$/ },
+  PASAPORTE: { etiqueta: 'Pasaporte', longitud: 12, mensaje: 'El pasaporte debe tener entre 8 y 12 letras o números.', patron: /^[A-Za-z0-9]{8,12}$/ },
 };
 
 const inicial = {
-  nombre_completo: '',
+  nombres: '',
+  apellido_paterno: '',
+  apellido_materno: '',
   correo: '',
   telefono: '',
   tipo_documento: 'DNI',
@@ -24,7 +26,8 @@ const inicial = {
 };
 
 function validar(f, rol) {
-  if (f.nombre_completo.trim().length < 2) return 'Ingresa tu nombre completo.';
+  if (f.nombres.trim().length < 2) return 'Ingresa tus nombres.';
+  if (f.apellido_paterno.trim().length < 2) return 'Ingresa tu apellido paterno.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo.trim())) return 'Ingresa un correo electrónico válido.';
   if (rol === 'arrendador') {
     if (!/^\d{9}$/.test(f.telefono)) return 'El teléfono del arrendador debe tener 9 dígitos (celular para WhatsApp).';
@@ -47,11 +50,70 @@ export default function Registro() {
   const [enviando, setEnviando] = useState(false);
   const [verContrasena, setVerContrasena] = useState(false);
   const [verConfirmacion, setVerConfirmacion] = useState(false);
+  const [consultandoDni, setConsultandoDni] = useState(false);
+  const [avisoDni, setAvisoDni] = useState(null);
+  const [reintentoDni, setReintentoDni] = useState(0);
+  const dniConsultado = useRef('');
   const navegar = useNavigate();
   const documento = DOCUMENTOS[f.tipo_documento];
   const coinciden = f.contrasena.length > 0 && f.confirmacion.length > 0 && f.contrasena === f.confirmacion;
   const noCoinciden = f.confirmacion.length > 0 && f.contrasena !== f.confirmacion;
   const esArrendador = rol === 'arrendador';
+  const nombreCompleto = [f.nombres, f.apellido_paterno, f.apellido_materno]
+    .map((parte) => parte.trim())
+    .filter(Boolean)
+    .join(' ');
+  const nombresBloqueados = f.tipo_documento === 'DNI' && avisoDni?.tipo !== 'error';
+  const textoAyuda = consultandoDni
+    ? 'Consultando RENIEC…'
+    : avisoDni
+      ? avisoDni.texto
+      : '';
+
+  useEffect(() => {
+    if (f.tipo_documento !== 'DNI' || f.numero_documento.length !== 8) {
+      setConsultandoDni(false);
+      setAvisoDni(null);
+      return undefined;
+    }
+    if (dniConsultado.current === f.numero_documento) return undefined;
+
+    let activo = true;
+    const temporizador = setTimeout(() => {
+      dniConsultado.current = f.numero_documento;
+      setConsultandoDni(true);
+      setAvisoDni(null);
+      consultarDni(f.numero_documento)
+        .then((datos) => {
+          if (!activo) return;
+          setF((previo) => ({
+            ...previo,
+            nombres: datos.nombres || '',
+            apellido_paterno: datos.apellido_paterno || '',
+            apellido_materno: datos.apellido_materno || '',
+          }));
+          setAvisoDni({ tipo: 'ok', texto: 'DNI verificado con RENIEC.' });
+        })
+        .catch((err) => {
+          if (!activo) return;
+          dniConsultado.current = '';
+          setAvisoDni({ tipo: 'error', texto: err.message });
+        })
+        .finally(() => {
+          if (activo) setConsultandoDni(false);
+        });
+    }, 400);
+
+    return () => {
+      activo = false;
+      clearTimeout(temporizador);
+    };
+  }, [f.tipo_documento, f.numero_documento, reintentoDni]);
+
+  function reintentarDni() {
+    dniConsultado.current = '';
+    setReintentoDni((valor) => valor + 1);
+  }
 
   function cambiar(campo, valor) {
     if (error) setError('');
@@ -61,6 +123,16 @@ export default function Registro() {
       valor = f.tipo_documento === 'PASAPORTE'
         ? valor.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)
         : valor.replace(/\D/g, '').slice(0, documento.longitud);
+      dniConsultado.current = '';
+      setAvisoDni(null);
+      setF({
+        ...f,
+        numero_documento: valor,
+        nombres: '',
+        apellido_paterno: '',
+        apellido_materno: '',
+      });
+      return;
     }
     setF({ ...f, [campo]: valor });
   }
@@ -74,12 +146,13 @@ export default function Registro() {
     e.preventDefault();
     setError('');
     setCorrecto('');
+    if (consultandoDni) return setError('Espera a que terminemos de consultar tu DNI.');
     const problema = validar(f, rol);
     if (problema) return setError(problema);
     setEnviando(true);
     try {
       const datos = {
-        nombre_completo: f.nombre_completo.trim(),
+        nombre_completo: nombreCompleto,
         correo: f.correo.trim(),
         contrasena: f.contrasena,
         tipo_documento: f.tipo_documento,
@@ -150,11 +223,96 @@ export default function Registro() {
       </fieldset>
 
       <div className="seccionAuth">
-        <h2>Datos personales</h2>
+        <h2>Documento de identidad</h2>
 
-        <label>Nombre completo
-          <input required autoComplete="name" maxLength={150} id="registro-nombre" placeholder="Nombres y apellidos" value={f.nombre_completo} onChange={e => cambiar('nombre_completo', e.target.value)} />
+        <div className="filaAuth">
+          <label>Tipo de documento
+            <select
+              value={f.tipo_documento}
+              onChange={e => {
+                dniConsultado.current = '';
+                setAvisoDni(null);
+                setConsultandoDni(false);
+                setF({ ...f, tipo_documento: e.target.value, numero_documento: '', nombres: '', apellido_paterno: '', apellido_materno: '' });
+              }}
+            >
+              <option value="DNI">DNI</option>
+              <option value="CE">Carné de extranjería</option>
+              <option value="PASAPORTE">Pasaporte</option>
+            </select>
+          </label>
+
+          <label>Número de {documento.etiqueta}
+            <input
+              required
+              inputMode={f.tipo_documento === 'PASAPORTE' ? 'text' : 'numeric'}
+              id="registro-documento"
+              autoComplete="off"
+              maxLength={documento.longitud}
+              value={f.numero_documento}
+              onChange={e => cambiar('numero_documento', e.target.value)}
+            />
+            {textoAyuda && (
+              <span
+                className={`ayudaCampo ${avisoDni?.tipo === 'ok' ? 'ayudaExito' : avisoDni?.tipo === 'error' ? 'ayudaError' : ''}`}
+                aria-live="polite"
+              >
+                {textoAyuda}
+                {f.tipo_documento === 'DNI' && avisoDni?.tipo === 'error' && !consultandoDni && (
+                  <> <button type="button" className="enlaceAviso" onClick={reintentarDni}>Reintentar</button></>
+                )}
+              </span>
+            )}
+          </label>
+        </div>
+      </div>
+
+      <div className="seccionAuth">
+        <h2>Nombres y apellidos</h2>
+
+        <label>Nombres
+          <input
+            required
+            readOnly={nombresBloqueados}
+            autoComplete="given-name"
+            maxLength={80}
+            id="registro-nombres"
+            placeholder={nombresBloqueados ? 'Se completa con tu DNI' : 'Tus nombres'}
+            value={f.nombres}
+            onChange={e => cambiar('nombres', e.target.value)}
+          />
         </label>
+
+        <div className="filaAuth">
+          <label>Apellido paterno
+            <input
+              required
+              readOnly={nombresBloqueados}
+              autoComplete="family-name"
+              maxLength={80}
+              id="registro-apellido-paterno"
+              placeholder={nombresBloqueados ? 'Se completa con tu DNI' : 'Tu apellido paterno'}
+              value={f.apellido_paterno}
+              onChange={e => cambiar('apellido_paterno', e.target.value)}
+            />
+          </label>
+
+          <label>Apellido materno
+            <input
+              readOnly={nombresBloqueados}
+              autoComplete="family-name"
+              maxLength={80}
+              id="registro-apellido-materno"
+              placeholder={nombresBloqueados ? 'Se completa con tu DNI' : 'Tu apellido materno'}
+              value={f.apellido_materno}
+              onChange={e => cambiar('apellido_materno', e.target.value)}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="seccionAuth">
+        <h2>Datos de contacto</h2>
 
         <div className="filaAuth">
           <label>Correo electrónico
@@ -175,36 +333,9 @@ export default function Registro() {
             />
             <span className="ayudaCampo">
               {esArrendador
-                ? '9 dígitos. Los buscadores lo usarán para contactarte por WhatsApp.'
+                ? '9 dígitos.'
                 : 'Opcional. Entre 7 y 9 dígitos.'}
             </span>
-          </label>
-        </div>
-      </div>
-
-      <div className="seccionAuth">
-        <h2>Documento de identidad</h2>
-
-        <div className="filaAuth">
-          <label>Tipo de documento
-            <select value={f.tipo_documento} onChange={e => setF({ ...f, tipo_documento: e.target.value, numero_documento: '' })}>
-              <option value="DNI">DNI</option>
-              <option value="CE">Carné de extranjería</option>
-              <option value="PASAPORTE">Pasaporte</option>
-            </select>
-          </label>
-
-          <label>Número de {documento.etiqueta}
-            <input
-              required
-              inputMode={f.tipo_documento === 'PASAPORTE' ? 'text' : 'numeric'}
-              id="registro-documento"
-              autoComplete="off"
-              maxLength={documento.longitud}
-              value={f.numero_documento}
-              onChange={e => cambiar('numero_documento', e.target.value)}
-            />
-            <span className="ayudaCampo">{documento.ayuda}</span>
           </label>
         </div>
 
@@ -275,9 +406,9 @@ export default function Registro() {
         </div>
       </div>
 
-      <button className="btn ancho btnAuth" type="submit" disabled={enviando}>
-        {enviando ? 'Creando cuenta…' : 'Registrarme'}
-        {!enviando && <span aria-hidden="true">→</span>}
+      <button className="btn ancho btnAuth" type="submit" disabled={enviando || consultandoDni}>
+        {consultandoDni ? 'Consultando DNI…' : enviando ? 'Creando cuenta…' : 'Registrarme'}
+        {!enviando && !consultandoDni && <span aria-hidden="true">→</span>}
       </button>
     </form>
 

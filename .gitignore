@@ -14,3 +14,6 @@ frontend/dist/
 archivos_locales/
 nul
 *.egg-info/
+
+# Credencial local de consulta DNI
+backend/api_reniec.txt

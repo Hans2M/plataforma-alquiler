@@ -9,6 +9,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from configuracion.base_datos import obtener_db
+from configuracion.configuracion import settings
 from dominio.puertos import (
     RepositorioAccesos,
     RepositorioAlertas,
@@ -32,6 +33,7 @@ from servicios.alojamientos import ServicioAlojamientos
 from servicios.autenticacion import ServicioAutenticacion
 from servicios.catalogos import ServicioCatalogos
 from servicios.companeros import ServicioCompaneros
+from servicios.reniec import ServicioReniec
 from servicios.usuarios import ServicioUsuarios
 from servicios.verificaciones import ServicioVerificaciones
 
@@ -85,6 +87,15 @@ def servicio_autenticacion(
     accesos: RepositorioAccesos = Depends(repositorio_accesos),
 ) -> ServicioAutenticacion:
     return ServicioAutenticacion(usuarios, accesos)
+
+
+def servicio_reniec() -> ServicioReniec:
+    """Consulta de identidad; si no hay token configurado responde 503."""
+    return ServicioReniec(
+        token=settings.factiliza_token,
+        base_url=settings.factiliza_base_url,
+        timeout=settings.factiliza_timeout,
+    )
 
 
 def servicio_alojamientos(

@@ -11,6 +11,7 @@ from modelos.alojamiento import (
     ImagenAlojamiento,
 )
 from modelos.catalogos import TipoAlojamiento
+from modelos.favorito import Favorito
 from modelos.ubigeo import Departamento, Distrito, Provincia
 from modelos.usuario import Usuario
 
@@ -21,17 +22,14 @@ class RepositorioAlojamientosSQLAlchemy:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def buscar(
+    def _consulta(
         self,
         distrito: str | None,
         tipo: str | None,
         precio_max: float | None,
         texto: str | None,
-        pagina: int,
-        limite: int,
         precio_min: float | None = None,
         dias: int | None = None,
-        orden: str = "recientes",
         distrito_id: int | None = None,
         provincia_id: int | None = None,
         departamento_id: int | None = None,
@@ -40,7 +38,8 @@ class RepositorioAlojamientosSQLAlchemy:
         personas: int | None = None,
         acepta_mascotas: bool | None = None,
         comodidad_ids: list[int] | None = None,
-    ) -> list[Alojamiento]:
+    ):
+        """Consulta base con los filtros compartidos por catálogo y conteo."""
         st = select(Alojamiento).where(Alojamiento.estado == "activo")
         if distrito:
             st = st.where(Alojamiento.distrito.ilike(f"%{distrito.strip()}%"))
@@ -95,7 +94,44 @@ class RepositorioAlojamientosSQLAlchemy:
                     Comodidad.comodidad_id == comodidad_id
                 )
             )
+        return st
 
+    def buscar(
+        self,
+        distrito: str | None,
+        tipo: str | None,
+        precio_max: float | None,
+        texto: str | None,
+        pagina: int,
+        limite: int,
+        precio_min: float | None = None,
+        dias: int | None = None,
+        orden: str = "recientes",
+        distrito_id: int | None = None,
+        provincia_id: int | None = None,
+        departamento_id: int | None = None,
+        genero_aceptado: str | None = None,
+        publico_objetivo: str | None = None,
+        personas: int | None = None,
+        acepta_mascotas: bool | None = None,
+        comodidad_ids: list[int] | None = None,
+    ) -> list[Alojamiento]:
+        st = self._consulta(
+            distrito,
+            tipo,
+            precio_max,
+            texto,
+            precio_min,
+            dias,
+            distrito_id,
+            provincia_id,
+            departamento_id,
+            genero_aceptado,
+            publico_objetivo,
+            personas,
+            acepta_mascotas,
+            comodidad_ids,
+        )
         criterios = {
             "precio_asc": (
                 Alojamiento.precio.asc(),
@@ -117,6 +153,43 @@ class RepositorioAlojamientosSQLAlchemy:
                 .limit(limite)
             )
         )
+
+    def contar(
+        self,
+        distrito: str | None,
+        tipo: str | None,
+        precio_max: float | None,
+        texto: str | None,
+        precio_min: float | None = None,
+        dias: int | None = None,
+        distrito_id: int | None = None,
+        provincia_id: int | None = None,
+        departamento_id: int | None = None,
+        genero_aceptado: str | None = None,
+        publico_objetivo: str | None = None,
+        personas: int | None = None,
+        acepta_mascotas: bool | None = None,
+        comodidad_ids: list[int] | None = None,
+    ) -> int:
+        """Total de publicaciones que cumplen los filtros, sin paginar."""
+        st = self._consulta(
+            distrito,
+            tipo,
+            precio_max,
+            texto,
+            precio_min,
+            dias,
+            distrito_id,
+            provincia_id,
+            departamento_id,
+            genero_aceptado,
+            publico_objetivo,
+            personas,
+            acepta_mascotas,
+            comodidad_ids,
+        )
+        total = self.db.scalar(select(func.count()).select_from(st.subquery()))
+        return int(total or 0)
 
     def de_arrendador(self, uid: int) -> list[Alojamiento]:
         return list(
@@ -173,6 +246,45 @@ class RepositorioAlojamientosSQLAlchemy:
 
     def por_id(self, alojamiento_id: int) -> Alojamiento | None:
         return self.db.get(Alojamiento, alojamiento_id)
+
+    def favoritos(self, uid: int) -> list[Alojamiento]:
+        """Publicaciones activas guardadas por el usuario, las últimas primero."""
+        return list(
+            self.db.scalars(
+                select(Alojamiento)
+                .join(
+                    Favorito,
+                    Favorito.alojamiento_id == Alojamiento.alojamiento_id,
+                )
+                .where(
+                    Favorito.usuario_id == uid,
+                    Alojamiento.estado == "activo",
+                )
+                .order_by(Favorito.creado_en.desc())
+            )
+        )
+
+    def favoritos_ids(self, uid: int) -> list[int]:
+        return list(
+            self.db.scalars(
+                select(Favorito.alojamiento_id).where(
+                    Favorito.usuario_id == uid
+                )
+            )
+        )
+
+    def agregar_favorito(self, uid: int, alojamiento_id: int) -> None:
+        if self.db.get(Favorito, (uid, alojamiento_id)) is None:
+            self.db.add(
+                Favorito(usuario_id=uid, alojamiento_id=alojamiento_id)
+            )
+            self.db.flush()
+
+    def quitar_favorito(self, uid: int, alojamiento_id: int) -> None:
+        favorito = self.db.get(Favorito, (uid, alojamiento_id))
+        if favorito is not None:
+            self.db.delete(favorito)
+            self.db.flush()
 
     def agregar(self, alojamiento: Alojamiento) -> None:
         self.db.add(alojamiento)

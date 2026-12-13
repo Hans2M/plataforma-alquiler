@@ -7,6 +7,7 @@ import Registro from '../paginas/autenticacion/Registro.jsx';
 import Panel from '../paginas/buscador/Panel.jsx';
 import Companeros from '../paginas/buscador/Companeros.jsx';
 import Alertas from '../paginas/buscador/Alertas.jsx';
+import Favoritos from '../paginas/buscador/Favoritos.jsx';
 import Verificacion from '../paginas/buscador/Verificacion.jsx';
 import MisAlojamientos from '../paginas/arrendador/MisAlojamientos.jsx';
 import Administracion from '../paginas/administrador/Administracion.jsx';
@@ -21,9 +22,10 @@ export default function Rutas({usuario,alIngresar}){
  return <Routes>
   <Route path="/" element={<Inicio usuario={usuario}/>}/>
   <Route path="/alojamientos/:id" element={<DetalleAlojamiento usuario={usuario}/>}/>
-  <Route path="/ingresar" element={usuario?<Navigate to="/panel"/>:<Login alIngresar={alIngresar}/>}/>
+  <Route path="/ingresar" element={usuario?<Navigate to="/" replace/>:<Login alIngresar={alIngresar}/>}/>
   <Route path="/registro" element={<Registro/>}/>
   <Route path="/panel" element={<Proteger usuario={usuario}><Panel usuario={usuario} alActualizar={alIngresar}/></Proteger>}/>
+  <Route path="/favoritos" element={<Proteger usuario={usuario}><Favoritos/></Proteger>}/>
   <Route path="/mis-alojamientos" element={<Proteger usuario={usuario} roles={['arrendador']}><MisAlojamientos/></Proteger>}/>
   <Route path="/companeros" element={<Proteger usuario={usuario} roles={['buscador']}><Companeros/></Proteger>}/>
   <Route path="/alertas" element={<Proteger usuario={usuario} roles={['buscador']}><Alertas/></Proteger>}/>

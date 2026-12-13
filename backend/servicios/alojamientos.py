@@ -7,6 +7,7 @@ from dominio.consultas import (
     ContactoArrendador,
     ConteoEventos,
     DemandaPublicacion,
+    PaginaCatalogo,
     PanelDemanda,
     RecomendacionAlojamiento,
     RecomendacionesBuscador,
@@ -100,8 +101,86 @@ class ServicioAlojamientos:
             comodidad_ids,
         )
 
+    def buscar_paginado(
+        self,
+        distrito: str | None,
+        tipo: str | None,
+        precio_max: float | None,
+        texto: str | None,
+        pagina: int,
+        limite: int,
+        precio_min: float | None = None,
+        dias: int | None = None,
+        orden: str = "recientes",
+        distrito_id: int | None = None,
+        provincia_id: int | None = None,
+        departamento_id: int | None = None,
+        genero_aceptado: str | None = None,
+        publico_objetivo: str | None = None,
+        personas: int | None = None,
+        acepta_mascotas: bool | None = None,
+        comodidad_ids: list[int] | None = None,
+    ) -> PaginaCatalogo:
+        """Catálogo paginado con el total de coincidencias."""
+        items = self.buscar(
+            distrito,
+            tipo,
+            precio_max,
+            texto,
+            pagina,
+            limite,
+            precio_min,
+            dias,
+            orden,
+            distrito_id,
+            provincia_id,
+            departamento_id,
+            genero_aceptado,
+            publico_objetivo,
+            personas,
+            acepta_mascotas,
+            comodidad_ids,
+        )
+        total = self.alojamientos.contar(
+            distrito,
+            tipo,
+            precio_max,
+            texto,
+            precio_min,
+            dias,
+            distrito_id,
+            provincia_id,
+            departamento_id,
+            genero_aceptado,
+            publico_objetivo,
+            personas,
+            acepta_mascotas,
+            comodidad_ids,
+        )
+        return PaginaCatalogo(
+            items=items,
+            total=total,
+            pagina=pagina,
+            limite=limite,
+            hay_mas=pagina * limite < total,
+        )
+
     def de_arrendador(self, uid: int) -> list[Alojamiento]:
         return self.alojamientos.de_arrendador(uid)
+
+    def favoritos(self, uid: int) -> list[Alojamiento]:
+        return self.alojamientos.favoritos(uid)
+
+    def favoritos_ids(self, uid: int) -> list[int]:
+        return self.alojamientos.favoritos_ids(uid)
+
+    def agregar_favorito(self, uid: int, alojamiento_id: int) -> None:
+        if self.alojamientos.por_id(alojamiento_id) is None:
+            raise NoEncontrado('Alojamiento no encontrado')
+        self.alojamientos.agregar_favorito(uid, alojamiento_id)
+
+    def quitar_favorito(self, uid: int, alojamiento_id: int) -> None:
+        self.alojamientos.quitar_favorito(uid, alojamiento_id)
 
     def comodidades(self) -> list[Comodidad]:
         return self.alojamientos.comodidades()

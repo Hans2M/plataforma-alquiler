@@ -87,6 +87,7 @@ export async function solicitar(ruta, opciones = {}) {
 }
 
 export const get = (ruta) => solicitar(ruta);
+export const consultarDni = (dni) => get(`/autenticacion/consulta-dni/${encodeURIComponent(dni)}`);
 export const post = (ruta, obj) => solicitar(ruta, { method: 'POST', body: JSON.stringify(obj) });
 export const put = (ruta, obj) => solicitar(ruta, { method: 'PUT', body: JSON.stringify(obj) });
 export const patch = (ruta, obj) => solicitar(ruta, { method: 'PATCH', body: JSON.stringify(obj) });

@@ -37,3 +37,15 @@ class Conflicto(ErrorDominio):
 
 class ValidacionInvalida(ErrorDominio):
     codigo = 422
+
+
+class ErrorDependencia(ErrorDominio):
+    """Un servicio externo falló o no respondió a tiempo."""
+
+    codigo = 502
+
+
+class NoDisponible(ErrorDominio):
+    """La funcionalidad depende de una configuración que no está presente."""
+
+    codigo = 503

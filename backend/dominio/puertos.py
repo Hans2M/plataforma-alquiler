@@ -77,7 +77,33 @@ class RepositorioAlojamientos(Protocol):
         comodidad_ids: list[int] | None = None,
     ) -> list[Alojamiento]: ...
 
+    def contar(
+        self,
+        distrito: str | None,
+        tipo: str | None,
+        precio_max: float | None,
+        texto: str | None,
+        precio_min: float | None = None,
+        dias: int | None = None,
+        distrito_id: int | None = None,
+        provincia_id: int | None = None,
+        departamento_id: int | None = None,
+        genero_aceptado: str | None = None,
+        publico_objetivo: str | None = None,
+        personas: int | None = None,
+        acepta_mascotas: bool | None = None,
+        comodidad_ids: list[int] | None = None,
+    ) -> int: ...
+
     def de_arrendador(self, uid: int) -> list[Alojamiento]: ...
+
+    def favoritos(self, uid: int) -> list[Alojamiento]: ...
+
+    def favoritos_ids(self, uid: int) -> list[int]: ...
+
+    def agregar_favorito(self, uid: int, alojamiento_id: int) -> None: ...
+
+    def quitar_favorito(self, uid: int, alojamiento_id: int) -> None: ...
 
     def activos(self, limite: int = 100) -> list[Alojamiento]: ...
 

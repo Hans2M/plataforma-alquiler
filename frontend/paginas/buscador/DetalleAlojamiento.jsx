@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import IconoWhatsApp from '../../componentes/comunes/IconoWhatsApp.jsx';
+import BotonFavorito from '../../componentes/comunes/BotonFavorito.jsx';
 import Mensaje from '../../componentes/comunes/Mensaje.jsx';
+import Migas from '../../componentes/comunes/Migas.jsx';
 import { get, post } from '../../servicios/api.js';
 import { enlaceWhatsApp, mensajeAlojamiento } from '../../servicios/whatsapp.js';
 import { precio, nombreTipo } from '../../servicios/formato.js';
@@ -130,7 +132,10 @@ export default function DetalleAlojamiento({ usuario }) {
   }
 
   return <main className="contenedor seccion detalleAlojamiento">
-    <Link className="volver" to="/">← Volver al catálogo</Link>
+    <Migas items={[
+      { etiqueta: item.distrito_completo || item.distrito },
+      { etiqueta: item.titulo },
+    ]} />
     <div className="detalleColumnas">
       <section>
         <div className="fotoPrincipalMarco">
@@ -140,6 +145,10 @@ export default function DetalleAlojamiento({ usuario }) {
             alt={principal ? `Foto de ${item.titulo}` : 'Imagen de referencia'}
           />
           <span className="chip chipTipo">{nombreTipo(item)}</span>
+          <BotonFavorito
+            alojamientoId={item.alojamiento_id}
+            className="favoritoDetalle"
+          />
         </div>
         {imagenes.length > 1 && <div className="miniaturas" aria-label="Galería de fotos">
           {imagenes.map((foto, indice) => <button

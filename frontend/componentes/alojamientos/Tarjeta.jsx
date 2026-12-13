@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import BotonFavorito from '../comunes/BotonFavorito.jsx';
 import { precio, nombreTipo } from '../../servicios/formato.js';
 
 const FOTO_REFERENCIA = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=70';
@@ -86,6 +87,10 @@ export default function Tarjeta({ item, puntaje = 0, motivos = [] }) {
         to={`/alojamientos/${item.alojamiento_id}`}
         aria-label={`Ver detalle de ${item.titulo}`}
         onClick={alClicEnlace}
+      />
+      <BotonFavorito
+        alojamientoId={item.alojamiento_id}
+        className="favoritoTarjeta"
       />
       <span className="chip">{nombreTipo(item)}</span>
       {puntaje > 0 && (

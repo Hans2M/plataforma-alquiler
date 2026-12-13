@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, Request
 
-from api.dependencias import servicio_autenticacion
+from api.dependencias import servicio_autenticacion, servicio_reniec
 from esquemas.datos import (
+    ConsultaDniSalida,
     Credenciales,
     RegistroArrendador,
     RegistroBuscador,
@@ -11,6 +12,7 @@ from esquemas.datos import (
 from modelos.usuario import Usuario
 from seguridad.autenticacion import usuario_actual
 from servicios.autenticacion import ServicioAutenticacion
+from servicios.reniec import ServicioReniec
 
 router = APIRouter(prefix='/api/autenticacion', tags=['Autenticación'])
 
@@ -40,6 +42,19 @@ def login(
     servicio: ServicioAutenticacion = Depends(servicio_autenticacion),
 ):
     return servicio.ingresar(datos, *metadatos(req))
+
+@router.get('/consulta-dni/{dni}', response_model=ConsultaDniSalida)
+def consultar_dni(
+    dni: str,
+    servicio: ServicioReniec = Depends(servicio_reniec),
+):
+    """Autocompleta el registro con los datos oficiales del DNI.
+
+    Es público porque el registro ocurre antes de iniciar sesión. Si el
+    servicio externo no está disponible, el formulario sigue permitiendo el
+    ingreso manual de los datos.
+    """
+    return servicio.consultar(dni)
 
 @router.post('/logout')
 def logout(

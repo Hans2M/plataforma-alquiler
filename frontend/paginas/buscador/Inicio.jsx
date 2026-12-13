@@ -34,6 +34,8 @@ const ORDENES = [
   ['precio_desc', 'Mayor precio'],
 ];
 
+const LIMITE_PAGINA = 12;
+
 function parametros(filtros) {
   const params = new URLSearchParams();
   Object.entries(filtros).forEach(([clave, valor]) => {
@@ -51,14 +53,19 @@ function parametros(filtros) {
 export default function Inicio({ usuario }) {
   const [f, setF] = useState(VACIO);
   const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [pagina, setPagina] = useState(1);
+  const [hayMas, setHayMas] = useState(false);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
+  const [cargandoMas, setCargandoMas] = useState(false);
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+  const [filtrosAplicados, setFiltrosAplicados] = useState(VACIO);
   const [paraTi, setParaTi] = useState(null);
   const [cargandoParaTi, setCargandoParaTi] = useState(false);
   const catalogos = useCatalogosAlojamiento();
 
-  async function buscar(evento, filtros = f) {
+  async function buscar(evento, filtros = f, paginaSolicitada = 1) {
     evento?.preventDefault();
     setError('');
 
@@ -68,20 +75,67 @@ export default function Inicio({ usuario }) {
       return setError('El precio mínimo no puede superar al precio máximo.');
     }
 
-    setCargando(true);
+    const primeraPagina = paginaSolicitada === 1;
+    if (primeraPagina) {
+      setFiltrosAplicados(filtros);
+      setCargando(true);
+    } else {
+      setCargandoMas(true);
+    }
     try {
       const params = parametros(filtros);
-      params.set('limite', '48');
-      setItems(await get('/alojamientos?' + params));
+      params.set('limite', String(LIMITE_PAGINA));
+      params.set('pagina', String(paginaSolicitada));
+      const datos = await get('/alojamientos/catalogo?' + params);
+      setItems((previos) => (
+        primeraPagina ? datos.items : [...previos, ...datos.items]
+      ));
+      setTotal(datos.total);
+      setPagina(datos.pagina);
+      setHayMas(datos.hay_mas);
     } catch (e) {
       setError(e.message);
-      setItems([]);
+      if (primeraPagina) {
+        setItems([]);
+        setTotal(0);
+        setHayMas(false);
+      }
     } finally {
       setCargando(false);
+      setCargandoMas(false);
     }
   }
 
+  function cargarMas() {
+    if (cargandoMas || !hayMas) return;
+    buscar(null, filtrosAplicados, pagina + 1);
+  }
+
   useEffect(() => { buscar(); }, []);
+
+  useEffect(() => {
+    if (!filtrosAbiertos) return undefined;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    function alPresionar(evento) {
+      if (evento.key === 'Escape') setFiltrosAbiertos(false);
+    }
+    document.addEventListener('keydown', alPresionar);
+    return () => {
+      document.body.style.overflow = anterior;
+      document.removeEventListener('keydown', alPresionar);
+    };
+  }, [filtrosAbiertos]);
+
+  useEffect(() => {
+    const escritorio = window.matchMedia?.('(min-width: 651px)');
+    if (!escritorio) return undefined;
+    function alCambiar(evento) {
+      if (evento.matches) setFiltrosAbiertos(false);
+    }
+    escritorio.addEventListener?.('change', alCambiar);
+    return () => escritorio.removeEventListener?.('change', alCambiar);
+  }, []);
 
   useEffect(() => {
     if (usuario?.rol !== 'buscador') {
@@ -139,10 +193,16 @@ export default function Inicio({ usuario }) {
   }
 
   return <>
-    <section className="hero"><div className="contenedor">
+    <section className={`hero ${filtrosAbiertos ? 'heroFiltrosAbiertos' : ''}`}><div className="contenedor">
       <div className="etiqueta">Encuentra tu próximo espacio</div>
       <h1>Tu nuevo alojamiento, <em>más cerca.</em></h1>
       <p>Busca habitaciones, departamentos y casas, sin importar tu ocupación.</p>
+
+      {filtrosAbiertos && <div
+        className="fondoFiltros"
+        aria-hidden="true"
+        onClick={() => setFiltrosAbiertos(false)}
+      />}
 
       <form
         className={`buscador ${filtrosAbiertos ? 'filtrosAbiertos' : ''}`}
@@ -197,6 +257,16 @@ export default function Inicio({ usuario }) {
         </div>
 
         <div className="buscadorFiltros" id="filtrosBuscador">
+          <div className="filtrosCabecera">
+            <strong>Filtros</strong>
+            <button
+              type="button"
+              className="cerrarFiltros"
+              aria-label="Cerrar filtros"
+              onClick={() => setFiltrosAbiertos(false)}
+            >×</button>
+          </div>
+
           <div className="filtroGrupo filtroPrecios">
             <span className="buscadorEtiqueta">Precio (S/)</span>
             <div className="preciosCampos">
@@ -310,6 +380,16 @@ export default function Inicio({ usuario }) {
           <button type="button" className="limpiarFiltros" onClick={limpiar}>
             Limpiar filtros
           </button>
+
+          <div className="pieFiltros">
+            <button
+              type="button"
+              className="btn ancho aplicarFiltros"
+              onClick={() => setFiltrosAbiertos(false)}
+            >
+              Ver resultados
+            </button>
+          </div>
         </div>
       </form>
     </div></section>
@@ -360,9 +440,9 @@ export default function Inicio({ usuario }) {
           <h2>{hayFiltros ? 'Resultados de tu búsqueda' : 'Espacios disponibles'}</h2>
         </div>
         <p className="resultadosConteo" aria-live="polite">
-          {cargando
+          {cargando && !items.length
             ? 'Buscando…'
-            : <><strong>{items.length}</strong> {items.length === 1 ? 'espacio' : 'espacios'}</>}
+            : <><strong>{total}</strong> {total === 1 ? 'espacio' : 'espacios'}</>}
         </p>
       </div>
 
@@ -375,10 +455,25 @@ export default function Inicio({ usuario }) {
       </div>}
 
       <Mensaje error={error} />
-      {cargando
+      {cargando && !items.length
         ? <p>Cargando alojamientos…</p>
         : items.length
-          ? <div className="rejilla">{items.map(i => <Tarjeta key={i.alojamiento_id} item={i} />)}</div>
+          ? <>
+            <div className="rejilla">{items.map(i => <Tarjeta key={i.alojamiento_id} item={i} />)}</div>
+            <div className="piePaginaCatalogo">
+              <p className="textoPequeno">
+                Mostrando {items.length} de {total}
+              </p>
+              {hayMas && <button
+                className="btn secundario"
+                type="button"
+                onClick={cargarMas}
+                disabled={cargandoMas}
+              >
+                {cargandoMas ? 'Cargando…' : 'Cargar más'}
+              </button>}
+            </div>
+          </>
           : <div className="vacio">
             {hayFiltros
               ? <>

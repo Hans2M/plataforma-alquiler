@@ -19,7 +19,7 @@ export default function Login({ alIngresar }) {
     try {
       const u = await iniciarSesion(correo, contrasena);
       alIngresar(u);
-      navegar('/panel');
+      navegar('/');
     } catch (err) {
       setError(err.message);
     }
@@ -29,7 +29,7 @@ export default function Login({ alIngresar }) {
     <header className="cabeceraAuth">
       <p className="etiqueta">BIENVENIDO</p>
       <h1>Iniciar sesión</h1>
-      <p>Accede a tu panel, tus contactos y tus publicaciones guardadas.</p>
+      <p>Explora el catálogo y accede a tus favoritos, alertas y publicaciones guardadas.</p>
     </header>
 
     <Mensaje error={error} />

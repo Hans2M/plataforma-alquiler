@@ -3,3 +3,6 @@ __pycache__
 .venv
 .env
 *.pyc
+
+# Credencial local de consulta DNI: no copiar al contenedor ni a Git
+api_reniec.txt

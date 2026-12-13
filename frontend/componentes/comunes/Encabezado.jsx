@@ -2,18 +2,25 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import IconoMarca from './IconoMarca.jsx';
 import IconoPanel from './IconosPanel.jsx';
+import { useFavoritos } from './FavoritosContexto.jsx';
 import { get } from '../../servicios/api.js';
 
 export default function Encabezado({ usuario, salir, tema, alternarTema }) {
   const oscuro = tema === 'oscuro';
   const etiquetaTema = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  const { cantidad: favoritos } = useFavoritos();
 
   const [abierto, setAbierto] = useState(false);
+  const [menuUsuario, setMenuUsuario] = useState(false);
   const [alertasSinLeer, setAlertasSinLeer] = useState(0);
   const botonMenu = useRef(null);
+  const contenedorUsuario = useRef(null);
   const { pathname } = useLocation();
 
-  useEffect(() => { setAbierto(false); }, [pathname]);
+  useEffect(() => {
+    setAbierto(false);
+    setMenuUsuario(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (usuario?.rol !== 'buscador') {
@@ -35,21 +42,38 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
   }, [usuario?.usuario_id, usuario?.rol, pathname]);
 
   useEffect(() => {
-    if (!abierto) return undefined;
+    if (!abierto && !menuUsuario) return undefined;
     function alPresionar(evento) {
       if (evento.key === 'Escape') {
+        setMenuUsuario(false);
         setAbierto(false);
         botonMenu.current?.focus();
       }
     }
+    function alClicFuera(evento) {
+      if (
+        menuUsuario
+        && contenedorUsuario.current
+        && !contenedorUsuario.current.contains(evento.target)
+      ) {
+        setMenuUsuario(false);
+      }
+    }
     document.addEventListener('keydown', alPresionar);
-    return () => document.removeEventListener('keydown', alPresionar);
-  }, [abierto]);
+    document.addEventListener('mousedown', alClicFuera);
+    return () => {
+      document.removeEventListener('keydown', alPresionar);
+      document.removeEventListener('mousedown', alClicFuera);
+    };
+  }, [abierto, menuUsuario]);
 
   const iniciales = (usuario?.nombre_completo || '')
     .trim().split(/\s+/).slice(0, 2).map((p) => p.charAt(0)).join('').toUpperCase();
+  const primerNombre = (usuario?.nombre_completo || '').trim().split(/\s+/)[0] || 'Mi cuenta';
+  const insigniaAlertas = alertasSinLeer > 0;
 
   function cerrarSesion() {
+    setMenuUsuario(false);
     setAbierto(false);
     salir();
   }
@@ -62,28 +86,76 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
       </Link>
       <nav id="menu-principal" className={abierto ? 'abierta' : ''} aria-label="Navegación principal">
         <NavLink to="/">Explorar</NavLink>
-        {usuario && <NavLink to="/panel" className="navPerfil">
-          <span className="avatarNav" aria-hidden="true">
-            {usuario.foto_url
-              ? <img src={usuario.foto_url} alt="" />
-              : iniciales}
-          </span>
-          Mi panel
-        </NavLink>}
-        {usuario?.rol === 'arrendador' && <NavLink to="/mis-alojamientos">Mis alojamientos</NavLink>}
-        {usuario?.rol === 'buscador' && <NavLink to="/companeros">Compartir vivienda</NavLink>}
-        {usuario?.rol === 'buscador' && <NavLink to="/alertas" className="navAlertas">
-          Alertas
-          {alertasSinLeer > 0 && <span
-            className="contadorAlertas"
-            aria-label={`${alertasSinLeer} alertas sin leer`}
-          >{alertasSinLeer > 9 ? '9+' : alertasSinLeer}</span>}
-        </NavLink>}
-        {usuario?.rol === 'administrador' && <NavLink to="/administracion">Administración</NavLink>}
-        {usuario && <NavLink to="/verificacion">Identidad</NavLink>}
         {usuario
-          ? <button className="btn secundario" onClick={cerrarSesion}>Salir</button>
-          : <><NavLink to="/ingresar">Ingresar</NavLink><Link className="btn" to="/registro">Registrarse</Link></>}
+          ? <div className="menuUsuario" ref={contenedorUsuario}>
+            <button
+              type="button"
+              className={`botonUsuario ${menuUsuario ? 'abierto' : ''}`}
+              aria-expanded={menuUsuario}
+              aria-haspopup="menu"
+              aria-controls="menu-usuario"
+              onClick={() => setMenuUsuario((valor) => !valor)}
+            >
+              <span className="avatarNav" aria-hidden="true">
+                {usuario.foto_url
+                  ? <img src={usuario.foto_url} alt="" />
+                  : iniciales}
+              </span>
+              <span className="nombreUsuario">{primerNombre}</span>
+              {insigniaAlertas && <span
+                className="contadorAlertas"
+                aria-label={`${alertasSinLeer} alertas sin leer`}
+              >{alertasSinLeer > 9 ? '9+' : alertasSinLeer}</span>}
+              <svg
+                className="chevronUsuario"
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+
+            {menuUsuario && <div className="menuUsuarioLista" id="menu-usuario" role="menu">
+              <div className="menuUsuarioCabecera">
+                <strong>{usuario.nombre_completo}</strong>
+                <span>{usuario.correo}</span>
+              </div>
+
+              <NavLink role="menuitem" to="/panel">Mi panel</NavLink>
+              <NavLink role="menuitem" to="/favoritos">
+                Mis favoritos
+                {favoritos > 0 && <span className="contadorMenu">{favoritos > 99 ? '99+' : favoritos}</span>}
+              </NavLink>
+              {usuario.rol === 'buscador' && <NavLink role="menuitem" to="/alertas">
+                Alertas
+                {insigniaAlertas && <span className="contadorMenu">{alertasSinLeer > 9 ? '9+' : alertasSinLeer}</span>}
+              </NavLink>}
+              {usuario.rol === 'buscador' && <NavLink role="menuitem" to="/companeros">
+                Compartir vivienda
+              </NavLink>}
+              {usuario.rol === 'arrendador' && <NavLink role="menuitem" to="/mis-alojamientos">
+                Mis alojamientos
+              </NavLink>}
+              {usuario.rol === 'administrador' && <NavLink role="menuitem" to="/administracion">
+                Administración
+              </NavLink>}
+              <NavLink role="menuitem" to="/verificacion">Verificar identidad</NavLink>
+              <button type="button" role="menuitem" className="menuUsuarioSalir" onClick={cerrarSesion}>
+                Salir
+              </button>
+            </div>}
+          </div>
+          : <>
+            <NavLink to="/ingresar">Ingresar</NavLink>
+            <Link className="btn" to="/registro">Registrarse</Link>
+          </>}
       </nav>
       <button
         className="botonTema"

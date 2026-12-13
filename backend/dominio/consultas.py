@@ -53,6 +53,17 @@ class CoincidenciaCompanero:
 
 
 @dataclass(frozen=True)
+class PaginaCatalogo:
+    """Bloque de catálogo con el total de coincidencias y si hay más."""
+
+    items: list["Alojamiento"]
+    total: int
+    pagina: int
+    limite: int
+    hay_mas: bool
+
+
+@dataclass(frozen=True)
 class ContactoArrendador:
     arrendador_id: int
     nombre_completo: str

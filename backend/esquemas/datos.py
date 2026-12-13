@@ -78,6 +78,15 @@ class RegistroArrendador(RegistroBuscador):
             raise ValueError("El RUC debe tener exactamente 11 dígitos")
         return valor
 
+class ConsultaDniSalida(BaseModel):
+    """Datos mínimos que el formulario de registro usa para autocompletar."""
+
+    numero_documento: str
+    nombres: str
+    apellido_paterno: str
+    apellido_materno: str = ""
+    nombre_completo: str
+
 class Credenciales(BaseModel):
     correo: EmailStr
     contrasena: str
@@ -217,6 +226,13 @@ class AlojamientoSalida(LecturaBase):
     normas: str | None = None
     comodidades: list[ComodidadSalida] = Field(default_factory=list)
     comodidad_ids: list[int] = Field(default_factory=list)
+
+class CatalogoSalida(LecturaBase):
+    total: int
+    pagina: int
+    limite: int
+    hay_mas: bool
+    items: list[AlojamientoSalida] = Field(default_factory=list)
 
 class RecomendacionSalida(LecturaBase):
     alojamiento: AlojamientoSalida

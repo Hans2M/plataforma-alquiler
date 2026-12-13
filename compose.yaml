@@ -23,6 +23,7 @@ services:
       - ./sql/07_politicas_alojamiento.sql:/docker-entrypoint-initdb.d/07_politicas_alojamiento.sql:ro
       - ./sql/08_demanda_alojamiento.sql:/docker-entrypoint-initdb.d/08_demanda_alojamiento.sql:ro
       - ./sql/09_alertas_alojamiento.sql:/docker-entrypoint-initdb.d/09_alertas_alojamiento.sql:ro
+      - ./sql/10_favoritos.sql:/docker-entrypoint-initdb.d/10_favoritos.sql:ro
     networks: [interna]
 
   backend:
@@ -41,6 +42,9 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-5}
       ARCHIVOS_DIR: /data/archivos
+      FACTILIZA_TOKEN: ${FACTILIZA_TOKEN:-}
+      FACTILIZA_BASE_URL: ${FACTILIZA_BASE_URL:-https://api.factiliza.com/v1}
+      FACTILIZA_TIMEOUT: ${FACTILIZA_TIMEOUT:-45}
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

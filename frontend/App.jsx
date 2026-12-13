@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Encabezado from './componentes/comunes/Encabezado.jsx';
+import { ProveedorFavoritos } from './componentes/comunes/FavoritosContexto.jsx';
 import Rutas from './rutas/Rutas.jsx';
 import { perfilActual, cerrarSesion } from './servicios/autenticacion.js';
 import { aplicarTema, guardarTema, temaGuardado, temaInicial } from './servicios/tema.js';
@@ -48,17 +49,19 @@ export default function App() {
 
   return <>
     <a className="saltarContenido" href="#contenido">Saltar al contenido</a>
-    <Encabezado
-      usuario={usuario}
-      salir={salir}
-      tema={tema}
-      alternarTema={alternarTema}
-    />
-    <div id="contenido" tabIndex={-1}>
-      {cargando
-        ? <main className="contenedor seccion">Cargando sesión…</main>
-        : <Rutas usuario={usuario} alIngresar={setUsuario} />}
-    </div>
+    <ProveedorFavoritos usuario={usuario}>
+      <Encabezado
+        usuario={usuario}
+        salir={salir}
+        tema={tema}
+        alternarTema={alternarTema}
+      />
+      <div id="contenido" tabIndex={-1}>
+        {cargando
+          ? <main className="contenedor seccion">Cargando sesión…</main>
+          : <Rutas usuario={usuario} alIngresar={setUsuario} />}
+      </div>
+    </ProveedorFavoritos>
     <footer className="pie">
       <div className="contenedor pieContenido">
         <div className="pieMarca">
