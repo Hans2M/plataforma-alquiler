@@ -173,9 +173,11 @@ class ResumenAdmin:
     administradores: int = 0
     cuentas_pendientes: int = 0
     cuentas_suspendidas: int = 0
+    usuarios_verificados: int = 0
     alojamientos_total: int = 0
     alojamientos_activos: int = 0
     alojamientos_inactivos: int = 0
+    alojamientos_alquilados: int = 0
     alojamientos_destacados: int = 0
     vistas: int = 0
     contactos: int = 0

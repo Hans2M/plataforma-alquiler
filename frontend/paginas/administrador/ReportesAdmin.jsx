@@ -87,22 +87,32 @@ export default function ReportesAdmin() {
   return <>
     <Mensaje error={error} correcto={mensaje} />
 
-    <form className="panel panelAdmin filtrosAdmin" onSubmit={cargar}>
-      <label>Reporte
-        <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
-          {TIPOS.map(([valor, etiqueta]) => <option key={valor} value={valor}>{etiqueta}</option>)}
-        </select>
-      </label>
-      <label>Desde
-        <input type="date" value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} />
-      </label>
-      <label>Hasta
-        <input type="date" value={hasta} min={desde} onChange={(e) => setHasta(e.target.value)} />
-      </label>
-      <div className="acciones">
-        <button className="btn" type="submit" disabled={cargando}>Actualizar</button>
-        <button className="btn secundario" type="button" onClick={() => bajar('csv')}>Descargar CSV</button>
-        <button className="btn secundario" type="button" onClick={() => bajar('pdf')}>Descargar PDF</button>
+    <form className="panel panelAdmin filtrosReporte" onSubmit={cargar}>
+      <div className="filtrosReporteCampos">
+        <label>Reporte
+          <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
+            {TIPOS.map(([valor, etiqueta]) => <option key={valor} value={valor}>{etiqueta}</option>)}
+          </select>
+        </label>
+        <label>Desde
+          <input type="date" value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} />
+        </label>
+        <label>Hasta
+          <input type="date" value={hasta} min={desde} onChange={(e) => setHasta(e.target.value)} />
+        </label>
+      </div>
+      <div className="filtrosReporteAcciones">
+        <button className="btn" type="submit" disabled={cargando}>
+          {cargando ? 'Actualizando…' : 'Actualizar datos'}
+        </button>
+        <div className="descargasReporte">
+          <button className="btn secundario" type="button" onClick={() => bajar('csv')}>
+            Descargar CSV
+          </button>
+          <button className="btn secundario" type="button" onClick={() => bajar('pdf')}>
+            Descargar PDF
+          </button>
+        </div>
       </div>
     </form>
 

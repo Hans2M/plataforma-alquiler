@@ -560,9 +560,11 @@ class ResumenAdminSalida(LecturaBase):
     administradores: int = 0
     cuentas_pendientes: int = 0
     cuentas_suspendidas: int = 0
+    usuarios_verificados: int = 0
     alojamientos_total: int = 0
     alojamientos_activos: int = 0
     alojamientos_inactivos: int = 0
+    alojamientos_alquilados: int = 0
     alojamientos_destacados: int = 0
     vistas: int = 0
     contactos: int = 0
@@ -682,12 +684,3 @@ class ComodidadEntrada(BaseModel):
 
 class ComodidadEditar(BaseModel):
     nombre: str | None = Field(default=None, min_length=2, max_length=100)
-
-
-class ConfiguracionAdminSalida(BaseModel):
-    app_env: str
-    log_level: str
-    access_token_minutes: int
-    max_upload_mb: int
-    almacenamiento: str
-    reniec_configurada: bool

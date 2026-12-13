@@ -9,7 +9,6 @@ from api.dependencias import (
     servicio_reportes,
     servicio_verificaciones,
 )
-from configuracion.configuracion import settings
 from esquemas.datos import (
     AlojamientoAdminDetalleSalida,
     AlojamientoAdminEditar,
@@ -19,7 +18,6 @@ from esquemas.datos import (
     ComodidadEditar,
     ComodidadEntrada,
     ComodidadSalida,
-    ConfiguracionAdminSalida,
     EstadoCatalogoEditar,
     EstadoCatalogoSalida,
     EstadoCuentaEntrada,
@@ -95,23 +93,6 @@ def resumen(
 ):
     return servicio.resumen()
 
-
-@router.get('/configuracion', response_model=ConfiguracionAdminSalida)
-def configuracion(
-    u: Usuario = Depends(rol_requerido('administrador')),
-):
-    """Vista segura de la configuración; nunca expone secretos."""
-    return ConfiguracionAdminSalida(
-        app_env=settings.app_env.value,
-        log_level=settings.log_level.value,
-        access_token_minutes=settings.access_token_minutes,
-        max_upload_mb=settings.max_upload_mb,
-        almacenamiento='local',
-        reniec_configurada=bool(settings.factiliza_token.strip()),
-    )
-
-
-# ------------------------- Usuarios -------------------------
 
 @router.get('/usuarios/buscar', response_model=PaginaUsuariosAdminSalida)
 def buscar_usuarios(

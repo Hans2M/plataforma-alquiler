@@ -3487,6 +3487,7 @@ html[data-tema="oscuro"] .alertaFoto {
 .adminTabs {
   display: flex;
   flex-wrap: wrap;
+  max-width: 100%;
   gap: 4px;
   margin-left: 0;
   margin-bottom: 22px;
@@ -3520,6 +3521,7 @@ html[data-tema="oscuro"] .alertaFoto {
 .kpiAdmin {
   display: grid;
   gap: 4px;
+  min-width: 0;
   padding: 17px 18px;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
@@ -3552,34 +3554,60 @@ html[data-tema="oscuro"] .alertaFoto {
   gap: 18px;
 }
 
-.panelAdmin { display: grid; gap: 12px; align-content: start; }
+.adminDosColumnas > * { min-width: 0; }
+
+.panelAdmin {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  align-content: start;
+}
 .panelAdmin h2 { margin: 0; font-size: 1.12rem; }
 .panelAdmin h3 { margin: 0; font-size: 1rem; }
 
 .filtrosAdmin {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
   align-items: end;
 }
 
 .filtrosAdmin label,
+.filtrosReporte label,
 .formAdmin label {
   display: grid;
+  min-width: 0;
   gap: 5px;
   color: var(--texto-medio);
   font-size: 0.8rem;
   font-weight: 650;
 }
 
-.filtrosAdmin .acciones { align-self: end; }
-.filtrosAdmin .acciones .btn { min-height: 40px; }
+.filtrosAdmin input,
+.filtrosAdmin select,
+.filtrosReporte input,
+.filtrosReporte select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.filtrosAdmin .acciones {
+  grid-column: 1 / -1;
+  align-self: auto;
+  justify-content: flex-end;
+}
+
+.filtrosAdmin .acciones .btn,
+.filtrosReporte .btn { min-height: 44px; }
 
 .tablaAdminMarco {
+  max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--borde);
   border-radius: 14px;
   background: var(--superficie);
+  -webkit-overflow-scrolling: touch;
 }
 
 .tablaAdmin {
@@ -3607,6 +3635,7 @@ html[data-tema="oscuro"] .alertaFoto {
   color: var(--texto-medio);
   font-size: 0.86rem;
   vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
 .tablaAdmin tr:last-child td { border-bottom: none; }
@@ -3746,6 +3775,7 @@ html[data-tema="oscuro"] .alertaFoto {
 }
 
 .graficoBarraEtiqueta {
+  min-width: 0;
   overflow: hidden;
   color: var(--texto-medio);
   text-overflow: ellipsis;
@@ -3768,30 +3798,142 @@ html[data-tema="oscuro"] .alertaFoto {
 
 .graficoBarraValor { color: var(--texto-fuerte); text-align: right; }
 
-.configGrid {
+.resumenEjecutivo {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  background:
+    linear-gradient(135deg, rgba(29, 134, 204, 0.1), rgba(13, 163, 148, 0.08)),
+    var(--superficie);
+}
+
+.resumenEjecutivo h2 { font-size: clamp(1.25rem, 2.4vw, 1.65rem); }
+.resumenEjecutivo p { color: var(--texto-medio); line-height: 1.65; }
+.resumenEjecutivo strong { color: var(--texto-fuerte); }
+
+.resumenEjecutivoDatos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
-.configGrid > div {
+.resumenEjecutivoDatos > div {
   display: grid;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px;
   border: 1px solid var(--borde);
-  border-radius: 10px;
-  background: var(--superficie-2);
+  border-radius: 12px;
+  background: var(--superficie);
 }
 
-.configGrid span {
+.resumenEjecutivoDatos strong {
+  font-size: 1.45rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.resumenEjecutivoDatos span {
   color: var(--texto-tenue);
-  font-size: 0.67rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
+  line-height: 1.3;
 }
 
-.configGrid strong { color: var(--texto-fuerte); font-size: 0.9rem; }
+.donaAdmin {
+  display: grid;
+  grid-template-columns: minmax(120px, 150px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.donaAdminGrafico {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--borde);
+}
+
+.donaAdminCentro {
+  display: grid;
+  place-items: center;
+  width: 66%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--superficie);
+  box-shadow: 0 2px 10px rgba(6, 28, 48, 0.12);
+}
+
+.donaAdminCentro strong {
+  color: var(--texto-fuerte);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.donaAdminCentro span {
+  color: var(--texto-tenue);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.donaAdminLeyenda {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donaAdminLeyenda li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  color: var(--texto-medio);
+  font-size: 0.82rem;
+}
+
+.donaAdminLeyenda strong { color: var(--texto-fuerte); }
+.donaAdminColor { width: 10px; height: 10px; border-radius: 3px; }
+
+.filtrosReporte {
+  display: grid;
+  gap: 14px;
+}
+
+.filtrosReporteCampos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.filtrosReporteAcciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borde);
+}
+
+.descargasReporte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.tablaScrollAviso {
+  display: none;
+  margin: 6px 2px 0;
+  color: var(--texto-tenue);
+  font-size: 0.76rem;
+}
 
 .adminAccesos {
   display: grid;
@@ -3824,14 +3966,26 @@ html[data-tema="oscuro"] .alertaFoto {
 @media (max-width: 1000px) {
   .kpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adminDosColumnas { grid-template-columns: 1fr; }
+  .resumenEjecutivo { grid-template-columns: 1fr; }
   .filtrosAdmin { grid-template-columns: 1fr 1fr; }
   .filtrosAdmin .acciones { grid-column: 1 / -1; }
+  .filtrosReporteCampos { grid-template-columns: 1fr 1fr; }
+  .filtrosReporteCampos > :first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 900px) {
+  .tablaScrollAviso { display: block; }
 }
 
 @media (max-width: 650px) {
   .kpiGrid { grid-template-columns: 1fr 1fr; }
   .kpiAdmin strong { font-size: 1.55rem; }
   .filtrosAdmin { grid-template-columns: 1fr; }
+  .filtrosReporteCampos { grid-template-columns: 1fr; }
+  .filtrosReporteCampos > :first-child { grid-column: auto; }
+  .filtrosReporteAcciones { flex-direction: column; align-items: stretch; }
+  .descargasReporte { margin-left: 0; }
+  .descargasReporte .btn { flex: 1; }
   .filaAdmin { grid-template-columns: 1fr; }
   .modalAdmin { max-height: 92vh; }
   .modalAdminPie { justify-content: stretch; }
@@ -3839,6 +3993,9 @@ html[data-tema="oscuro"] .alertaFoto {
   .paginacionAdmin { flex-direction: column; align-items: stretch; }
   .paginacionAdmin .acciones { justify-content: space-between; }
   .graficoBarra { grid-template-columns: minmax(80px, 1fr) 2fr 40px; }
+  .donaAdmin { grid-template-columns: 1fr; justify-items: center; }
+  .donaAdminLeyenda { width: 100%; }
+  .resumenEjecutivoDatos { grid-template-columns: 1fr; }
 }
 
 .catalogosAdmin { display: grid; gap: 18px; }

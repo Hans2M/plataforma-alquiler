@@ -64,9 +64,11 @@ class RepositorioAdministracionSQLAlchemy:
             administradores=int(roles.get("administrador", 0)),
             cuentas_pendientes=int(estados.get("pendiente", 0)),
             cuentas_suspendidas=int(estados.get("suspendida", 0)),
+            usuarios_verificados=int(estados.get("verificada", 0)),
             alojamientos_total=sum(alojamientos.values()),
             alojamientos_activos=int(alojamientos.get("activo", 0)),
             alojamientos_inactivos=int(alojamientos.get("inactivo", 0)),
+            alojamientos_alquilados=int(alojamientos.get("alquilado", 0)),
             alojamientos_destacados=int(
                 self.db.scalar(
                     select(func.count()).select_from(Alojamiento).where(
