@@ -4197,7 +4197,7 @@ html[data-tema="oscuro"] .alertaFoto {
   line-height: 1.55;
 }
 
-.chatBurbuja p { margin: 0; }
+.chatBurbuja p { margin: 0; color: inherit; }
 .chatMensaje.usuario .chatBurbuja {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px 14px 5px 14px;
