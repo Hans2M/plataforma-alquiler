@@ -205,7 +205,7 @@ export default function SelectorUbigeo({
         etiqueta={t('Departamento')}
         valor={dep}
         texto={departamento?.nombre || t(requerido ? 'Selecciona' : 'Departamento')}
-        vacio={t(requerido ? 'Selecciona' : 'Todos')}
+        vacio={t(requerido ? 'Selecciona' : 'Todos los departamentos')}
         opciones={departamentos.map((d) => ({ valor: String(d.departamento_id), texto: d.nombre }))}
         abierto={abierto === 'dep'}
         onAbrir={() => setAbierto('dep')}
@@ -222,7 +222,7 @@ export default function SelectorUbigeo({
         etiqueta={t('Provincia')}
         valor={prov}
         texto={provincia?.nombre || t(requerido ? 'Selecciona' : 'Provincia')}
-        vacio={t(requerido ? 'Selecciona' : 'Todas')}
+        vacio={t(requerido ? 'Selecciona' : 'Todas las provincias')}
         opciones={(departamento?.provincias || []).map((p) => ({ valor: String(p.provincia_id), texto: p.nombre }))}
         deshabilitado={!departamento}
         abierto={abierto === 'prov'}
@@ -240,7 +240,7 @@ export default function SelectorUbigeo({
         etiqueta={t('Distrito')}
         valor={String(distritoId || '')}
         texto={distrito?.nombre || t(requerido ? 'Selecciona' : 'Distrito')}
-        vacio={t(requerido ? 'Selecciona' : 'Todos')}
+        vacio={t(requerido ? 'Selecciona' : 'Todos los distritos')}
         opciones={(provincia?.distritos || []).map((d) => ({ valor: String(d.distrito_id), texto: d.nombre }))}
         deshabilitado={!provincia}
         abierto={abierto === 'dist'}
@@ -270,7 +270,7 @@ export default function SelectorUbigeo({
           distritoId: '',
         })}
       >
-        <option value="">{t(requerido ? 'Selecciona' : 'Todos')}</option>
+        <option value="">{t(requerido ? 'Selecciona' : 'Todos los departamentos')}</option>
         {departamentos.map((d) => (
           <option key={d.departamento_id} value={d.departamento_id}>{d.nombre}</option>
         ))}
@@ -290,7 +290,7 @@ export default function SelectorUbigeo({
           distritoId: '',
         })}
       >
-        <option value="">{t(requerido ? 'Selecciona' : 'Todas')}</option>
+        <option value="">{t(requerido ? 'Selecciona' : 'Todas las provincias')}</option>
         {(departamento?.provincias || []).map((p) => (
           <option key={p.provincia_id} value={p.provincia_id}>{p.nombre}</option>
         ))}
@@ -307,7 +307,7 @@ export default function SelectorUbigeo({
         required={requerido}
         onChange={(e) => notificar({ distritoId: e.target.value })}
       >
-        <option value="">{t(requerido ? 'Selecciona' : 'Todos')}</option>
+        <option value="">{t(requerido ? 'Selecciona' : 'Todos los distritos')}</option>
         {(provincia?.distritos || []).map((d) => (
           <option key={d.distrito_id} value={d.distrito_id}>{d.nombre}</option>
         ))}

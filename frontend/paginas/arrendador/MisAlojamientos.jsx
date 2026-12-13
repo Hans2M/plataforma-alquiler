@@ -5,6 +5,7 @@ import SelectorUbigeo from '../../componentes/ubigeo/SelectorUbigeo.jsx';
 import CamaraFoto from '../../componentes/alojamientos/CamaraFoto.jsx';
 import { useCatalogosAlojamiento } from '../../servicios/catalogos.js';
 import { precio, nombreTipo } from '../../servicios/formato.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 const inicial = {
   titulo: '',
@@ -41,12 +42,12 @@ const PUBLICO_TEXTO = {
   todos: '',
 };
 
-function resumenPoliticas(item) {
+function resumenPoliticas(item, t) {
   const resumen = [];
-  if (GENERO_TEXTO[item.genero_aceptado]) resumen.push(GENERO_TEXTO[item.genero_aceptado]);
-  if (PUBLICO_TEXTO[item.publico_objetivo]) resumen.push(PUBLICO_TEXTO[item.publico_objetivo]);
-  if (item.capacidad_max) resumen.push(`Hasta ${item.capacidad_max} personas`);
-  if (item.acepta_mascotas === true) resumen.push('Acepta mascotas');
+  if (GENERO_TEXTO[item.genero_aceptado]) resumen.push(t(GENERO_TEXTO[item.genero_aceptado]));
+  if (PUBLICO_TEXTO[item.publico_objetivo]) resumen.push(t(PUBLICO_TEXTO[item.publico_objetivo]));
+  if (item.capacidad_max) resumen.push(t('Hasta {n} personas', { n: item.capacidad_max }));
+  if (item.acepta_mascotas === true) resumen.push(t('Acepta mascotas'));
   return resumen;
 }
 
@@ -92,22 +93,22 @@ const ESTADOS = {
   alquilado: { texto: '✓ Alquilado', clase: 'activo' },
 };
 
-function comparacionPrecio(publicacion) {
+function comparacionPrecio(publicacion, t) {
   const promedio = Number(publicacion.precio_promedio_zona);
   if (!Number.isFinite(promedio) || promedio <= 0) return null;
   const diferencia = ((Number(publicacion.precio) - promedio) / promedio) * 100;
   if (diferencia > 10) {
-    return { texto: `${Math.round(diferencia)}% sobre la zona`, clase: 'alto' };
+    return { texto: t('{n}% sobre la zona', { n: Math.round(diferencia) }), clase: 'alto' };
   }
   if (diferencia < -10) {
-    return { texto: `${Math.abs(Math.round(diferencia))}% bajo la zona`, clase: 'bajo' };
+    return { texto: t('{n}% bajo la zona', { n: Math.abs(Math.round(diferencia)) }), clase: 'bajo' };
   }
-  return { texto: 'En línea con la zona', clase: 'medio' };
+  return { texto: t('En línea con la zona'), clase: 'medio' };
 }
 
-function PanelDemanda({ panel, cargando }) {
+function PanelDemanda({ panel, cargando, t }) {
   if (cargando) return <section className="panel panelDemanda">
-    <p>Cargando demanda de tus publicaciones…</p>
+    <p>{t('Cargando demanda de tus publicaciones…')}</p>
   </section>;
 
   if (!panel) return null;
@@ -115,74 +116,68 @@ function PanelDemanda({ panel, cargando }) {
   return <section className="panel panelDemanda">
     <div className="demandaCabecera">
       <div>
-        <p className="etiqueta">DEMANDA</p>
-        <h2>Cómo responde tu catálogo</h2>
-        <p className="ayudaCampo">
-          Actividad real registrada por la plataforma. Solo se muestran conteos
-          agregados, sin datos personales de los buscadores.
-        </p>
+        <p className="etiqueta">{t('DEMANDA')}</p>
+        <h2>{t('Cómo responde tu catálogo')}</h2>
+        <p className="ayudaCampo">{t('Actividad real registrada por la plataforma. Solo se muestran conteos agregados, sin datos personales de los buscadores.')}</p>
       </div>
-      <span className="demandaPeriodo">Últimos 7 días</span>
+      <span className="demandaPeriodo">{t('Últimos 7 días')}</span>
     </div>
 
     <div className="demandaResumen">
       <article>
         <strong>{panel.publicaciones_activas}</strong>
-        <span>publicaciones activas</span>
+        <span>{t('publicaciones activas')}</span>
       </article>
       <article>
         <strong>{panel.total_vistas_recientes}</strong>
-        <span>vistas</span>
+        <span>{t('vistas')}</span>
       </article>
       <article>
         <strong>{panel.total_contactos_recientes}</strong>
-        <span>contactos</span>
+        <span>{t('contactos')}</span>
       </article>
       <article>
         <strong>{panel.total_buscadores_compatibles}</strong>
-        <span>buscadores compatibles</span>
+        <span>{t('buscadores compatibles')}</span>
       </article>
     </div>
 
     {panel.publicaciones.length === 0
-      ? <p className="ayudaCampo">
-        Publica un alojamiento para empezar a medir su demanda.
-      </p>
+      ? <p className="ayudaCampo">{t('Publica un alojamiento para empezar a medir su demanda.')}</p>
       : <ul className="demandaLista">
         {panel.publicaciones.map((publicacion) => {
-          const comparacion = comparacionPrecio(publicacion);
+          const comparacion = comparacionPrecio(publicacion, t);
           const activa = publicacion.estado === 'activo';
           return <li className="demandaItem" key={publicacion.alojamiento_id}>
             <div className="demandaItemPrincipal">
               <strong>{publicacion.titulo}</strong>
               <span className={`chipEstado ${activa ? 'activo' : 'inactivo'}`}>
-                {activa ? 'Activa' : 'Inactiva'}
+                {t(activa ? 'Activa' : 'Inactiva')}
               </span>
             </div>
             <div className="demandaMetricas">
               <span>
-                <strong>{publicacion.vistas_recientes}</strong> vistas
-                <small>{publicacion.vistas} en total</small>
+                <strong>{publicacion.vistas_recientes}</strong> {t('vistas')}
+                <small>{t('{n} en total', { n: publicacion.vistas })}</small>
               </span>
               <span>
-                <strong>{publicacion.contactos_recientes}</strong> contactos
-                <small>{publicacion.contactos} en total</small>
+                <strong>{publicacion.contactos_recientes}</strong> {t('contactos')}
+                <small>{t('{n} en total', { n: publicacion.contactos })}</small>
               </span>
               <span>
-                <strong>{publicacion.buscadores_compatibles}</strong> buscadores
-                compatibles
+                <strong>{publicacion.buscadores_compatibles}</strong> {t('buscadores compatibles')}
               </span>
             </div>
             <div className="demandaPrecio">
               <span className="demandaPrecioValor">
-                {precio(publicacion.precio)} <small>/ mes</small>
+                {precio(publicacion.precio)} <small>{t('/ mes')}</small>
               </span>
               {comparacion
                 ? <span className={`comparacionPrecio ${comparacion.clase}`}>
-                  {comparacion.texto} · promedio {precio(publicacion.precio_promedio_zona)}
+                  {comparacion.texto} · {t('promedio {precio}', { precio: precio(publicacion.precio_promedio_zona) })}
                 </span>
                 : <span className="comparacionPrecio sinDatos">
-                  Sin referencias comparables en la zona
+                  {t('Sin referencias comparables en la zona')}
                 </span>}
             </div>
           </li>;
@@ -191,38 +186,38 @@ function PanelDemanda({ panel, cargando }) {
   </section>;
 }
 
-function validarPublicacion(f, fotos) {
+function validarPublicacion(f, fotos, t) {
   const errores = {};
   if (f.titulo.trim().length < 5) {
-    errores.titulo = 'Escribe un título de al menos 5 caracteres.';
+    errores.titulo = t('Escribe un título de al menos 5 caracteres.');
   }
   if (f.descripcion.trim().length < 20) {
-    errores.descripcion = 'Describe el alojamiento con al menos 20 caracteres.';
+    errores.descripcion = t('Describe el alojamiento con al menos 20 caracteres.');
   }
   const monto = Number(f.precio);
   if (!Number.isFinite(monto) || monto <= 0) {
-    errores.precio = 'Ingresa un precio mayor que cero.';
+    errores.precio = t('Ingresa un precio mayor que cero.');
   }
   if (f.direccion.trim().length < 5) {
-    errores.direccion = 'Ingresa la dirección del alojamiento.';
+    errores.direccion = t('Ingresa la dirección del alojamiento.');
   }
   if (!f.distrito_id) {
-    errores.ubicacion = 'Selecciona departamento, provincia y distrito.';
+    errores.ubicacion = t('Selecciona departamento, provincia y distrito.');
   }
   if (!f.tipo_id) {
-    errores.tipo = 'Selecciona el tipo de alojamiento.';
+    errores.tipo = t('Selecciona el tipo de alojamiento.');
   }
   if (f.capacidad_max !== '') {
     const capacidad = Number(f.capacidad_max);
     if (!Number.isInteger(capacidad) || capacidad < 1 || capacidad > 20) {
-      errores.capacidad_max = 'Indica una capacidad entre 1 y 20 personas.';
+      errores.capacidad_max = t('Indica una capacidad entre 1 y 20 personas.');
     }
   }
   const validarEdad = (clave, etiqueta) => {
     if (f[clave] === '') return;
     const valor = Number(f[clave]);
     if (!Number.isInteger(valor) || valor < 18 || valor > 99) {
-      errores[clave] = `${etiqueta} debe estar entre 18 y 99 años.`;
+      errores[clave] = t('{etiqueta} debe estar entre 18 y 99 años.', { etiqueta: t(etiqueta) });
     }
   };
   validarEdad('edad_min', 'La edad mínima');
@@ -234,18 +229,19 @@ function validarPublicacion(f, fotos) {
     && f.edad_max !== ''
     && Number(f.edad_min) > Number(f.edad_max)
   ) {
-    errores.edad_max = 'La edad máxima debe ser mayor o igual a la mínima.';
+    errores.edad_max = t('La edad máxima debe ser mayor o igual a la mínima.');
   }
   if (f.normas.trim().length > 500) {
-    errores.normas = 'Las normas no pueden superar los 500 caracteres.';
+    errores.normas = t('Las normas no pueden superar los 500 caracteres.');
   }
   if (!fotos.length) {
-    errores.foto = 'Selecciona al menos una foto de la habitación.';
+    errores.foto = t('Selecciona al menos una foto de la habitación.');
   }
   return errores;
 }
 
 export default function MisAlojamientos() {
+  const { t } = useI18n();
   const [f, setF] = useState(inicial);
   const [items, setItems] = useState([]);
   const [error, setError] = useState('');
@@ -362,7 +358,7 @@ export default function MisAlojamientos() {
     e.preventDefault();
     setError('');
     setMensaje('');
-    const nuevos = validarPublicacion(f, fotos);
+    const nuevos = validarPublicacion(f, fotos, t);
     setErrores(nuevos);
     setIntento((n) => n + 1);
     if (Object.keys(nuevos).length) return;
@@ -392,7 +388,7 @@ export default function MisAlojamientos() {
       for (const foto of fotos) {
         await subir(`/alojamientos/${item.alojamiento_id}/imagenes`, foto);
       }
-      setMensaje(`Publicación guardada con ${fotos.length} ${fotos.length === 1 ? 'foto' : 'fotos'}. Ya aparece en el catálogo.`);
+      setMensaje(t(fotos.length === 1 ? 'Publicación guardada con 1 foto. Ya aparece en el catálogo.' : 'Publicación guardada con {n} fotos. Ya aparece en el catálogo.', { n: fotos.length }));
       setF(inicial);
       setErrores({});
       elegirFotos([]);
@@ -416,7 +412,7 @@ export default function MisAlojamientos() {
   }
 
   async function quitar(item) {
-    if (!confirm('¿Desactivar esta publicación?')) return;
+    if (!confirm(t('¿Desactivar esta publicación?'))) return;
     try {
       await del('/alojamientos/' + item.alojamiento_id);
       await cargar();
@@ -428,16 +424,16 @@ export default function MisAlojamientos() {
   const listaErrores = Object.values(errores);
 
   return <main className="contenedor seccion">
-    <p className="etiqueta">ARRENDADORES</p>
-    <h1>Gestionar alojamientos</h1>
+    <p className="etiqueta">{t('ARRENDADORES')}</p>
+    <h1>{t('Gestionar alojamientos')}</h1>
     <Mensaje error={error} correcto={mensaje} />
-    <PanelDemanda panel={demanda} cargando={cargandoDemanda} />
+    <PanelDemanda panel={demanda} cargando={cargandoDemanda} t={t} />
     <div className="dosColumnas">
       <section className="panel">
-        <h2>Nueva publicación</h2>
+        <h2>{t('Nueva publicación')}</h2>
         <form onSubmit={crear} noValidate aria-describedby="ayuda-formulario">
           <p className="ayudaCampo" id="ayuda-formulario">
-            Los campos marcados con <span className="req" aria-hidden="true">*</span> son obligatorios.
+            {t('Los campos marcados con')} <span className="req" aria-hidden="true">*</span> {t('son obligatorios.')}
           </p>
 
           {listaErrores.length > 0 && <div
@@ -448,7 +444,7 @@ export default function MisAlojamientos() {
           >
             <span aria-hidden="true">⚠</span>
             <div>
-              <strong>Revisa los campos marcados</strong>
+              <strong>{t('Revisa los campos marcados')}</strong>
               <ul>
                 {listaErrores.map((texto) => <li key={texto}>{texto}</li>)}
               </ul>
@@ -460,7 +456,7 @@ export default function MisAlojamientos() {
             const descrito = `ayuda-${clave}${invalido ? ` error-${clave}` : ''}`;
             return <div className="campoFormulario" key={clave}>
               <label htmlFor={`pub-${clave}`}>
-                {etiqueta} <span className="req" aria-hidden="true">*</span>
+                {t(etiqueta)} <span className="req" aria-hidden="true">*</span>
               </label>
               {multilinea
                 ? <textarea
@@ -485,7 +481,7 @@ export default function MisAlojamientos() {
                   aria-describedby={descrito}
                   onChange={e => actualizar(clave, e.target.value)}
                 />}
-              <span className="ayudaCampo" id={`ayuda-${clave}`}>{ayuda}</span>
+              <span className="ayudaCampo" id={`ayuda-${clave}`}>{t(ayuda)}</span>
               {invalido && <p className="mensajeError" id={`error-${clave}`}>{errores[clave]}</p>}
             </div>;
           })}
@@ -518,7 +514,7 @@ export default function MisAlojamientos() {
 
           <div className="campoFormulario">
             <label htmlFor="pub-tipo">
-              Tipo de alojamiento <span className="req" aria-hidden="true">*</span>
+              {t('Tipo de alojamiento')} <span className="req" aria-hidden="true">*</span>
             </label>
             <select
               id="pub-tipo"
@@ -528,63 +524,60 @@ export default function MisAlojamientos() {
               aria-describedby={`ayuda-tipo${errores.tipo ? ' error-tipo' : ''}`}
               onChange={e => actualizar('tipo_id', e.target.value)}
             >
-              <option value="">Selecciona un tipo</option>
+              <option value="">{t('Selecciona un tipo')}</option>
               {catalogos.tipos.map((tipo) => (
-                <option key={tipo.tipo_id} value={tipo.tipo_id}>{tipo.nombre}</option>
+                <option key={tipo.tipo_id} value={tipo.tipo_id}>{t(tipo.nombre)}</option>
               ))}
               {!catalogos.tipos.some((tipo) => tipo.codigo === 'habitacion') && (
-                <option value="habitacion">Cuartos</option>
+                <option value="habitacion">{t('Cuartos')}</option>
               )}
             </select>
             <span className="ayudaCampo" id="ayuda-tipo">
-              Los tipos disponibles los administra la plataforma y pueden cambiar con el tiempo.
+              {t('Los tipos disponibles los administra la plataforma y pueden cambiar con el tiempo.')}
             </span>
             {errores.tipo && <p className="mensajeError" id="error-tipo">{errores.tipo}</p>}
           </div>
 
-          <h3 className="subtituloFormulario">Políticas y condiciones</h3>
-          <p className="ayudaCampo">
-            Son opcionales y se muestran como información para los buscadores.
-            No impiden que la publicación aparezca en el catálogo.
-          </p>
+          <h3 className="subtituloFormulario">{t('Políticas y condiciones')}</h3>
+          <p className="ayudaCampo">{t('Son opcionales y se muestran como información para los buscadores. No impiden que la publicación aparezca en el catálogo.')}</p>
           <div className="camposPoliticas">
             <div className="campoFormulario">
-              <label htmlFor="pub-genero">Género aceptado</label>
+              <label htmlFor="pub-genero">{t('Género aceptado')}</label>
               <select
                 id="pub-genero"
                 value={f.genero_aceptado}
                 onChange={e => actualizar('genero_aceptado', e.target.value)}
               >
-                <option value="indiferente">Indiferente</option>
-                <option value="femenino">Solo damas</option>
-                <option value="masculino">Solo varones</option>
-                <option value="mixto">Damas y varones</option>
+                <option value="indiferente">{t('Indiferente')}</option>
+                <option value="femenino">{t('Solo damas')}</option>
+                <option value="masculino">{t('Solo varones')}</option>
+                <option value="mixto">{t('Damas y varones')}</option>
               </select>
             </div>
 
             <div className="campoFormulario">
-              <label htmlFor="pub-publico">Público objetivo</label>
+              <label htmlFor="pub-publico">{t('Público objetivo')}</label>
               <select
                 id="pub-publico"
                 value={f.publico_objetivo}
                 onChange={e => actualizar('publico_objetivo', e.target.value)}
               >
-                <option value="todos">Todos</option>
-                <option value="estudiantes">Estudiantes</option>
-                <option value="trabajadores">Trabajadores</option>
-                <option value="familias">Familias</option>
+                <option value="todos">{t('Todos')}</option>
+                <option value="estudiantes">{t('Estudiantes')}</option>
+                <option value="trabajadores">{t('Trabajadores')}</option>
+                <option value="familias">{t('Familias')}</option>
               </select>
             </div>
 
             <div className="campoFormulario">
-              <label htmlFor="pub-capacidad">Capacidad máxima</label>
+              <label htmlFor="pub-capacidad">{t('Capacidad máxima')}</label>
               <input
                 id="pub-capacidad"
                 type="number"
                 inputMode="numeric"
                 min="1"
                 max="20"
-                placeholder="N.º de personas"
+                placeholder={t('N.º de personas')}
                 value={f.capacidad_max}
                 aria-invalid={errores.capacidad_max ? 'true' : undefined}
                 aria-describedby={errores.capacidad_max ? 'error-capacidad' : undefined}
@@ -594,33 +587,33 @@ export default function MisAlojamientos() {
             </div>
 
             <div className="campoFormulario">
-              <label htmlFor="pub-parejas">Acepta parejas</label>
+              <label htmlFor="pub-parejas">{t('Acepta parejas')}</label>
               <select
                 id="pub-parejas"
                 value={f.acepta_parejas}
                 onChange={e => actualizar('acepta_parejas', e.target.value)}
               >
-                <option value="">No especificado</option>
-                <option value="si">Sí acepta</option>
-                <option value="no">No acepta</option>
+                <option value="">{t('No especificado')}</option>
+                <option value="si">{t('Sí acepta')}</option>
+                <option value="no">{t('No acepta')}</option>
               </select>
             </div>
 
             <div className="campoFormulario">
-              <label htmlFor="pub-mascotas">Acepta mascotas</label>
+              <label htmlFor="pub-mascotas">{t('Acepta mascotas')}</label>
               <select
                 id="pub-mascotas"
                 value={f.acepta_mascotas}
                 onChange={e => actualizar('acepta_mascotas', e.target.value)}
               >
-                <option value="">No especificado</option>
-                <option value="si">Sí acepta</option>
-                <option value="no">No acepta</option>
+                <option value="">{t('No especificado')}</option>
+                <option value="si">{t('Sí acepta')}</option>
+                <option value="no">{t('No acepta')}</option>
               </select>
             </div>
 
             <div className="campoFormulario">
-              <label htmlFor="pub-edad-min">Edad mínima</label>
+              <label htmlFor="pub-edad-min">{t('Edad mínima')}</label>
               <input
                 id="pub-edad-min"
                 type="text"
@@ -638,7 +631,7 @@ export default function MisAlojamientos() {
             </div>
 
             <div className="campoFormulario">
-              <label htmlFor="pub-edad-max">Edad máxima</label>
+              <label htmlFor="pub-edad-max">{t('Edad máxima')}</label>
               <input
                 id="pub-edad-max"
                 type="text"
@@ -656,27 +649,25 @@ export default function MisAlojamientos() {
             </div>
 
             <div className="campoFormulario campoCompleto">
-              <label htmlFor="pub-normas">Normas del alojamiento</label>
+              <label htmlFor="pub-normas">{t('Normas del alojamiento')}</label>
               <textarea
                 id="pub-normas"
                 rows={3}
                 maxLength={500}
-                placeholder="Ej.: no fumar dentro de la habitación, respetar el descanso después de las 22:00."
+                placeholder={t('Ej.: no fumar dentro de la habitación, respetar el descanso después de las 22:00.')}
                 value={f.normas}
                 aria-invalid={errores.normas ? 'true' : undefined}
                 aria-describedby={errores.normas ? 'error-normas' : 'ayuda-normas'}
                 onChange={e => actualizar('normas', e.target.value)}
               />
-              <span className="ayudaCampo" id="ayuda-normas">
-                Hasta 500 caracteres. Se muestran en el detalle de la publicación.
-              </span>
+              <span className="ayudaCampo" id="ayuda-normas">{t('Hasta 500 caracteres. Se muestran en el detalle de la publicación.')}</span>
               {errores.normas && <p className="mensajeError" id="error-normas">{errores.normas}</p>}
             </div>
 
             <div className="campoFormulario campoCompleto">
-              <span className="campoEtiqueta">Comodidades reales</span>
+              <span className="campoEtiqueta">{t('Comodidades reales')}</span>
               {catalogos.comodidades.length > 0
-                ? <div className="rejillaComodidades" role="group" aria-label="Comodidades del alojamiento">
+                ? <div className="rejillaComodidades" role="group" aria-label={t('Comodidades del alojamiento')}>
                   {catalogos.comodidades.map((comodidad) => {
                     const marcada = f.comodidad_ids.includes(comodidad.comodidad_id);
                     return <label
@@ -688,32 +679,28 @@ export default function MisAlojamientos() {
                         checked={marcada}
                         onChange={() => alternarComodidad(comodidad.comodidad_id)}
                       />
-                      <span>{comodidad.nombre}</span>
+                      <span>{t(comodidad.nombre)}</span>
                     </label>;
                   })}
                 </div>
-                : <p className="ayudaCampo">
-                  No se pudieron cargar las comodidades. Puedes publicar sin marcarlas.
-                </p>}
-              <span className="ayudaCampo">
-                Marca baño privado, amoblado, cocina u otras condiciones reales del inmueble.
-              </span>
+                : <p className="ayudaCampo">{t('No se pudieron cargar las comodidades. Puedes publicar sin marcarlas.')}</p>}
+              <span className="ayudaCampo">{t('Marca baño privado, amoblado, cocina u otras condiciones reales del inmueble.')}</span>
             </div>
           </div>
 
           <div className="campoFormulario">
             <span className="campoEtiqueta">
-              Fotos de la habitación <span className="req" aria-hidden="true">*</span>
+              {t('Fotos de la habitación')} <span className="req" aria-hidden="true">*</span>
             </span>
             <div
               className={`campoArchivo ${errores.foto ? 'campoArchivoInvalido' : ''}`.trim()}
             >
               <label className="campoArchivoSeleccion" htmlFor="pub-foto">
-                <span className="campoArchivoBoton" aria-hidden="true">Seleccionar archivos</span>
+                <span className="campoArchivoBoton" aria-hidden="true">{t('Seleccionar archivos')}</span>
                 <span className="campoArchivoNombre">
                   {fotos.length
-                    ? `${fotos.length} de 4 fotos seleccionadas`
-                    : 'Ningún archivo seleccionado'}
+                    ? t('{n} de 4 fotos seleccionadas', { n: fotos.length })
+                    : t('Ningún archivo seleccionado')}
                 </span>
                 <input
                   id="pub-foto"
@@ -722,7 +709,7 @@ export default function MisAlojamientos() {
                   multiple
                   required
                   aria-required="true"
-                  aria-label="Fotos de la habitación"
+                  aria-label={t('Fotos de la habitación')}
                   aria-invalid={errores.foto ? 'true' : undefined}
                   aria-describedby={`ayuda-foto${errores.foto ? ' error-foto' : ''}`}
                   onChange={(e) => {
@@ -736,14 +723,13 @@ export default function MisAlojamientos() {
                 className="campoArchivoCamara"
                 onClick={() => setCamaraAbierta(true)}
                 disabled={fotos.length >= 4}
-                title={fotos.length >= 4 ? 'Ya seleccionaste 4 fotos' : 'Tomar una foto con la cámara'}
+                title={t(fotos.length >= 4 ? 'Ya seleccionaste 4 fotos' : 'Tomar una foto con la cámara')}
               >
-                <span aria-hidden="true">📷</span> Tomar foto
+                <span aria-hidden="true">📷</span> {t('Tomar foto')}
               </button>
             </div>
             <span className="ayudaCampo" id="ayuda-foto">
-              Obligatoria. De 1 a 4 fotos en JPG, PNG o WebP, hasta 5 MB cada una.
-              Puedes seleccionarlas o tomarlas con la cámara.
+              {t('Obligatoria. De 1 a 4 fotos en JPG, PNG o WebP, hasta 5 MB cada una. Puedes seleccionarlas o tomarlas con la cámara.')}
             </span>
             {errores.foto && <p className="mensajeError" id="error-foto">{errores.foto}</p>}
           </div>
@@ -753,13 +739,13 @@ export default function MisAlojamientos() {
                 <img
                   className="vistaPrevia"
                   src={url}
-                  alt={`Vista previa ${indice + 1} de la foto`}
+                  alt={t('Vista previa {n} de la foto', { n: indice + 1 })}
                 />
                 <button
                   type="button"
                   className="quitarVista"
-                  title="Eliminar foto"
-                  aria-label={`Eliminar foto ${indice + 1}`}
+                  title={t('Eliminar foto')}
+                  aria-label={t('Eliminar foto {n}', { n: indice + 1 })}
                   onClick={() => quitarFoto(indice)}
                 >
                   <span aria-hidden="true">×</span>
@@ -773,52 +759,52 @@ export default function MisAlojamientos() {
             disabled={enviando}
             aria-busy={enviando ? 'true' : undefined}
           >
-            {enviando ? 'Publicando…' : 'Publicar alojamiento'}
+            {t(enviando ? 'Publicando…' : 'Publicar alojamiento')}
           </button>
         </form>
       </section>
 
       <section>
-        <h2>Mis publicaciones</h2>
+        <h2>{t('Mis publicaciones')}</h2>
         {items.length === 0
-          ? <div className="vacio">No tienes publicaciones todavía. Crea la primera con una foto para que los buscadores puedan verla.</div>
+          ? <div className="vacio">{t('No tienes publicaciones todavía. Crea la primera con una foto para que los buscadores puedan verla.')}</div>
           : <div className="listaPublicaciones">
             {items.map(item => {
               const estado = ESTADOS[item.estado] || { texto: item.estado, clase: '' };
-              const condiciones = resumenPoliticas(item);
+              const condiciones = resumenPoliticas(item, t);
               return <article className="panel mini publicacionItem" key={item.alojamiento_id}>
                 <div className="miniaturaPublicacion">
                   {item.imagen_principal_id
-                    ? <img src={`/api/alojamientos/imagenes/${item.imagen_principal_id}`} alt={`Foto de ${item.titulo}`} loading="lazy" />
+                    ? <img src={`/api/alojamientos/imagenes/${item.imagen_principal_id}`} alt={t('Foto de {titulo}', { titulo: item.titulo })} loading="lazy" />
                     : <span aria-hidden="true">⌂</span>}
                 </div>
                 <div className="publicacionDatos">
                   <h3>{item.titulo}</h3>
                   <p className="publicacionMeta">
-                    {item.distrito_completo || item.distrito} · {nombreTipo(item)}
+                    {item.distrito_completo || item.distrito} · {t(nombreTipo(item))}
                   </p>
                   {condiciones.length > 0 && <p className="publicacionMeta publicacionCondiciones">
                     {condiciones.join(' · ')}
                   </p>}
                   <div className="publicacionEstado">
-                    <span className={`chipEstado ${estado.clase}`}>{estado.texto}</span>
-                    <span className="publicacionPrecio">{precio(item.precio)} <small>/ mes</small></span>
+                    <span className={`chipEstado ${estado.clase}`}>{t(estado.texto)}</span>
+                    <span className="publicacionPrecio">{precio(item.precio)} <small>{t('/ mes')}</small></span>
                   </div>
                   <div className="acciones">
                     <button
                       onClick={() => cambiarEstado(item)}
                       className="btn secundario"
                       type="button"
-                      aria-label={`${item.estado === 'activo' ? 'Desactivar' : 'Activar'} ${item.titulo}`}
+                      aria-label={`${t(item.estado === 'activo' ? 'Desactivar' : 'Activar')} ${item.titulo}`}
                     >
-                      {item.estado === 'activo' ? 'Desactivar' : 'Activar'}
+                      {t(item.estado === 'activo' ? 'Desactivar' : 'Activar')}
                     </button>
                     <button
                       className="btn peligro"
                       onClick={() => quitar(item)}
                       type="button"
-                      aria-label={`Retirar ${item.titulo}`}
-                    >Retirar</button>
+                      aria-label={`${t('Retirar')} ${item.titulo}`}
+                    >{t('Retirar')}</button>
                   </div>
                 </div>
               </article>;

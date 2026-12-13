@@ -6,6 +6,7 @@ import { get, put } from '../../servicios/api.js';
 import { useCatalogosAlojamiento } from '../../servicios/catalogos.js';
 import { enlaceWhatsApp, mensajeCompanero } from '../../servicios/whatsapp.js';
 import { precio } from '../../servicios/formato.js';
+import { useI18n } from '../../i18n/I18nContexto.jsx';
 
 const ETIQUETAS_ESTADO = {
   activo: '✓ Activo',
@@ -109,19 +110,19 @@ function etiquetaOpcion(lista, valor) {
   return lista?.find((opcion) => opcion.valor === valor)?.etiqueta || valor;
 }
 
-function resumenTipado(persona, opciones) {
+function resumenTipado(persona, opciones, t) {
   const partes = [];
-  if (persona.fuma === true) partes.push('Fuma');
-  if (persona.fuma === false) partes.push('No fuma');
-  if (persona.tiene_mascotas === true) partes.push('Con mascotas');
-  if (persona.tiene_mascotas === false) partes.push('Sin mascotas');
-  if (persona.horario) partes.push(etiquetaOpcion(opciones.horarios, persona.horario));
-  if (persona.nivel_orden) partes.push(`Orden ${persona.nivel_orden}/5`);
-  if (persona.ocupacion) partes.push(etiquetaOpcion(opciones.ocupaciones, persona.ocupacion));
-  if (persona.edad) partes.push(`${persona.edad} años`);
-  if (persona.genero) partes.push(etiquetaOpcion(opciones.generos, persona.genero));
+  if (persona.fuma === true) partes.push(t('Fuma'));
+  if (persona.fuma === false) partes.push(t('No fuma'));
+  if (persona.tiene_mascotas === true) partes.push(t('Con mascotas'));
+  if (persona.tiene_mascotas === false) partes.push(t('Sin mascotas'));
+  if (persona.horario) partes.push(t(etiquetaOpcion(opciones.horarios, persona.horario)));
+  if (persona.nivel_orden) partes.push(t('Nivel de orden') + ` ${persona.nivel_orden}/5`);
+  if (persona.ocupacion) partes.push(t(etiquetaOpcion(opciones.ocupaciones, persona.ocupacion)));
+  if (persona.edad) partes.push(t('{edad} años', { edad: persona.edad }));
+  if (persona.genero) partes.push(t(etiquetaOpcion(opciones.generos, persona.genero)));
   if (persona.genero_preferido) {
-    partes.push(`Convive con: ${etiquetaOpcion(opciones.generos_preferidos, persona.genero_preferido)}`);
+    partes.push(t('Convive con: {genero}', { genero: t(etiquetaOpcion(opciones.generos_preferidos, persona.genero_preferido)) }));
   }
   if (persona.distrito_completo) partes.push(persona.distrito_completo);
   return partes.join(' · ');
@@ -132,14 +133,15 @@ function montos(valor) {
 }
 
 function EtiquetasCatalogo({ nombres, legado }) {
+  const { t } = useI18n();
   if (nombres?.length) {
     return (
       <div className="etiquetasPerfil">
-        {nombres.map((nombre) => <span key={nombre}>{nombre}</span>)}
+        {nombres.map((nombre) => <span key={nombre}>{t(nombre)}</span>)}
       </div>
     );
   }
-  return <>{legado || 'Sin especificar'}</>;
+  return <>{legado ? t(legado) : t('Sin especificar')}</>;
 }
 
 function AvatarPersona({ persona }) {
@@ -161,6 +163,7 @@ function AvatarPersona({ persona }) {
 }
 
 export default function Companeros() {
+  const { t } = useI18n();
   const [f, setF] = useState(vacio);
   const [perfil, setPerfil] = useState(null);
   const [editando, setEditando] = useState(true);
@@ -233,13 +236,13 @@ export default function Companeros() {
     setMensaje('');
     const cuerpo = aCuerpo(f);
     if (!Number.isFinite(cuerpo.presupuesto_min) || !Number.isFinite(cuerpo.presupuesto_max)) {
-      return setError('Ingresa un presupuesto válido.');
+      return setError(t('Ingresa un presupuesto válido.'));
     }
     if (cuerpo.presupuesto_max < cuerpo.presupuesto_min) {
-      return setError('El presupuesto máximo debe ser mayor o igual al mínimo.');
+      return setError(t('El presupuesto máximo debe ser mayor o igual al mínimo.'));
     }
     if (cuerpo.descripcion && cuerpo.descripcion.length < 10) {
-      return setError('La descripción debe tener al menos 10 caracteres.');
+      return setError(t('La descripción debe tener al menos 10 caracteres.'));
     }
     try {
       const guardado = await put('/companeros/mi-perfil', cuerpo);
@@ -247,7 +250,7 @@ export default function Companeros() {
       setF(aFormulario(guardado));
       setFiltros(FILTROS_VACIOS);
       setEditando(false);
-      setMensaje(perfil ? 'Perfil actualizado correctamente.' : 'Perfil creado correctamente.');
+      setMensaje(t(perfil ? 'Perfil actualizado correctamente.' : 'Perfil creado correctamente.'));
     } catch (err) {
       setError(err.message);
     }
@@ -286,7 +289,7 @@ export default function Companeros() {
       && filtros.edad_max !== ''
       && Number(filtros.edad_min) > Number(filtros.edad_max)
     ) {
-      return setError('La edad mínima no puede superar a la edad máxima.');
+      return setError(t('La edad mínima no puede superar a la edad máxima.'));
     }
     buscarCoincidencias(filtros);
   }
@@ -297,12 +300,12 @@ export default function Companeros() {
   }
 
   if (cargando) {
-    return <main className="contenedor seccion"><p>Cargando tu perfil de convivencia…</p></main>;
+    return <main className="contenedor seccion"><p>{t('Cargando tu perfil de convivencia…')}</p></main>;
   }
 
   return <main className="contenedor seccion">
-    <p className="etiqueta">COMPARTIR VIVIENDA</p>
-    <h1>Mi perfil de convivencia</h1>
+    <p className="etiqueta">{t('COMPARTIR VIVIENDA')}</p>
+    <h1>{t('Mi perfil de convivencia')}</h1>
     <Mensaje error={error} correcto={mensaje} />
 
     <div className="perfilConvivencia">
@@ -312,48 +315,48 @@ export default function Companeros() {
             <div className="resumenCabecera">
               <span className="resumenIcono" aria-hidden="true">✓</span>
               <div>
-                <p className="etiqueta">PERFIL GUARDADO</p>
-                <h2>Tu perfil de convivencia está listo</h2>
+                <p className="etiqueta">{t('PERFIL GUARDADO')}</p>
+                <h2>{t('Tu perfil de convivencia está listo')}</h2>
               </div>
               <span className={`chipEstado ${perfil.estado}`}>
-                {ETIQUETAS_ESTADO[perfil.estado] || perfil.estado}
+                {t(ETIQUETAS_ESTADO[perfil.estado] || perfil.estado)}
               </span>
             </div>
             <dl className="resumenDatos">
               <div>
-                <dt>Presupuesto</dt>
+                <dt>{t('Presupuesto')}</dt>
                 <dd>{montos(perfil.presupuesto_min)} — {montos(perfil.presupuesto_max)}</dd>
               </div>
               <div>
-                <dt>Hábitos y pasatiempos</dt>
+                <dt>{t('Hábitos y pasatiempos')}</dt>
                 <dd><EtiquetasCatalogo nombres={perfil.habito_nombres} legado={perfil.habitos} /></dd>
               </div>
               <div>
-                <dt>Preferencias</dt>
+                <dt>{t('Preferencias')}</dt>
                 <dd><EtiquetasCatalogo nombres={perfil.preferencia_nombres} legado={perfil.preferencias} /></dd>
               </div>
               <div>
-                <dt>Estilo de vida</dt>
-                <dd>{resumenTipado(perfil, opciones) || 'Sin especificar'}</dd>
+                <dt>{t('Estilo de vida')}</dt>
+                <dd>{resumenTipado(perfil, opciones, t) || t('Sin especificar')}</dd>
               </div>
               <div>
-                <dt>Descripción</dt>
-                <dd>{perfil.descripcion || 'Sin descripción'}</dd>
+                <dt>{t('Descripción')}</dt>
+                <dd>{perfil.descripcion || t('Sin descripción')}</dd>
               </div>
             </dl>
             <div className="acciones">
-              <button className="btn secundario" type="button" onClick={editar}>Editar perfil</button>
+              <button className="btn secundario" type="button" onClick={editar}>{t('Editar perfil')}</button>
               <button className="btn" type="button" onClick={buscarCoincidencias} disabled={buscando}>
-                {buscando ? 'Buscando…' : 'Buscar coincidencias'}
+                {t(buscando ? 'Buscando…' : 'Buscar coincidencias')}
               </button>
             </div>
           </article>
           : <article className="panel">
-            <h2>{perfil ? 'Editar perfil de convivencia' : 'Crea tu perfil de convivencia'}</h2>
-            <p>Completa tus datos para encontrar personas con un presupuesto, hábitos y estilo de vida compatibles.</p>
+            <h2>{t(perfil ? 'Editar perfil de convivencia' : 'Crea tu perfil de convivencia')}</h2>
+            <p>{t('Completa tus datos para encontrar personas con un presupuesto, hábitos y estilo de vida compatibles.')}</p>
             <form onSubmit={guardar}>
               <div className="camposPerfil">
-                <label>Presupuesto mínimo S/
+                <label>{t('Presupuesto mínimo S/')}
                   <input
                     type="number"
                     inputMode="decimal"
@@ -364,7 +367,7 @@ export default function Companeros() {
                     onChange={(e) => setF({ ...f, presupuesto_min: e.target.value })}
                   />
                 </label>
-                <label>Presupuesto máximo S/
+                <label>{t('Presupuesto máximo S/')}
                   <input
                     type="number"
                     inputMode="decimal"
@@ -375,64 +378,64 @@ export default function Companeros() {
                     onChange={(e) => setF({ ...f, presupuesto_max: e.target.value })}
                   />
                 </label>
-                <label>¿Fumas?
+                <label>{t('¿Fumas?')}
                   <select value={f.fuma} onChange={(e) => setF({ ...f, fuma: e.target.value })}>
-                    <option value="">Sin especificar</option>
-                    <option value="no">No</option>
-                    <option value="si">Sí</option>
+                    <option value="">{t('Sin especificar')}</option>
+                    <option value="no">{t('No')}</option>
+                    <option value="si">{t('Sí')}</option>
                   </select>
                 </label>
-                <label>¿Tienes mascotas?
+                <label>{t('¿Tienes mascotas?')}
                   <select value={f.tiene_mascotas} onChange={(e) => setF({ ...f, tiene_mascotas: e.target.value })}>
-                    <option value="">Sin especificar</option>
-                    <option value="no">No</option>
-                    <option value="si">Sí</option>
+                    <option value="">{t('Sin especificar')}</option>
+                    <option value="no">{t('No')}</option>
+                    <option value="si">{t('Sí')}</option>
                   </select>
                 </label>
-                <label>Horario
+                <label>{t('Horario')}
                   <select value={f.horario} onChange={(e) => setF({ ...f, horario: e.target.value })}>
-                    <option value="">Sin especificar</option>
-                    {opciones.horarios.map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}
+                    <option value="">{t('Sin especificar')}</option>
+                    {opciones.horarios.map((o) => <option key={o.valor} value={o.valor}>{t(o.etiqueta)}</option>)}
                   </select>
                 </label>
-                <label>Nivel de orden
+                <label>{t('Nivel de orden')}
                   <select value={f.nivel_orden} onChange={(e) => setF({ ...f, nivel_orden: e.target.value })}>
-                    <option value="">Sin especificar</option>
-                    <option value="1">1 · Muy flexible</option>
-                    <option value="2">2 · Relajado</option>
-                    <option value="3">3 · Equilibrado</option>
-                    <option value="4">4 · Ordenado</option>
-                    <option value="5">5 · Muy ordenado</option>
+                    <option value="">{t('Sin especificar')}</option>
+                    <option value="1">{t('1 · Muy flexible')}</option>
+                    <option value="2">{t('2 · Relajado')}</option>
+                    <option value="3">{t('3 · Equilibrado')}</option>
+                    <option value="4">{t('4 · Ordenado')}</option>
+                    <option value="5">{t('5 · Muy ordenado')}</option>
                   </select>
                 </label>
-                <label>Ocupación
+                <label>{t('Ocupación')}
                   <select value={f.ocupacion} onChange={(e) => setF({ ...f, ocupacion: e.target.value })}>
-                    <option value="">Sin especificar</option>
-                    {opciones.ocupaciones.map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}
+                    <option value="">{t('Sin especificar')}</option>
+                    {opciones.ocupaciones.map((o) => <option key={o.valor} value={o.valor}>{t(o.etiqueta)}</option>)}
                   </select>
                 </label>
-                <label>Edad
+                <label>{t('Edad')}
                   <input
                     type="text"
                     inputMode="numeric"
                     maxLength={2}
                     pattern="[0-9]{0,2}"
                     autoComplete="off"
-                    placeholder="Opcional"
+                    placeholder={t('Opcional')}
                     value={f.edad}
                     onChange={(e) => setF({ ...f, edad: soloDosDigitos(e.target.value) })}
                   />
                 </label>
-                <label>Género
+                <label>{t('Género')}
                   <select value={f.genero} onChange={(e) => setF({ ...f, genero: e.target.value })}>
-                    <option value="">Sin especificar</option>
-                    {opciones.generos.map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}
+                    <option value="">{t('Sin especificar')}</option>
+                    {opciones.generos.map((o) => <option key={o.valor} value={o.valor}>{t(o.etiqueta)}</option>)}
                   </select>
                 </label>
-                <label>Convivo mejor con
+                <label>{t('Convivo mejor con')}
                   <select value={f.genero_preferido} onChange={(e) => setF({ ...f, genero_preferido: e.target.value })}>
-                    <option value="">Sin especificar</option>
-                    {opciones.generos_preferidos.map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}
+                    <option value="">{t('Sin especificar')}</option>
+                    {opciones.generos_preferidos.map((o) => <option key={o.valor} value={o.valor}>{t(o.etiqueta)}</option>)}
                   </select>
                 </label>
                 <SelectorUbigeo
@@ -440,7 +443,7 @@ export default function Companeros() {
                   departamentoId={f.departamento_id}
                   provinciaId={f.provincia_id}
                   distritoId={f.distrito_id}
-                  etiqueta="Distrito de referencia"
+                  etiqueta={t('Distrito de referencia')}
                   onCambio={(ubicacion) => setF((actual) => ({
                     ...actual,
                     departamento_id: ubicacion.departamentoId,
@@ -451,8 +454,8 @@ export default function Companeros() {
               </div>
 
               <fieldset className="grupoPerfil">
-                <legend>Hábitos y pasatiempos</legend>
-                <p className="textoPequeno">Selecciona las opciones que describan tu día a día.</p>
+                <legend>{t('Hábitos y pasatiempos')}</legend>
+                <p className="textoPequeno">{t('Selecciona las opciones que describan tu día a día.')}</p>
                 <div className="opcionesPerfil">
                   {catalogos.habitos.map((habito) => <label
                     key={habito.habito_id}
@@ -463,13 +466,13 @@ export default function Companeros() {
                       checked={f.habito_ids.includes(habito.habito_id)}
                       onChange={() => alternarCatalogo('habito_ids', habito.habito_id)}
                     />
-                    <span>{habito.nombre}</span>
+                    <span>{t(habito.nombre)}</span>
                   </label>)}
                 </div>
               </fieldset>
 
               <fieldset className="grupoPerfil">
-                <legend>Preferencias de convivencia</legend>
+                <legend>{t('Preferencias de convivencia')}</legend>
                 <div className="opcionesPerfil">
                   {catalogos.preferencias.map((preferencia) => <label
                     key={preferencia.preferencia_id}
@@ -480,33 +483,33 @@ export default function Companeros() {
                       checked={f.preferencia_ids.includes(preferencia.preferencia_id)}
                       onChange={() => alternarCatalogo('preferencia_ids', preferencia.preferencia_id)}
                     />
-                    <span>{preferencia.nombre}</span>
+                    <span>{t(preferencia.nombre)}</span>
                   </label>)}
                 </div>
               </fieldset>
 
-              <label>Descripción
+              <label>{t('Descripción')}
                 <textarea
                   rows="4"
                   minLength={10}
                   maxLength={500}
                   value={f.descripcion}
                   onChange={(e) => setF({ ...f, descripcion: e.target.value })}
-                  placeholder="Cuéntanos qué tipo de convivencia buscas (mínimo 10 caracteres)."
+                  placeholder={t('Cuéntanos qué tipo de convivencia buscas (mínimo 10 caracteres).')}
                 />
                 <small className="contadorDescripcion">{f.descripcion.length}/500</small>
               </label>
 
-              <label>Estado
+              <label>{t('Estado')}
                 <select value={f.estado} onChange={(e) => setF({ ...f, estado: e.target.value })}>
-                  <option value="activo">Activo</option>
-                  <option value="inactivo">Inactivo</option>
+                  <option value="activo">{t('Activo')}</option>
+                  <option value="inactivo">{t('Inactivo')}</option>
                 </select>
               </label>
 
               <div className="acciones">
-                <button className="btn" type="submit">Guardar perfil</button>
-                {perfil && <button className="btn secundario" type="button" onClick={cancelar}>Cancelar</button>}
+                <button className="btn" type="submit">{t('Guardar perfil')}</button>
+                {perfil && <button className="btn secundario" type="button" onClick={cancelar}>{t('Cancelar')}</button>}
               </div>
             </form>
           </article>}
@@ -514,16 +517,16 @@ export default function Companeros() {
         {perfil && <section className="panel coincidenciasPanel">
           <div className="seccionTitulo">
             <div>
-              <p className="etiqueta">COINCIDENCIAS</p>
-              <h2>Personas compatibles</h2>
+              <p className="etiqueta">{t('COINCIDENCIAS')}</p>
+              <h2>{t('Personas compatibles')}</h2>
             </div>
-            <span className="contadorCoincidencias" aria-label={`${coincidencias.length} coincidencias`}>
+            <span className="contadorCoincidencias" aria-label={t('{n} coincidencias', { n: coincidencias.length })}>
               {coincidencias.length}
             </span>
           </div>
 
           <form className="filtrosCoincidencias" onSubmit={aplicarFiltros}>
-            <label>Edad mínima
+            <label>{t('Edad mínima')}
               <input
                 type="text"
                 inputMode="numeric"
@@ -534,7 +537,7 @@ export default function Companeros() {
                 onChange={(e) => setFiltros({ ...filtros, edad_min: soloDosDigitos(e.target.value) })}
               />
             </label>
-            <label>Edad máxima
+            <label>{t('Edad máxima')}
               <input
                 type="text"
                 inputMode="numeric"
@@ -545,44 +548,44 @@ export default function Companeros() {
                 onChange={(e) => setFiltros({ ...filtros, edad_max: soloDosDigitos(e.target.value) })}
               />
             </label>
-            <label>Género
+            <label>{t('Género')}
               <select
                 value={filtros.genero}
                 onChange={(e) => setFiltros({ ...filtros, genero: e.target.value })}
               >
-                <option value="">Cualquier género</option>
-                {opciones.generos.map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}
+                <option value="">{t('Cualquier género')}</option>
+                {opciones.generos.map((o) => <option key={o.valor} value={o.valor}>{t(o.etiqueta)}</option>)}
               </select>
             </label>
-            <label>Busca convivir con
+            <label>{t('Busca convivir con')}
               <select
                 value={filtros.genero_preferido}
                 onChange={(e) => setFiltros({ ...filtros, genero_preferido: e.target.value })}
               >
-                <option value="">Cualquier preferencia</option>
-                {opciones.generos_preferidos.map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}
+                <option value="">{t('Cualquier preferencia')}</option>
+                {opciones.generos_preferidos.map((o) => <option key={o.valor} value={o.valor}>{t(o.etiqueta)}</option>)}
               </select>
             </label>
             <div className="acciones">
               <button className="btn secundario" type="submit" disabled={buscando}>
-                {buscando ? 'Buscando…' : 'Aplicar filtros'}
+                {t(buscando ? 'Buscando…' : 'Aplicar filtros')}
               </button>
-              <button className="btn texto" type="button" onClick={limpiarFiltros}>Limpiar filtros</button>
+              <button className="btn texto" type="button" onClick={limpiarFiltros}>{t('Limpiar filtros')}</button>
             </div>
           </form>
 
-          {buscando && <p>Buscando perfiles compatibles…</p>}
+          {buscando && <p>{t('Buscando perfiles compatibles…')}</p>}
           {!buscando && coincidencias.length === 0
             ? <div className="vacio">
-              <p><strong>Aún no hay coincidencias.</strong></p>
-              <p>Cuando otro buscador registre un perfil con un presupuesto que se superponga al tuyo, aparecerá aquí con su perfil y su WhatsApp.</p>
+              <p><strong>{t('Aún no hay coincidencias.')}</strong></p>
+              <p>{t('Cuando otro buscador registre un perfil con un presupuesto que se superponga al tuyo, aparecerá aquí con su perfil y su WhatsApp.')}</p>
             </div>
             : <div className="listaCoincidencias">
               {coincidencias.map((c) => {
                 const enlace = c.telefono
                   ? enlaceWhatsApp(c.telefono, mensajeCompanero(c, perfil))
                   : null;
-                const estiloVida = resumenTipado(c, opciones);
+                const estiloVida = resumenTipado(c, opciones, t);
                 return <article className="coincidencia" key={c.perfil_id}>
                   <div className="coincidenciaCabecera">
                     <AvatarPersona persona={c} />
@@ -593,23 +596,23 @@ export default function Companeros() {
                         {c.distrito_completo ? ` · ${c.distrito_completo}` : ''}
                       </p>
                     </div>
-                    <span className="nivelCompatibilidad" title="Afinidad por presupuesto, hábitos y preferencias">
-                      {c.compatibilidad}% compatible
+                    <span className="nivelCompatibilidad" title={t('Afinidad por presupuesto, hábitos y preferencias')}>
+                      {t('{n}% compatible', { n: c.compatibilidad })}
                     </span>
                   </div>
                   <div className="etiquetasPerfil">
-                    {c.habito_nombres?.map((nombre) => <span key={nombre}>{nombre}</span>)}
-                    {c.preferencia_nombres?.map((nombre) => <span key={nombre}>Prefiere: {nombre}</span>)}
-                    {!c.habito_nombres?.length && c.habitos && <span>Hábitos: {c.habitos}</span>}
-                    {!c.preferencia_nombres?.length && c.preferencias && <span>Prefiere: {c.preferencias}</span>}
+                    {c.habito_nombres?.map((nombre) => <span key={nombre}>{t(nombre)}</span>)}
+                    {c.preferencia_nombres?.map((nombre) => <span key={nombre}>{t('Prefiere: {nombre}', { nombre: t(nombre) })}</span>)}
+                    {!c.habito_nombres?.length && c.habitos && <span>{t('Hábitos: {nombre}', { nombre: t(c.habitos) })}</span>}
+                    {!c.preferencia_nombres?.length && c.preferencias && <span>{t('Prefiere: {nombre}', { nombre: t(c.preferencias) })}</span>}
                   </div>
                   {estiloVida && <p className="textoPequeno">{estiloVida}</p>}
                   {c.descripcion && <p className="textoCoincidencia">{c.descripcion}</p>}
                   {enlace
                     ? <a className="btn whatsapp" href={enlace} target="_blank" rel="noopener noreferrer">
-                      <IconoWhatsApp /> Contactar por WhatsApp
+                      <IconoWhatsApp /> {t('Contactar por WhatsApp')}
                     </a>
-                    : <p className="aviso">Esta persona aún no habilitó un número de contacto. Intenta más adelante.</p>}
+                    : <p className="aviso">{t('Esta persona aún no habilitó un número de contacto. Intenta más adelante.')}</p>}
                 </article>;
               })}
             </div>}
