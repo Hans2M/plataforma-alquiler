@@ -4273,6 +4273,14 @@ html[data-tema="claro"] .chatMensaje.usuario .chatBurbuja {
   background: var(--superficie-2);
 }
 
+/* Mayor prioridad que ".panel form" para mantener entrada y botón en fila. */
+.chatSoporte .chatEntrada {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .chatEntrada input {
   flex: 1;
   min-width: 0;
