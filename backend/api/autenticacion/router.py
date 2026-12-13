@@ -10,7 +10,7 @@ from esquemas.datos import (
     UsuarioSalida,
 )
 from modelos.usuario import Usuario
-from seguridad.autenticacion import usuario_actual
+from seguridad.autenticacion import crear_comprobante_dni, usuario_actual
 from servicios.autenticacion import ServicioAutenticacion
 from servicios.reniec import ServicioReniec
 
@@ -53,8 +53,12 @@ def consultar_dni(
     Es público porque el registro ocurre antes de iniciar sesión. Si el
     servicio externo no está disponible, el formulario sigue permitiendo el
     ingreso manual de los datos.
+
+    La respuesta incluye un comprobante firmado y temporal que el registro
+    usa para marcar la cuenta como verificada, sin repetir la consulta.
     """
-    return servicio.consultar(dni)
+    datos = servicio.consultar(dni)
+    return {**datos, "comprobante_identidad": crear_comprobante_dni(dni)}
 
 @router.post('/logout')
 def logout(

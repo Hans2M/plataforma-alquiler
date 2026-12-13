@@ -10,6 +10,10 @@ from dominio.errores import (
     NoEncontrado,
     SolicitudInvalida,
 )
+from seguridad.autenticacion import (
+    comprobante_dni_valido,
+    crear_comprobante_dni,
+)
 from servicios.reniec import ServicioReniec
 
 
@@ -133,6 +137,15 @@ def test_servicio_reniec_limita_las_consultas_excesivas():
         servicio.consultar("12345678")
 
 
+def test_comprobante_dni_es_firmado_y_queda_atado_al_documento():
+    comprobante = crear_comprobante_dni("12345678")
+
+    assert comprobante_dni_valido(comprobante, "12345678")
+    assert not comprobante_dni_valido(comprobante, "87654321")
+    assert not comprobante_dni_valido("comprobante-falso", "12345678")
+    assert not comprobante_dni_valido(None, "12345678")
+
+
 def test_endpoint_consulta_dni_devuelve_los_datos(cliente):
     class ServicioFalso:
         def consultar(self, dni):
@@ -150,6 +163,9 @@ def test_endpoint_consulta_dni_devuelve_los_datos(cliente):
 
     assert respuesta.status_code == 200
     assert respuesta.json()["nombre_completo"] == "Jhon Calderon Perez"
+    comprobante = respuesta.json()["comprobante_identidad"]
+    assert comprobante_dni_valido(comprobante, "12345678")
+    assert not comprobante_dni_valido(comprobante, "87654321")
 
 
 def test_endpoint_consulta_dni_traduce_dni_inexistente(cliente):

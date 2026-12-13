@@ -52,6 +52,7 @@ export default function Registro() {
   const [verConfirmacion, setVerConfirmacion] = useState(false);
   const [consultandoDni, setConsultandoDni] = useState(false);
   const [avisoDni, setAvisoDni] = useState(null);
+  const [comprobanteDni, setComprobanteDni] = useState(null);
   const [reintentoDni, setReintentoDni] = useState(0);
   const dniConsultado = useRef('');
   const navegar = useNavigate();
@@ -74,6 +75,7 @@ export default function Registro() {
     if (f.tipo_documento !== 'DNI' || f.numero_documento.length !== 8) {
       setConsultandoDni(false);
       setAvisoDni(null);
+      setComprobanteDni(null);
       return undefined;
     }
     if (dniConsultado.current === f.numero_documento) return undefined;
@@ -92,11 +94,16 @@ export default function Registro() {
             apellido_paterno: datos.apellido_paterno || '',
             apellido_materno: datos.apellido_materno || '',
           }));
-          setAvisoDni({ tipo: 'ok', texto: 'DNI verificado con RENIEC.' });
+          setComprobanteDni(datos.comprobante_identidad || null);
+          setAvisoDni({
+            tipo: 'ok',
+            texto: 'DNI verificado con RENIEC. Tu cuenta quedará verificada.',
+          });
         })
         .catch((err) => {
           if (!activo) return;
           dniConsultado.current = '';
+          setComprobanteDni(null);
           setAvisoDni({ tipo: 'error', texto: err.message });
         })
         .finally(() => {
@@ -125,6 +132,7 @@ export default function Registro() {
         : valor.replace(/\D/g, '').slice(0, documento.longitud);
       dniConsultado.current = '';
       setAvisoDni(null);
+      setComprobanteDni(null);
       setF({
         ...f,
         numero_documento: valor,
@@ -159,6 +167,9 @@ export default function Registro() {
         numero_documento: f.numero_documento,
       };
       if (f.telefono) datos.telefono = f.telefono;
+      if (f.tipo_documento === 'DNI' && comprobanteDni) {
+        datos.comprobante_identidad = comprobanteDni;
+      }
       if (rol === 'arrendador') {
         datos.telefono = f.telefono;
         datos.ruc = f.ruc;
@@ -233,6 +244,7 @@ export default function Registro() {
                 dniConsultado.current = '';
                 setAvisoDni(null);
                 setConsultandoDni(false);
+                setComprobanteDni(null);
                 setF({ ...f, tipo_documento: e.target.value, numero_documento: '', nombres: '', apellido_paterno: '', apellido_materno: '' });
               }}
             >

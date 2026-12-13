@@ -45,6 +45,67 @@ def test_registro_crea_usuario_extension_y_bitacora(entorno):
     assert accesos.registros[-1].ip == "127.0.0.1"
 
 
+def servicio_con_comprobador(comprobador):
+    return ServicioAutenticacion(
+        RepositorioUsuariosFalso(),
+        RepositorioAccesosFalso(),
+        hasher=lambda clave: f"hash:{clave}",
+        verificador=lambda clave, guardado: guardado == f"hash:{clave}",
+        emisor_token=lambda uid: f"token-{uid}",
+        comprobador_identidad=comprobador,
+    )
+
+
+def test_comprobante_reniec_valido_marca_la_cuenta_como_verificada():
+    servicio = servicio_con_comprobador(
+        lambda comprobante, dni: comprobante == f"ok:{dni}"
+    )
+
+    usuario = servicio.registrar(
+        datos_buscador(comprobante_identidad="ok:12345678"), "buscador"
+    )
+
+    assert usuario.estado_cuenta == "verificada"
+
+
+def test_comprobante_de_otro_dni_deja_la_cuenta_pendiente():
+    servicio = servicio_con_comprobador(
+        lambda comprobante, dni: comprobante == f"ok:{dni}"
+    )
+
+    usuario = servicio.registrar(
+        datos_buscador(comprobante_identidad="ok:99999999"), "buscador"
+    )
+
+    assert usuario.estado_cuenta == "pendiente"
+
+
+def test_sin_comprobante_la_cuenta_queda_pendiente():
+    servicio = servicio_con_comprobador(
+        lambda comprobante, dni: bool(comprobante)
+    )
+
+    usuario = servicio.registrar(datos_buscador(), "buscador")
+
+    assert usuario.estado_cuenta == "pendiente"
+
+
+def test_solo_el_dni_puede_acreditarse_con_reniec():
+    servicio = servicio_con_comprobador(lambda comprobante, dni: True)
+    datos = RegistroBuscador(
+        nombre_completo="Ana Torres",
+        correo="ana@example.com",
+        contrasena="unaClaveSegura1",
+        tipo_documento="CE",
+        numero_documento="123456789",
+        comprobante_identidad="ok",
+    )
+
+    usuario = servicio.registrar(datos, "buscador")
+
+    assert usuario.estado_cuenta == "pendiente"
+
+
 def test_registro_arrendador_guarda_ruc(entorno):
     servicio, usuarios, _ = entorno
     datos = RegistroArrendador(

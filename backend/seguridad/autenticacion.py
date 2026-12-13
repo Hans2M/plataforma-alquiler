@@ -26,6 +26,42 @@ def crear_token(usuario_id: int) -> str:
     ahora = datetime.now(timezone.utc)
     return jwt.encode({"sub": str(usuario_id), "iat": ahora, "exp": ahora + timedelta(minutes=settings.access_token_minutes)}, settings.secret_key, algorithm="HS256")
 
+# Vigencia del comprobante de identidad emitido tras una consulta RENIEC.
+COMPROBANTE_DNI_MINUTOS = 60
+
+def crear_comprobante_dni(dni: str) -> str:
+    """Emite un comprobante firmado tras validar el DNI contra RENIEC.
+
+    Se usa durante el registro para acreditar que el documento fue
+    consultado sin volver a depender del servicio externo.
+    """
+    ahora = datetime.now(timezone.utc)
+    return jwt.encode(
+        {
+            "tipo": "comprobante_dni",
+            "dni": dni,
+            "iat": ahora,
+            "exp": ahora + timedelta(minutes=COMPROBANTE_DNI_MINUTOS),
+        },
+        settings.secret_key,
+        algorithm="HS256",
+    )
+
+def comprobante_dni_valido(comprobante: str | None, dni: str) -> bool:
+    """Comprueba firma, vigencia y que el comprobante pertenezca al DNI."""
+    if not comprobante or not dni:
+        return False
+    try:
+        datos = jwt.decode(
+            comprobante, settings.secret_key, algorithms=['HS256']
+        )
+    except InvalidTokenError:
+        return False
+    return (
+        datos.get("tipo") == "comprobante_dni"
+        and datos.get("dni") == dni
+    )
+
 def usuario_actual(token: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(obtener_db, scope="function")) -> Usuario:
     if token is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Necesitas iniciar sesión")

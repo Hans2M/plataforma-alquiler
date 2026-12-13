@@ -6,7 +6,12 @@ from dominio.errores import Conflicto, NoAutorizado, Prohibido
 from dominio.puertos import RepositorioAccesos, RepositorioUsuarios
 from esquemas.datos import Credenciales, RegistroArrendador, RegistroBuscador
 from modelos.usuario import Usuario
-from seguridad.autenticacion import crear_token, hash_clave, verificar_clave
+from seguridad.autenticacion import (
+    comprobante_dni_valido,
+    crear_token,
+    hash_clave,
+    verificar_clave,
+)
 
 
 class ServicioAutenticacion:
@@ -23,12 +28,16 @@ class ServicioAutenticacion:
         hasher: Callable[[str], str] = hash_clave,
         verificador: Callable[[str, str], bool] = verificar_clave,
         emisor_token: Callable[[int], str] = crear_token,
+        comprobador_identidad: Callable[[str | None, str], bool] = (
+            comprobante_dni_valido
+        ),
     ) -> None:
         self.usuarios = usuarios
         self.accesos = accesos
         self.hasher = hasher
         self.verificador = verificador
         self.emisor_token = emisor_token
+        self.comprobador_identidad = comprobador_identidad
 
     def registrar(
         self,
@@ -43,12 +52,20 @@ class ServicioAutenticacion:
         if datos.numero_documento and self.usuarios.por_documento(datos.numero_documento):
             raise Conflicto("Documento ya registrado")
 
+        # Solo un DNI validado por RENIEC (con su comprobante firmado)
+        # acredita la identidad; el resto queda pendiente de revisión.
+        verificada = (
+            datos.tipo_documento == "DNI"
+            and self.comprobador_identidad(
+                datos.comprobante_identidad, datos.numero_documento
+            )
+        )
         usuario = Usuario(
             nombre_completo=datos.nombre_completo.strip(),
             correo=correo,
             clave_hash=self.hasher(datos.contrasena),
             rol=rol,
-            estado_cuenta="pendiente",
+            estado_cuenta="verificada" if verificada else "pendiente",
             telefono=datos.telefono,
             tipo_documento=datos.tipo_documento,
             numero_documento=datos.numero_documento,

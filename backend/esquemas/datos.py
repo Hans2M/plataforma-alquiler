@@ -25,6 +25,8 @@ class RegistroBuscador(BaseModel):
     telefono: str | None = None
     tipo_documento: TiposDocumento = "DNI"
     numero_documento: str
+    # Comprobante firmado que emite /consulta-dni tras validar en RENIEC.
+    comprobante_identidad: str | None = Field(default=None, max_length=2048)
 
     @field_validator("nombre_completo", mode="before")
     @classmethod
@@ -86,6 +88,8 @@ class ConsultaDniSalida(BaseModel):
     apellido_paterno: str
     apellido_materno: str = ""
     nombre_completo: str
+    # Prueba firmada de la consulta; el registro la usa para verificar.
+    comprobante_identidad: str | None = None
 
 class Credenciales(BaseModel):
     correo: EmailStr
