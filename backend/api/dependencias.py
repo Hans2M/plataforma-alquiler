@@ -15,6 +15,7 @@ from dominio.puertos import (
     RepositorioAdministracion,
     RepositorioAlertas,
     RepositorioAlojamientos,
+    RepositorioSoporte,
     RepositorioCatalogos,
     RepositorioCompaneros,
     RepositorioDemanda,
@@ -28,6 +29,7 @@ from repositorios.catalogos import RepositorioCatalogosSQLAlchemy
 from repositorios.companeros import RepositorioCompanerosSQLAlchemy
 from repositorios.demanda import RepositorioDemandaSQLAlchemy
 from repositorios.registros_acceso import RepositorioAccesosSQLAlchemy
+from repositorios.soporte import RepositorioSoporteSQLAlchemy
 from repositorios.usuarios import RepositorioUsuariosSQLAlchemy
 from repositorios.verificaciones import RepositorioVerificacionesSQLAlchemy
 from servicios.administracion import ServicioAdministracion
@@ -37,6 +39,7 @@ from servicios.catalogos import ServicioCatalogos
 from servicios.companeros import ServicioCompaneros
 from servicios.reniec import ServicioReniec
 from servicios.reportes import ServicioReportes
+from servicios.soporte import ServicioSoporte
 from servicios.usuarios import ServicioUsuarios
 from servicios.verificaciones import ServicioVerificaciones
 
@@ -147,6 +150,19 @@ def servicio_reportes(
     admin: RepositorioAdministracion = Depends(repositorio_administracion),
 ) -> ServicioReportes:
     return ServicioReportes(admin)
+
+
+def repositorio_soporte(
+    db: Session = Depends(obtener_db, scope="function"),
+) -> RepositorioSoporte:
+    return RepositorioSoporteSQLAlchemy(db)
+
+
+def servicio_soporte(
+    soporte: RepositorioSoporte = Depends(repositorio_soporte),
+    admin: RepositorioAdministracion = Depends(repositorio_administracion),
+) -> ServicioSoporte:
+    return ServicioSoporte(soporte, admin)
 
 
 def servicio_catalogos(

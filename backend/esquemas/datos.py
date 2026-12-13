@@ -684,3 +684,83 @@ class ComodidadEntrada(BaseModel):
 
 class ComodidadEditar(BaseModel):
     nombre: str | None = Field(default=None, min_length=2, max_length=100)
+
+
+# ---------------------- Soporte ----------------------
+
+CategoriaSoporte = Literal[
+    'cuenta',
+    'busqueda',
+    'publicaciones',
+    'seguridad',
+    'tecnico',
+    'sugerencia',
+    'otro',
+]
+
+EstadoSoporte = Literal['nuevo', 'en_revision', 'atendido', 'cerrado']
+
+
+class SoporteEntrada(BaseModel):
+    nombre: str = Field(min_length=2, max_length=150)
+    correo: EmailStr
+    categoria: CategoriaSoporte = 'otro'
+    asunto: str = Field(min_length=3, max_length=150)
+    mensaje: str = Field(min_length=10, max_length=2000)
+
+    @field_validator('nombre', 'asunto', 'mensaje', mode='before')
+    @classmethod
+    def limpiar_soporte(cls, valor):
+        if isinstance(valor, str):
+            return ' '.join(valor.split())
+        return valor
+
+
+class SoporteSalida(LecturaBase):
+    mensaje_id: int
+    estado: str
+    creado_en: datetime
+
+    @computed_field
+    @property
+    def codigo(self) -> str:
+        return f'SOP-{self.mensaje_id:05d}'
+
+
+class SoporteAdminSalida(LecturaBase):
+    mensaje_id: int
+    usuario_id: int | None = None
+    nombre: str
+    correo: str
+    categoria: str
+    asunto: str
+    mensaje: str
+    estado: str
+    respuesta: str | None = None
+    creado_en: datetime
+    actualizado_en: datetime
+
+    @computed_field
+    @property
+    def codigo(self) -> str:
+        return f'SOP-{self.mensaje_id:05d}'
+
+
+class PaginaSoporteAdminSalida(BaseModel):
+    items: list[SoporteAdminSalida] = Field(default_factory=list)
+    total: int
+    pagina: int
+    limite: int
+
+
+class SoporteEstadoEntrada(BaseModel):
+    estado: EstadoSoporte
+    respuesta: str | None = Field(default=None, max_length=2000)
+
+    @field_validator('respuesta', mode='before')
+    @classmethod
+    def limpiar_respuesta(cls, valor):
+        if isinstance(valor, str):
+            valor = valor.strip()
+            return valor or None
+        return valor

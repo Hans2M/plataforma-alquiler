@@ -8,6 +8,7 @@ const SECCIONES = [
   ['/administracion/alojamientos', 'Alojamientos'],
   ['/administracion/reportes', 'Reportes'],
   ['/administracion/auditoria', 'Auditoría'],
+  ['/administracion/soporte', 'Soporte'],
   ['/administracion/catalogos', 'Catálogos'],
 ];
 

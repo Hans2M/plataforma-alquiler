@@ -7,6 +7,7 @@ from api.dependencias import (
     servicio_administracion,
     servicio_catalogos,
     servicio_reportes,
+    servicio_soporte,
     servicio_verificaciones,
 )
 from esquemas.datos import (
@@ -26,6 +27,7 @@ from esquemas.datos import (
     HabitoCatalogoSalida,
     PaginaAlojamientosAdminSalida,
     PaginaAuditoriaSalida,
+    PaginaSoporteAdminSalida,
     PaginaUsuariosAdminSalida,
     PreferenciaCatalogoEditar,
     PreferenciaCatalogoEntrada,
@@ -33,6 +35,8 @@ from esquemas.datos import (
     ReporteSalida,
     ResumenAdminSalida,
     RevisionEntrada,
+    SoporteAdminSalida,
+    SoporteEstadoEntrada,
     TipoAlojamientoEditar,
     TipoAlojamientoEntrada,
     TipoAlojamientoSalida,
@@ -46,6 +50,7 @@ from seguridad.autenticacion import rol_requerido
 from servicios.administracion import ServicioAdministracion
 from servicios.catalogos import ServicioCatalogos
 from servicios.reportes import ServicioReportes
+from servicios.soporte import ServicioSoporte
 from servicios.verificaciones import ServicioVerificaciones
 from utilidades.archivos import ruta_segura
 
@@ -320,6 +325,44 @@ def auditoria(
         pagina=pagina_datos.pagina,
         limite=pagina_datos.limite,
     )
+
+
+# ------------------------- Soporte -------------------------
+
+@router.get('/soporte', response_model=PaginaSoporteAdminSalida)
+def soporte(
+    estado: str | None = None,
+    pagina: int = Query(1, ge=1),
+    limite: int = Query(12, ge=1, le=50),
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioSoporte = Depends(servicio_soporte),
+):
+    pagina_datos = servicio.listar(estado, pagina, limite)
+    return PaginaSoporteAdminSalida(
+        items=[
+            SoporteAdminSalida.model_validate(item)
+            for item in pagina_datos.items
+        ],
+        total=pagina_datos.total,
+        pagina=pagina_datos.pagina,
+        limite=pagina_datos.limite,
+    )
+
+
+@router.patch(
+    '/soporte/{mensaje_id}', response_model=SoporteAdminSalida
+)
+def actualizar_soporte(
+    mensaje_id: int,
+    entrada: SoporteEstadoEntrada,
+    req: Request,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioSoporte = Depends(servicio_soporte),
+):
+    mensaje = servicio.actualizar_estado(
+        u, mensaje_id, entrada.estado, entrada.respuesta, _ip(req)
+    )
+    return SoporteAdminSalida.model_validate(mensaje)
 
 
 # ------------------------- Catálogos -------------------------

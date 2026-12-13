@@ -86,6 +86,7 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
       </Link>
       <nav id="menu-principal" className={abierto ? 'abierta' : ''} aria-label="Navegación principal">
         <NavLink to="/">Explorar</NavLink>
+        <NavLink to="/soporte">Soporte</NavLink>
         {usuario
           ? <div className="menuUsuario" ref={contenedorUsuario}>
             <button
@@ -146,6 +147,7 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
               {usuario.rol === 'administrador' && <NavLink role="menuitem" to="/administracion">
                 Administración
               </NavLink>}
+              <NavLink role="menuitem" to="/soporte">Soporte</NavLink>
               <button type="button" role="menuitem" className="menuUsuarioSalir" onClick={cerrarSesion}>
                 Salir
               </button>

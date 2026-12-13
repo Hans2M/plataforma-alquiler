@@ -29,6 +29,7 @@ from modelos.perfil_companero import (
     PerfilCompanero,
 )
 from modelos.registro_acceso import RegistroAcceso
+from modelos.soporte_mensaje import SoporteMensaje
 from modelos.ubigeo import Departamento, Distrito
 from modelos.usuario import Usuario
 from modelos.verificacion_identidad import VerificacionIdentidad
@@ -331,3 +332,15 @@ class RepositorioAdministracion(Protocol):
         motivo: str | None = None,
         ip: str | None = None,
     ) -> None: ...
+
+
+class RepositorioSoporte(Protocol):
+    def registrar(self, mensaje: SoporteMensaje) -> None: ...
+
+    def listar(
+        self, estado: str | None, pagina: int, limite: int
+    ) -> tuple[list[SoporteMensaje], int]: ...
+
+    def por_id(self, mensaje_id: int) -> SoporteMensaje | None: ...
+
+    def actualizar(self, mensaje: SoporteMensaje, campos: dict) -> None: ...

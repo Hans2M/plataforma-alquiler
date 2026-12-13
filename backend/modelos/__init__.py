@@ -4,6 +4,7 @@ from .ubigeo import Departamento, Distrito, Provincia
 from .alojamiento import Alojamiento, Comodidad, AlojamientoComodidad, ImagenAlojamiento
 from .favorito import Favorito
 from .auditoria_admin import AuditoriaAdmin
+from .soporte_mensaje import SoporteMensaje
 from .perfil_companero import (
     CatalogoHabito,
     CatalogoPreferencia,

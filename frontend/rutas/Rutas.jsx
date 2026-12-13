@@ -8,6 +8,7 @@ import Panel from '../paginas/buscador/Panel.jsx';
 import Companeros from '../paginas/buscador/Companeros.jsx';
 import Alertas from '../paginas/buscador/Alertas.jsx';
 import Favoritos from '../paginas/buscador/Favoritos.jsx';
+import Soporte from '../paginas/soporte/Soporte.jsx';
 import MisAlojamientos from '../paginas/arrendador/MisAlojamientos.jsx';
 import Administracion from '../paginas/administrador/Administracion.jsx';
 import ResumenAdmin from '../paginas/administrador/ResumenAdmin.jsx';
@@ -15,6 +16,7 @@ import UsuariosAdmin from '../paginas/administrador/UsuariosAdmin.jsx';
 import AlojamientosAdmin from '../paginas/administrador/AlojamientosAdmin.jsx';
 import ReportesAdmin from '../paginas/administrador/ReportesAdmin.jsx';
 import AuditoriaAdmin from '../paginas/administrador/AuditoriaAdmin.jsx';
+import SoporteAdmin from '../paginas/administrador/SoporteAdmin.jsx';
 import Catalogos from '../paginas/administrador/Catalogos.jsx';
 
 function Proteger({usuario,roles,children}) {
@@ -28,6 +30,7 @@ export default function Rutas({usuario,alIngresar}){
   <Route path="/alojamientos/:id" element={<DetalleAlojamiento usuario={usuario}/>}/>
   <Route path="/ingresar" element={usuario?<Navigate to="/" replace/>:<Login alIngresar={alIngresar}/>}/>
   <Route path="/registro" element={<Registro/>}/>
+  <Route path="/soporte" element={<Soporte usuario={usuario}/>}/>
   <Route path="/panel" element={<Proteger usuario={usuario}><Panel usuario={usuario} alActualizar={alIngresar}/></Proteger>}/>
   <Route path="/favoritos" element={<Proteger usuario={usuario}><Favoritos/></Proteger>}/>
   <Route path="/mis-alojamientos" element={<Proteger usuario={usuario} roles={['arrendador']}><MisAlojamientos/></Proteger>}/>
@@ -39,6 +42,7 @@ export default function Rutas({usuario,alIngresar}){
     <Route path="alojamientos" element={<AlojamientosAdmin/>}/>
     <Route path="reportes" element={<ReportesAdmin/>}/>
     <Route path="auditoria" element={<AuditoriaAdmin/>}/>
+    <Route path="soporte" element={<SoporteAdmin/>}/>
     <Route path="catalogos" element={<Catalogos/>}/>
   </Route>
   <Route path="*" element={<Navigate to="/"/>}/>
