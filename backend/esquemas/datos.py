@@ -764,3 +764,89 @@ class SoporteEstadoEntrada(BaseModel):
             valor = valor.strip()
             return valor or None
         return valor
+
+
+class FaqEntrada(BaseModel):
+    pregunta: str = Field(min_length=5, max_length=200)
+    respuesta: str = Field(min_length=10, max_length=4000)
+    categoria: str = Field(default='General', min_length=2, max_length=40)
+    palabras: list[str] = Field(default_factory=list)
+    orden: int = Field(default=10, ge=0, le=999)
+    activo: bool = True
+
+    @field_validator('pregunta', 'respuesta', 'categoria', mode='before')
+    @classmethod
+    def limpiar_faq(cls, valor):
+        if isinstance(valor, str):
+            return ' '.join(valor.split())
+        return valor
+
+    @field_validator('palabras')
+    @classmethod
+    def limpiar_palabras(cls, valores):
+        resultado = []
+        vistos = set()
+        for valor in valores:
+            if not isinstance(valor, str):
+                continue
+            limpio = ' '.join(valor.split())[:80]
+            if not limpio:
+                continue
+            clave = limpio.lower()
+            if clave in vistos:
+                continue
+            vistos.add(clave)
+            resultado.append(limpio)
+        return resultado[:50]
+
+
+class FaqEditar(BaseModel):
+    pregunta: str | None = Field(default=None, min_length=5, max_length=200)
+    respuesta: str | None = Field(default=None, min_length=10, max_length=4000)
+    categoria: str | None = Field(default=None, min_length=2, max_length=40)
+    palabras: list[str] | None = None
+    orden: int | None = Field(default=None, ge=0, le=999)
+    activo: bool | None = None
+
+    @field_validator('pregunta', 'respuesta', 'categoria', mode='before')
+    @classmethod
+    def limpiar_faq_editar(cls, valor):
+        if isinstance(valor, str):
+            return ' '.join(valor.split())
+        return valor
+
+    @field_validator('palabras')
+    @classmethod
+    def limpiar_palabras_editar(cls, valores):
+        if valores is None:
+            return None
+        resultado = []
+        vistos = set()
+        for valor in valores:
+            if not isinstance(valor, str):
+                continue
+            limpio = ' '.join(valor.split())[:80]
+            if not limpio:
+                continue
+            clave = limpio.lower()
+            if clave in vistos:
+                continue
+            vistos.add(clave)
+            resultado.append(limpio)
+        return resultado[:50]
+
+
+class FaqSalida(BaseModel):
+    faq_id: int
+    pregunta: str
+    respuesta: str
+    categoria: str
+    palabras: list[str] = Field(default_factory=list)
+    orden: int = 10
+
+
+class FaqAdminSalida(FaqSalida):
+    clave: str
+    activo: bool
+    creado_en: datetime
+    actualizado_en: datetime

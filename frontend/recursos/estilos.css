@@ -4500,3 +4500,38 @@ html[data-tema="claro"] .chatBurbuja {
   .reporteCompletoTarjeta { flex-direction: column; align-items: stretch; }
   .reporteCompletoBoton { width: 100%; }
 }
+
+
+.adminSubTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--superficie-2);
+}
+
+.adminSubTabs button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-medio);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.adminSubTabs button:hover { background: var(--azul-tinte-suave); color: var(--azul-texto); }
+.adminSubTabs button.activo { background: var(--superficie); color: var(--azul-texto); box-shadow: var(--sombra-sm); }
+
+.soporteFaqTitulo { align-items: flex-end; }
+.soportePalabras { max-width: 230px; overflow-wrap: anywhere; }
+
+@media (max-width: 650px) {
+  .soporteFaqTitulo { flex-direction: column; align-items: stretch; }
+  .soporteFaqTitulo .btn { width: 100%; }
+}

@@ -1,9 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  PREGUNTAS_RAPIDAS,
-  relacionadasDe,
-  responder,
-} from '../../servicios/soporte.js';
+import { FAQS_POR_DEFECTO, responder } from '../../servicios/soporte.js';
+import { get } from '../../servicios/api.js';
 
 let secuencia = 0;
 const nuevoId = () => {
@@ -38,16 +35,28 @@ export default function ChatSoporte({ usuario, onAbrirFormulario }) {
     id: nuevoId(),
     autor: 'bot',
     texto:
-      '¡Hola! Soy el asistente virtual de AlojaRed. Puedo responder tus dudas sobre cuentas, búsqueda, publicaciones, favoritos, alertas y seguridad. ¿En qué te ayudo?',
-    sugerencias: PREGUNTAS_RAPIDAS,
+      '¡Hola! Soy el asistente virtual de AlojaRed. Puedo responder tus dudas sobre búsqueda, favoritos, publicaciones, contacto, convivencia, seguridad y uso del sistema. ¿En qué te ayudo?',
+    sugerencias: [],
     hora: hora(),
   }]);
+  const [faqs, setFaqs] = useState(FAQS_POR_DEFECTO);
   const [texto, setTexto] = useState('');
   const [escribiendo, setEscribiendo] = useState(false);
   const fin = useRef(null);
   const temporizador = useRef(null);
 
   useEffect(() => () => clearTimeout(temporizador.current), []);
+
+  useEffect(() => {
+    let vigente = true;
+    get('/soporte/faqs')
+      .then((datos) => {
+        if (!vigente || !Array.isArray(datos) || !datos.length) return;
+        setFaqs(datos.map((faq) => ({ ...faq, id: faq.faq_id })));
+      })
+      .catch(() => {});
+    return () => { vigente = false; };
+  }, []);
 
   useEffect(() => {
     fin.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -77,7 +86,7 @@ export default function ChatSoporte({ usuario, onAbrirFormulario }) {
     if (!valor || escribiendo) return;
     agregar({ autor: 'usuario', texto: valor });
     setTexto('');
-    responderCon(480, () => responder(valor));
+    responderCon(480, () => responder(valor, faqs));
   }
 
   function preguntarFaq(faq) {
@@ -85,7 +94,9 @@ export default function ChatSoporte({ usuario, onAbrirFormulario }) {
     agregar({ autor: 'usuario', texto: faq.pregunta });
     responderCon(420, () => ({
       texto: faq.respuesta,
-      sugerencias: relacionadasDe(faq),
+      sugerencias: faqs
+        .filter((item) => item.id !== faq.id)
+        .slice(0, 3),
     }));
   }
 
@@ -97,13 +108,15 @@ export default function ChatSoporte({ usuario, onAbrirFormulario }) {
       autor: 'bot',
       texto:
         'Conversación reiniciada. ¿Qué necesitas saber sobre AlojaRed?',
-      sugerencias: PREGUNTAS_RAPIDAS,
+      sugerencias: faqs.slice(0, 4),
       hora: hora(),
     }]);
   }
 
   const ultimoBot = [...mensajes].reverse().find((m) => m.autor === 'bot');
-  const sugerencias = ultimoBot?.sugerencias || [];
+  const sugerencias = (ultimoBot?.sugerencias?.length
+    ? ultimoBot.sugerencias
+    : faqs.slice(0, 4));
   const mostrarFormulario = ultimoBot?.formulario;
 
   return <section className="chatSoporte" aria-label="Asistente virtual de soporte">

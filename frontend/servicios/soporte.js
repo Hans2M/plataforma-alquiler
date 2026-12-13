@@ -258,14 +258,8 @@ const FAQS = [
   },
 ];
 
-const POR_ID = Object.fromEntries(FAQS.map((faq) => [faq.id, faq]));
-
-export const PREGUNTAS_RAPIDAS = [
-  'que-es-alojared',
-  'buscar',
-  'publicar',
-  'contactar',
-].map((id) => POR_ID[id]);
+export const FAQS_POR_DEFECTO = FAQS;
+export const PREGUNTAS_RAPIDAS = FAQS.slice(0, 4);
 
 export const CATEGORIAS_SOPORTE = [
   ['cuenta', 'Cuenta y acceso'],
@@ -287,23 +281,14 @@ function normalizar(texto) {
     .trim();
 }
 
-function relacionadas(faq) {
-  return (faq.relacionadas || [])
-    .map((id) => POR_ID[id])
-    .filter(Boolean);
-}
-
-export function relacionadasDe(faq) {
-  return relacionadas(faq);
-}
-
-export function responder(texto) {
+export function responder(texto, faqs = FAQS) {
+  const disponibles = Array.isArray(faqs) && faqs.length ? faqs : FAQS;
   const consulta = normalizar(texto);
   if (!consulta) {
     return {
       tipo: 'vacio',
       texto: 'Escribe tu consulta y buscaré una respuesta.',
-      sugerencias: PREGUNTAS_RAPIDAS,
+      sugerencias: disponibles.slice(0, 4),
     };
   }
 
@@ -312,14 +297,14 @@ export function responder(texto) {
       tipo: 'saludo',
       texto:
         '¡Hola! Soy el asistente de AlojaRed. Puedo ayudarte con búsqueda, favoritos, publicaciones, contacto, convivencia, seguridad y uso general del sistema. ¿Qué necesitas?',
-      sugerencias: PREGUNTAS_RAPIDAS,
+      sugerencias: disponibles.slice(0, 4),
     };
   }
   if (/\b(gracias|muchas gracias|te agradezco)\b/.test(consulta)) {
     return {
       tipo: 'gracias',
       texto: '¡Con gusto! Si necesitas algo más, aquí estoy.',
-      sugerencias: PREGUNTAS_RAPIDAS.slice(0, 3),
+      sugerencias: disponibles.slice(0, 3),
     };
   }
   if (/\b(adios|chau|hasta luego|nos vemos)\b/.test(consulta)) {
@@ -334,13 +319,13 @@ export function responder(texto) {
       tipo: 'handoff',
       texto:
         'Claro. Completa el formulario de soporte y el equipo te responderá por correo. Si es urgente, describe el problema con el mayor detalle posible.',
-      sugerencias: [POR_ID['problema-tecnico'], POR_ID['reportar']],
+      sugerencias: disponibles.slice(0, 2),
       formulario: true,
     };
   }
 
   let mejor = null;
-  for (const faq of FAQS) {
+  for (const faq of disponibles) {
     let puntos = 0;
     for (const palabra of faq.palabras) {
       const clave = normalizar(palabra);
@@ -359,7 +344,9 @@ export function responder(texto) {
       tipo: 'faq',
       texto: mejor.faq.respuesta,
       faq: mejor.faq,
-      sugerencias: relacionadas(mejor.faq),
+      sugerencias: disponibles
+        .filter((faq) => faq !== mejor.faq)
+        .slice(0, 3),
     };
   }
 
@@ -367,7 +354,7 @@ export function responder(texto) {
     tipo: 'fallback',
     texto:
       'No encontré una respuesta exacta. Puedo ayudarte con cuentas, búsqueda, favoritos, publicaciones, contacto, convivencia, seguridad o problemas técnicos. Si prefieres, envía tu consulta al equipo desde el formulario.',
-    sugerencias: PREGUNTAS_RAPIDAS,
+    sugerencias: disponibles.slice(0, 4),
     formulario: true,
   };
 }

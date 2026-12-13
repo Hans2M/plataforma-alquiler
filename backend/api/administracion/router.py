@@ -22,6 +22,9 @@ from esquemas.datos import (
     EstadoCatalogoEditar,
     EstadoCatalogoSalida,
     EstadoCuentaEntrada,
+    FaqAdminSalida,
+    FaqEditar,
+    FaqEntrada,
     HabitoCatalogoEditar,
     HabitoCatalogoEntrada,
     HabitoCatalogoSalida,
@@ -45,6 +48,7 @@ from esquemas.datos import (
     UsuarioSalida,
     VerificacionSalida,
 )
+from modelos.soporte_faq import SoporteFaq
 from modelos.usuario import Usuario
 from seguridad.autenticacion import rol_requerido
 from servicios.administracion import ServicioAdministracion
@@ -75,6 +79,25 @@ def _rango(
     return (
         datetime.combine(inicio, time.min, tzinfo=timezone.utc),
         datetime.combine(fin, time.max, tzinfo=timezone.utc),
+    )
+
+
+def _faq_salida(faq: SoporteFaq) -> FaqAdminSalida:
+    return FaqAdminSalida(
+        faq_id=faq.faq_id,
+        clave=faq.clave,
+        pregunta=faq.pregunta,
+        respuesta=faq.respuesta,
+        categoria=faq.categoria,
+        palabras=[
+            palabra
+            for palabra in faq.palabras_clave.split('|')
+            if palabra
+        ],
+        orden=faq.orden,
+        activo=faq.activo,
+        creado_en=faq.creado_en,
+        actualizado_en=faq.actualizado_en,
     )
 
 
@@ -366,6 +389,51 @@ def soporte(
         pagina=pagina_datos.pagina,
         limite=pagina_datos.limite,
     )
+
+
+@router.get('/soporte/faqs', response_model=list[FaqAdminSalida])
+def faqs_admin(
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioSoporte = Depends(servicio_soporte),
+):
+    return [_faq_salida(faq) for faq in servicio.faqs_admin()]
+
+
+@router.post(
+    '/soporte/faqs', response_model=FaqAdminSalida, status_code=201
+)
+def crear_faq(
+    entrada: FaqEntrada,
+    req: Request,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioSoporte = Depends(servicio_soporte),
+):
+    return _faq_salida(servicio.crear_faq(entrada, u, _ip(req)))
+
+
+@router.patch(
+    '/soporte/faqs/{faq_id}', response_model=FaqAdminSalida
+)
+def editar_faq(
+    faq_id: int,
+    entrada: FaqEditar,
+    req: Request,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioSoporte = Depends(servicio_soporte),
+):
+    return _faq_salida(
+        servicio.editar_faq(faq_id, entrada, u, _ip(req))
+    )
+
+
+@router.delete('/soporte/faqs/{faq_id}', status_code=204)
+def desactivar_faq(
+    faq_id: int,
+    req: Request,
+    u: Usuario = Depends(rol_requerido('administrador')),
+    servicio: ServicioSoporte = Depends(servicio_soporte),
+) -> None:
+    servicio.desactivar_faq(faq_id, u, _ip(req))
 
 
 @router.patch(

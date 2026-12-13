@@ -26,6 +26,7 @@ services:
       - ./sql/10_favoritos.sql:/docker-entrypoint-initdb.d/10_favoritos.sql:ro
       - ./sql/11_auditoria_admin.sql:/docker-entrypoint-initdb.d/11_auditoria_admin.sql:ro
       - ./sql/12_soporte.sql:/docker-entrypoint-initdb.d/12_soporte.sql:ro
+      - ./sql/13_soporte_faqs.sql:/docker-entrypoint-initdb.d/13_soporte_faqs.sql:ro
     networks: [interna]
 
   backend:

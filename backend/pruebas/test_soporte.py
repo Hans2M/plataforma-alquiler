@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 import main
 from api.dependencias import servicio_soporte
 from esquemas.datos import SoporteEntrada
+from modelos.soporte_faq import SoporteFaq
 from modelos.soporte_mensaje import SoporteMensaje
 from modelos.usuario import Usuario
 from seguridad.autenticacion import usuario_actual
@@ -18,6 +19,8 @@ class SoporteFalso:
     def __init__(self) -> None:
         self.items: dict[int, SoporteMensaje] = {}
         self.siguiente = 1
+        self.faqs_guardadas: dict[int, SoporteFaq] = {}
+        self.siguiente_faq = 1
         self.auditoria: list[dict] = []
 
     def registrar(self, mensaje: SoporteMensaje) -> None:
@@ -44,6 +47,36 @@ class SoporteFalso:
 
     def registrar_auditoria(self, **datos):
         self.auditoria.append(datos)
+
+    def faqs(self, incluir_inactivas=False):
+        items = list(self.faqs_guardadas.values())
+        if not incluir_inactivas:
+            items = [faq for faq in items if faq.activo]
+        return sorted(items, key=lambda faq: (faq.orden, faq.faq_id))
+
+    def faq(self, faq_id):
+        return self.faqs_guardadas.get(faq_id)
+
+    def faq_por_clave(self, clave):
+        return next(
+            (faq for faq in self.faqs_guardadas.values() if faq.clave == clave),
+            None,
+        )
+
+    def agregar_faq(self, faq):
+        faq.faq_id = self.siguiente_faq
+        faq.creado_en = datetime.now(timezone.utc)
+        faq.actualizado_en = faq.creado_en
+        self.faqs_guardadas[faq.faq_id] = faq
+        self.siguiente_faq += 1
+
+    def actualizar_faq(self, faq, campos):
+        for clave, valor in campos.items():
+            setattr(faq, clave, valor)
+        faq.actualizado_en = datetime.now(timezone.utc)
+
+    def contar_faqs(self):
+        return len(self.faqs_guardadas)
 
 
 def entrada(**cambios):
@@ -137,6 +170,50 @@ def test_api_soporte_rechaza_mensaje_corto(cliente, servicio):
     )
 
     assert respuesta.status_code == 422
+
+
+def test_api_faqs_publicas_se_siembran_y_listan(cliente, servicio):
+    main.app.dependency_overrides[servicio_soporte] = lambda: servicio
+
+    respuesta = cliente.get('/api/soporte/faqs')
+
+    assert respuesta.status_code == 200
+    datos = respuesta.json()
+    assert len(datos) >= 15
+    assert any("AlojaRed" in faq["pregunta"] for faq in datos)
+    assert all("palabras" in faq for faq in datos)
+
+
+def test_api_admin_crud_faqs(cliente, servicio):
+    main.app.dependency_overrides[servicio_soporte] = lambda: servicio
+    main.app.dependency_overrides[usuario_actual] = lambda: admin()
+
+    listado = cliente.get('/api/administracion/soporte/faqs')
+    creada = cliente.post(
+        '/api/administracion/soporte/faqs',
+        json={
+            "pregunta": "¿Cómo funciona el bot?",
+            "respuesta": "Responde preguntas frecuentes configuradas por el equipo.",
+            "categoria": "General",
+            "palabras": ["bot", "asistente"],
+            "orden": 5,
+            "activo": True,
+        },
+    )
+    assert listado.status_code == 200
+    assert creada.status_code == 201
+    faq_id = creada.json()["faq_id"]
+
+    editada = cliente.patch(
+        f'/api/administracion/soporte/faqs/{faq_id}',
+        json={"activo": False, "orden": 9},
+    )
+    assert editada.status_code == 200
+    assert editada.json()["activo"] is False
+
+    eliminada = cliente.delete(f'/api/administracion/soporte/faqs/{faq_id}')
+    assert eliminada.status_code == 204
+    assert servicio.soporte.faq(faq_id).activo is False
 
 
 def test_api_admin_lista_y_responde_soporte(cliente, servicio):

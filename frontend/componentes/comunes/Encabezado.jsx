@@ -155,7 +155,7 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
             <NavLink to="/ingresar">Ingresar</NavLink>
             <Link className="btn" to="/registro">Registrarse</Link>
           </>}
-        <NavLink to="/soporte">Soporte</NavLink>
+        {usuario?.rol !== 'administrador' && <NavLink to="/soporte">Soporte</NavLink>}
       </nav>
       <button
         className="botonTema"

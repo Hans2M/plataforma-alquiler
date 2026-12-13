@@ -1,0 +1,170 @@
+[
+  {
+    "clave": "que-es-alojared",
+    "pregunta": "¿Qué puedo hacer en AlojaRed?",
+    "respuesta": "AlojaRed te permite buscar habitaciones, departamentos y casas; guardar favoritos; recibir alertas; contactar arrendadores por WhatsApp; y, si ofreces un espacio, publicar y administrar tus alojamientos. También puedes crear un perfil para compartir vivienda con personas compatibles.",
+    "categoria": "General",
+    "palabras": ["que es alojared", "para que sirve", "que puedo hacer", "plataforma", "funciones", "como funciona"],
+    "orden": 10
+  },
+  {
+    "clave": "roles",
+    "pregunta": "¿Qué diferencia hay entre buscador y arrendador?",
+    "respuesta": "El buscador explora el catálogo, guarda favoritos, recibe alertas, contacta arrendadores y puede buscar compañeros de vivienda. El arrendador publica y administra alojamientos, revisa vistas y contactos, y recibe consultas por WhatsApp. El administrador supervisa cuentas, publicaciones, reportes y catálogos.",
+    "categoria": "General",
+    "palabras": ["buscador", "arrendador", "rol", "roles", "diferencia", "tipo de cuenta", "administrador"],
+    "orden": 20
+  },
+  {
+    "clave": "crear-cuenta",
+    "pregunta": "¿Cómo creo una cuenta?",
+    "respuesta": "Entra en Registrarse, elige si buscas alojamiento o si ofreces uno, completa tus datos y define una contraseña de al menos 10 caracteres. Al terminar podrás iniciar sesión con tu correo.",
+    "categoria": "Cuenta",
+    "palabras": ["crear cuenta", "creo una cuenta", "registrarme", "registro", "cuenta nueva", "como me registro", "unirme", "abrir cuenta"],
+    "orden": 30
+  },
+  {
+    "clave": "iniciar-sesion",
+    "pregunta": "No puedo iniciar sesión o recuperar mi contraseña",
+    "respuesta": "Revisa que el correo esté completo y que la contraseña tenga al menos 10 caracteres. Si olvidaste tu contraseña o tu cuenta no te permite ingresar, envía un mensaje desde el formulario de soporte indicando tu correo.",
+    "categoria": "Cuenta",
+    "palabras": ["iniciar sesion", "ingresar", "login", "contrasena", "clave", "no puedo entrar", "recuperar", "olvide", "acceso"],
+    "orden": 40
+  },
+  {
+    "clave": "buscar",
+    "pregunta": "¿Cómo busco un alojamiento?",
+    "respuesta": "En Explorar usa los filtros por tipo, precio, ubicación, género aceptado, público objetivo, capacidad y comodidades. Puedes ordenar por más recientes o precio, y cargar más resultados sin perder los filtros aplicados.",
+    "categoria": "Búsqueda",
+    "palabras": ["buscar", "busco", "busqueda", "filtro", "filtros", "distrito", "precio", "catalogo", "habitacion", "departamento", "casa", "ubicacion", "resultados"],
+    "orden": 50
+  },
+  {
+    "clave": "favoritos",
+    "pregunta": "¿Cómo guardo un alojamiento en favoritos?",
+    "respuesta": "Toca el corazón en una tarjeta o en el detalle de la publicación. Se guardará en Mis favoritos, disponible en el menú de usuario. Si no tienes sesión, el sistema te pedirá ingresar antes de guardarla.",
+    "categoria": "Búsqueda",
+    "palabras": ["favorito", "favoritos", "corazon", "guardar", "mis favoritos", "guardados", "guardar alojamiento"],
+    "orden": 60
+  },
+  {
+    "clave": "alertas",
+    "pregunta": "¿Cómo funcionan las alertas?",
+    "respuesta": "Cuando aparece una publicación compatible con tu perfil, recibes una alerta. Puedes revisarlas en Alertas, marcar cada una o todas como leídas y ver el contador en el menú de usuario.",
+    "categoria": "Búsqueda",
+    "palabras": ["alerta", "alertas", "notificacion", "notificaciones", "aviso", "nuevas publicaciones", "contador", "campana"],
+    "orden": 70
+  },
+  {
+    "clave": "recomendaciones",
+    "pregunta": "¿Qué es la sección Para ti?",
+    "respuesta": "Para ti ordena publicaciones según tu perfil: presupuesto, distrito, género, edad, público objetivo, mascotas y frescura de la publicación. Verás un puntaje de afinidad y los motivos de la recomendación. El catálogo completo sigue disponible.",
+    "categoria": "Búsqueda",
+    "palabras": ["para ti", "recomendado", "recomendaciones", "afinidad", "compatibilidad", "sugerencias de alojamiento", "puntaje"],
+    "orden": 80
+  },
+  {
+    "clave": "publicar",
+    "pregunta": "¿Cómo publico mi alojamiento?",
+    "respuesta": "Con una cuenta de arrendador entra en Mis alojamientos y elige publicar. Completa título, descripción, precio, dirección, fotos, comodidades y políticas de admisión. Al guardar, la publicación aparecerá en el catálogo cuando esté activa.",
+    "categoria": "Publicaciones",
+    "palabras": ["publicar", "publico mi", "publicacion", "anuncio", "arrendador", "ofrecer", "mi alojamiento", "crear publicacion", "subir fotos", "publicar alojamiento"],
+    "orden": 90
+  },
+  {
+    "clave": "gestionar-publicacion",
+    "pregunta": "¿Cómo edito o desactivo una publicación?",
+    "respuesta": "En Mis alojamientos abre la publicación y elige editar. Puedes cambiar datos, fotos, precio y políticas, o cambiar su estado a inactivo o alquilado. La desactivación es lógica: conserva el historial y deja de mostrarse en el catálogo.",
+    "categoria": "Publicaciones",
+    "palabras": ["editar publicacion", "desactivar", "eliminar publicacion", "pausar", "cambiar precio", "mis alojamientos", "estado de publicacion", "alquilado"],
+    "orden": 100
+  },
+  {
+    "clave": "panel-demanda",
+    "pregunta": "¿Qué significan las vistas y contactos de mi publicación?",
+    "respuesta": "El panel de demanda muestra cuántas veces se vio tu publicación, cuántos contactos recibió y cuántos buscadores son compatibles. También compara tu precio con publicaciones similares de la zona. Son conteos agregados, sin datos personales de los visitantes.",
+    "categoria": "Publicaciones",
+    "palabras": ["vistas", "contactos", "demanda", "panel de demanda", "metricas", "estadisticas", "precio promedio", "rendimiento"],
+    "orden": 110
+  },
+  {
+    "clave": "contactar",
+    "pregunta": "¿Cómo contacto al arrendador?",
+    "respuesta": "Abre el detalle de la publicación y pulsa Escribir por WhatsApp. Se abrirá una conversación con una presentación y los datos de la publicación. Para contactar necesitas iniciar sesión.",
+    "categoria": "Contacto",
+    "palabras": ["contactar", "contacto", "whatsapp", "telefono", "escribir", "numero", "hablar con el arrendador", "mensaje", "consultar"],
+    "orden": 120
+  },
+  {
+    "clave": "precios",
+    "pregunta": "¿AlojaRed cobra comisión o procesa pagos?",
+    "respuesta": "AlojaRed no procesa pagos ni cobra comisiones dentro de la plataforma. El precio del alquiler lo define el arrendador y el acuerdo se coordina directamente con él. Desconfía de quien pida dinero por adelantado sin verificar el espacio.",
+    "categoria": "Contacto",
+    "palabras": ["comision", "pago", "pagos", "cobro", "costo", "gratis", "tarjeta", "transferencia", "precio del alquiler"],
+    "orden": 130
+  },
+  {
+    "clave": "companeros",
+    "pregunta": "¿Cómo encuentro compañeros de vivienda?",
+    "respuesta": "En Compartir vivienda completa tu perfil: presupuesto, hábitos, preferencias, horario y zona. La plataforma calcula compatibilidad con otras personas y muestra coincidencias con motivos para que puedas contactarlas.",
+    "categoria": "Convivencia",
+    "palabras": ["companero", "companeros", "roomie", "compartir vivienda", "convivencia", "compatibilidad", "perfil de convivencia", "buscar companero"],
+    "orden": 140
+  },
+  {
+    "clave": "seguridad",
+    "pregunta": "¿Cómo protege AlojaRed mis datos?",
+    "respuesta": "Tus datos personales no se publican. El contacto se comparte solo cuando decides escribir por WhatsApp. No compartas contraseñas ni códigos de verificación, y revisa siempre la publicación antes de acordar una visita o pago.",
+    "categoria": "Seguridad",
+    "palabras": ["seguridad", "privacidad", "datos", "protegido", "quien ve", "informacion personal", "confidencial", "contrasena", "estafa"],
+    "orden": 150
+  },
+  {
+    "clave": "reportar",
+    "pregunta": "¿Cómo reporto una publicación o usuario?",
+    "respuesta": "Si detectas una publicación falsa, un trato sospechoso o contenido inapropiado, envía un mensaje desde el formulario de soporte con el enlace o número de publicación. El equipo administrativo revisará el caso.",
+    "categoria": "Seguridad",
+    "palabras": ["reportar", "denunciar", "estafa", "fraude", "ofensivo", "publicacion falsa", "usuario sospechoso", "problema", "contenido inapropiado"],
+    "orden": 160
+  },
+  {
+    "clave": "cuenta-estado",
+    "pregunta": "Mi cuenta está suspendida o pendiente",
+    "respuesta": "Una cuenta pendiente aún no completó su revisión; una suspendida requiere atención administrativa. Escríbenos desde el formulario indicando tu correo y el mensaje que aparece en tu perfil para revisar el caso.",
+    "categoria": "Cuenta",
+    "palabras": ["suspendida", "suspendido", "bloqueada", "bloqueado", "pendiente", "estado de cuenta", "no me deja", "restringida", "cuenta inactiva"],
+    "orden": 170
+  },
+  {
+    "clave": "eliminar-cuenta",
+    "pregunta": "¿Cómo elimino mi cuenta?",
+    "respuesta": "Para eliminar tu cuenta envía una solicitud desde el formulario de soporte con tu correo. El equipo verificará tu identidad y te indicará el procedimiento. Algunos registros pueden conservarse por seguridad y trazabilidad.",
+    "categoria": "Cuenta",
+    "palabras": ["eliminar cuenta", "borrar cuenta", "cerrar cuenta", "darme de baja", "eliminar mis datos", "borrar mis datos"],
+    "orden": 180
+  },
+  {
+    "clave": "problema-tecnico",
+    "pregunta": "La página no carga o tengo un error",
+    "respuesta": "Prueba recargar la página, revisar tu conexión y usar la última versión del navegador. Si el problema continúa, envíanos un mensaje con lo que estabas haciendo, el mensaje de error y una captura de pantalla si es posible.",
+    "categoria": "Soporte técnico",
+    "palabras": ["error", "no carga", "pantalla", "falla", "bug", "lento", "no funciona", "problema tecnico", "se queda cargando", "no responde"],
+    "orden": 190
+  },
+  {
+    "clave": "sugerencia",
+    "pregunta": "¿Cómo envío una sugerencia?",
+    "respuesta": "Usa el formulario de soporte con la categoría Sugerencia y cuéntanos qué mejorarías y por qué. El equipo revisa todas las propuestas.",
+    "categoria": "Soporte técnico",
+    "palabras": ["sugerencia", "sugerir", "mejorar", "idea", "recomendacion", "propuesta", "feedback", "nueva funcion"],
+    "orden": 200
+  },
+  {
+    "clave": "hablar-persona",
+    "pregunta": "Quiero hablar con una persona",
+    "respuesta": "Puedo ayudarte con las preguntas frecuentes del sistema. Si necesitas atención personalizada, completa el formulario de soporte y el equipo te responderá por correo. Indica tu consulta con el mayor detalle posible.",
+    "categoria": "Soporte",
+    "palabras": ["persona", "humano", "asesor", "agente", "soporte humano", "atencion personal", "ayuda real", "contactar soporte"],
+    "orden": 210
+  }
+]

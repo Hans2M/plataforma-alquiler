@@ -5,6 +5,7 @@ from .alojamiento import Alojamiento, Comodidad, AlojamientoComodidad, ImagenAlo
 from .favorito import Favorito
 from .auditoria_admin import AuditoriaAdmin
 from .soporte_mensaje import SoporteMensaje
+from .soporte_faq import SoporteFaq
 from .perfil_companero import (
     CatalogoHabito,
     CatalogoPreferencia,
