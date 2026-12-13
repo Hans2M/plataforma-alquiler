@@ -129,10 +129,10 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
               </div>
 
               <NavLink role="menuitem" to="/panel">Mi panel</NavLink>
-              <NavLink role="menuitem" to="/favoritos">
+              {usuario.rol !== 'administrador' && <NavLink role="menuitem" to="/favoritos">
                 Mis favoritos
                 {favoritos > 0 && <span className="contadorMenu">{favoritos > 99 ? '99+' : favoritos}</span>}
-              </NavLink>
+              </NavLink>}
               {usuario.rol === 'buscador' && <NavLink role="menuitem" to="/alertas">
                 Alertas
                 {insigniaAlertas && <span className="contadorMenu">{alertasSinLeer > 9 ? '9+' : alertasSinLeer}</span>}

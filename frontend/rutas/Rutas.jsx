@@ -32,7 +32,11 @@ export default function Rutas({usuario,alIngresar}){
   <Route path="/registro" element={<Registro/>}/>
   <Route path="/soporte" element={<Soporte usuario={usuario}/>}/>
   <Route path="/panel" element={<Proteger usuario={usuario}><Panel usuario={usuario} alActualizar={alIngresar}/></Proteger>}/>
-  <Route path="/favoritos" element={<Proteger usuario={usuario}><Favoritos/></Proteger>}/>
+  <Route path="/favoritos" element={
+    usuario?.rol === 'administrador'
+      ? <Navigate to="/administracion" replace/>
+      : <Proteger usuario={usuario} roles={['buscador', 'arrendador']}><Favoritos/></Proteger>
+  }/>
   <Route path="/mis-alojamientos" element={<Proteger usuario={usuario} roles={['arrendador']}><MisAlojamientos/></Proteger>}/>
   <Route path="/companeros" element={<Proteger usuario={usuario} roles={['buscador']}><Companeros/></Proteger>}/>
   <Route path="/alertas" element={<Proteger usuario={usuario} roles={['buscador']}><Alertas/></Proteger>}/>

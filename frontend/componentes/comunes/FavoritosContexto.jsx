@@ -23,7 +23,7 @@ export function ProveedorFavoritos({ usuario, children }) {
   idsRef.current = ids;
 
   useEffect(() => {
-    if (!usuario) {
+    if (!usuario || usuario.rol === 'administrador') {
       setIds(new Set());
       return undefined;
     }
@@ -38,7 +38,7 @@ export function ProveedorFavoritos({ usuario, children }) {
     return () => {
       vigente = false;
     };
-  }, [usuario?.usuario_id]);
+  }, [usuario?.usuario_id, usuario?.rol]);
 
   const alternar = useCallback(
     async (alojamientoId) => {

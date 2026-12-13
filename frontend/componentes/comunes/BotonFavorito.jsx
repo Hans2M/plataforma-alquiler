@@ -8,6 +8,9 @@ export default function BotonFavorito({ alojamientoId, className = '' }) {
   const [guardando, setGuardando] = useState(false);
   const activo = esFavorito(alojamientoId);
 
+  // El administrador supervisa la plataforma; no usa favoritos.
+  if (usuario?.rol === 'administrador') return null;
+
   async function alAlternar(evento) {
     evento.preventDefault();
     evento.stopPropagation();
