@@ -3660,7 +3660,8 @@ html[data-tema="oscuro"] .alertaFoto {
 }
 
 .accionesFila { display: flex; flex-wrap: wrap; gap: 6px; }
-.miniBoton { min-height: 32px; padding: 5px 10px; font-size: 0.76rem; }
+.miniBoton { min-height: 32px; padding: 5px 10px; font-size: 0.76rem; white-space: nowrap; }
+.tablaAdmin td .btn { white-space: nowrap; }
 
 .paginacionAdmin {
   display: flex;
@@ -3999,7 +4000,19 @@ html[data-tema="oscuro"] .alertaFoto {
   .modalAdminPie { justify-content: stretch; }
   .modalAdminPie .btn { flex: 1; }
   .paginacionAdmin { flex-direction: column; align-items: stretch; }
-  .paginacionAdmin .acciones { justify-content: space-between; }
+  .paginacionAdmin .acciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+  .paginacionAdmin .acciones .btn { width: 100%; }
+  .paginacionAdmin .acciones > :nth-child(1) { grid-area: 2 / 1; }
+  .paginacionAdmin .acciones > :nth-child(2) {
+    grid-area: 1 / 1 / 2 / 3;
+    text-align: center;
+  }
+  .paginacionAdmin .acciones > :nth-child(3) { grid-area: 2 / 2; }
   .graficoBarra { grid-template-columns: minmax(80px, 1fr) 2fr 40px; }
   .donaAdmin { grid-template-columns: 1fr; justify-items: center; }
   .donaAdminLeyenda { width: 100%; }
@@ -4592,7 +4605,7 @@ html[data-tema="claro"] .chatBurbuja {
 }
 
 .heroEntrada {
-  animation: heroEntrada 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: heroEntrada 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 .heroEntrada1 { animation-delay: 0.05s; }

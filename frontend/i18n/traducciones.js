@@ -654,8 +654,7 @@ const EN = {
 };
 
 export function traducir(texto, idioma, variables) {
-  if (idioma !== 'en') return texto;
-  let salida = EN[texto] || texto;
+  let salida = idioma === 'en' ? (EN[texto] || texto) : texto;
   if (variables) {
     Object.entries(variables).forEach(([clave, valor]) => {
       salida = salida.split(`{${clave}}`).join(String(valor));
