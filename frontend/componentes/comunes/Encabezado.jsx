@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import IconoMarca from './IconoMarca.jsx';
 import IconoPanel from './IconosPanel.jsx';
+import ModalConfirmacion from './ModalConfirmacion.jsx';
 import SelectorIdioma from './SelectorIdioma.jsx';
 import { useFavoritos } from './FavoritosContexto.jsx';
 import { get } from '../../servicios/api.js';
@@ -15,6 +16,7 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
 
   const [abierto, setAbierto] = useState(false);
   const [menuUsuario, setMenuUsuario] = useState(false);
+  const [confirmandoSalida, setConfirmandoSalida] = useState(false);
   const [alertasSinLeer, setAlertasSinLeer] = useState(0);
   const botonMenu = useRef(null);
   const contenedorUsuario = useRef(null);
@@ -75,13 +77,26 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
   const primerNombre = (usuario?.nombre_completo || '').trim().split(/\s+/)[0] || t('Mi cuenta');
   const insigniaAlertas = alertasSinLeer > 0;
 
-  function cerrarSesion() {
+  function solicitarSalir() {
     setMenuUsuario(false);
     setAbierto(false);
+    setConfirmandoSalida(true);
+  }
+
+  function cancelarSalida() {
+    setConfirmandoSalida(false);
+    requestAnimationFrame(() => {
+      contenedorUsuario.current?.querySelector('.botonUsuario')?.focus();
+    });
+  }
+
+  function confirmarSalida() {
+    setConfirmandoSalida(false);
     salir();
   }
 
-  return <header className="header">
+  return <>
+    <header className="header">
     <div className="contenedor barra">
       <Link className="marca" to="/" aria-label={t('AlojaRed, ir al inicio')}>
         <IconoMarca />
@@ -149,7 +164,7 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
               {usuario.rol === 'administrador' && <NavLink role="menuitem" to="/administracion">
                 {t('Administración')}
               </NavLink>}
-              <button type="button" role="menuitem" className="menuUsuarioSalir" onClick={cerrarSesion}>
+              <button type="button" role="menuitem" className="menuUsuarioSalir" onClick={solicitarSalir}>
                 {t('Salir')}
               </button>
             </div>}
@@ -183,5 +198,14 @@ export default function Encabezado({ usuario, salir, tema, alternarTema }) {
         <span /><span /><span />
       </button>
     </div>
-  </header>;
+  </header>
+  {confirmandoSalida && <ModalConfirmacion
+    titulo={t('¿Cerrar sesión?')}
+    mensaje={t('¿Seguro que quieres salir de tu cuenta?')}
+    textoConfirmar={t('Sí, salir')}
+    textoCancelar={t('Cancelar')}
+    onConfirmar={confirmarSalida}
+    onCancelar={cancelarSalida}
+  />}
+  </>;
 }

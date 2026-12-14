@@ -2830,15 +2830,21 @@ html[data-tema="oscuro"] .nivelCompatibilidad {
 .casillaFiltro {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 46px;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .casillaFiltro input {
-  width: auto;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
   min-height: 0;
+  margin: 0;
+  padding: 0;
   accent-color: var(--azul);
+  cursor: pointer;
 }
 
 .filtrosCoincidencias .casillaFiltro { align-self: end; }
@@ -3611,6 +3617,32 @@ html[data-tema="oscuro"] .alertaFoto {
   font-weight: 650;
 }
 
+/* Las casillas de verificación conservan su fila flexible dentro de los
+   formularios del panel (no se estiran como los campos de texto). */
+.filtrosAdmin label.casillaFiltro,
+.filtrosReporte label.casillaFiltro,
+.formAdmin label.casillaFiltro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--texto-fuerte);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filtrosAdmin label.casillaFiltro input,
+.filtrosReporte label.casillaFiltro input,
+.formAdmin label.casillaFiltro input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
 .filtrosAdmin input,
 .filtrosAdmin select,
 .filtrosReporte input,
@@ -3764,7 +3796,20 @@ html[data-tema="oscuro"] .alertaFoto {
   background: var(--superficie-2);
 }
 
+.modalConfirmacion { width: min(440px, 100%); }
+.modalConfirmacion .modalAdminCuerpo p {
+  color: var(--texto-medio);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
 .formAdmin { display: grid; gap: 12px; }
+.casillasAdmin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
 .filaAdmin { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 
 .detalleMetricas,

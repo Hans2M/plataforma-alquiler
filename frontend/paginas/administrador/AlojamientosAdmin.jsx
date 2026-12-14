@@ -330,16 +330,16 @@ export default function AlojamientosAdmin() {
             </select>
           </label>
         </div>
-        <div className="filaAdmin">
-          <label>Capacidad máxima
-            <input
-              type="number"
-              min="1"
-              max="20"
-              value={form.capacidad_max}
-              onChange={(e) => setForm({ ...form, capacidad_max: e.target.value })}
-            />
-          </label>
+        <label>Capacidad máxima
+          <input
+            type="number"
+            min="1"
+            max="20"
+            value={form.capacidad_max}
+            onChange={(e) => setForm({ ...form, capacidad_max: e.target.value })}
+          />
+        </label>
+        <div className="casillasAdmin">
           <label className="casillaFiltro">
             <input
               type="checkbox"
@@ -348,15 +348,15 @@ export default function AlojamientosAdmin() {
             />
             Destacada
           </label>
+          <label className="casillaFiltro">
+            <input
+              type="checkbox"
+              checked={form.acepta_mascotas}
+              onChange={(e) => setForm({ ...form, acepta_mascotas: e.target.checked })}
+            />
+            Acepta mascotas
+          </label>
         </div>
-        <label className="casillaFiltro">
-          <input
-            type="checkbox"
-            checked={form.acepta_mascotas}
-            onChange={(e) => setForm({ ...form, acepta_mascotas: e.target.checked })}
-          />
-          Acepta mascotas
-        </label>
         <label>Normas
           <textarea
             rows={3}
