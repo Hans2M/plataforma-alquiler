@@ -2906,8 +2906,28 @@ form.catalogoNuevo .btn { justify-self: start; }
 
 @media (max-width: 480px) {
   .filtrosCoincidencias { grid-template-columns: 1fr; }
-  .catalogoFila { align-items: stretch; flex-direction: column; }
-  .catalogoFila .btn { width: 100%; }
+  .catalogoFila:not(.catalogoEdicion) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+  }
+  .catalogoFila:not(.catalogoEdicion) .catalogoResumen {
+    grid-column: 1 / -1;
+    flex: none;
+    min-width: 0;
+  }
+  .catalogoFila:not(.catalogoEdicion) .chipEstado { justify-self: start; }
+  .catalogoFila:not(.catalogoEdicion) .catalogoOrden { justify-self: end; }
+  .catalogoFila:not(.catalogoEdicion) > .btn {
+    width: auto;
+    min-height: 34px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    justify-self: end;
+  }
 }
 
 /* Flecha propia en todos los selects: siempre dentro del recuadro */
@@ -3990,6 +4010,12 @@ html[data-tema="oscuro"] .alertaFoto {
   .kpiGrid { grid-template-columns: 1fr 1fr; }
   .kpiAdmin strong { font-size: 1.55rem; }
   .filtrosAdmin { grid-template-columns: 1fr; }
+  .filtrosAdmin .acciones {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .filtrosAdmin .acciones .btn { width: 100%; }
   .filtrosReporteCampos { grid-template-columns: 1fr; }
   .filtrosReporteCampos > :first-child { grid-column: auto; }
   .filtrosReporteAcciones { flex-direction: column; align-items: stretch; }
