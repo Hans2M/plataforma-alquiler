@@ -1,9 +1,28 @@
-# Override de producción: compila el frontend y lo sirve con Nginx.
+# Override de producción: compila el frontend, lo sirve con Nginx (sin
+# publicar puertos) y expone el sitio por Caddy con HTTPS automático.
 # Uso: docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 services:
   frontend:
     build:
       context: ./frontend
       target: produccion
-    ports: !override
+    # Solo accesible dentro de la red de Docker; lo público lo maneja Caddy.
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [frontend]
+    ports:
       - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [interna]
+
+volumes:
+  caddy_data:
+  caddy_config:

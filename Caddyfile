@@ -1,0 +1,17 @@
+# Caddy termina TLS (Let's Encrypt automático) y reenvía todo a Nginx,
+# que sirve el SPA y proxya /api hacia el backend.
+{
+	email myarnold02@gmail.com
+}
+
+alojared-hogar.cc.cd {
+	encode zstd gzip
+	reverse_proxy frontend:80
+}
+
+# Acceso directo por IP mientras el DNS propaga o si falla.
+# Caddy no emite certificados para direcciones IP, así que va por HTTP.
+http://52.202.51.187 {
+	encode zstd gzip
+	reverse_proxy frontend:80
+}
