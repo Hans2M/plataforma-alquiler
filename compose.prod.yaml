@@ -1,0 +1,9 @@
+# Override de producción: compila el frontend y lo sirve con Nginx.
+# Uso: docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: produccion
+    ports: !override
+      - "80:80"

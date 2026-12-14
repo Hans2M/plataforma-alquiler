@@ -55,7 +55,10 @@ services:
     networks: [interna]
 
   frontend:
-    build: ./frontend
+    # Desarrollo local: Vite con recarga en caliente y proxy a /api.
+    build:
+      context: ./frontend
+      target: desarrollo
     restart: unless-stopped
     depends_on: [backend]
     ports:

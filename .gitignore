@@ -17,3 +17,9 @@ nul
 
 # Credencial local de consulta DNI
 backend/api_reniec.txt
+
+# Claves privadas y certificados: nunca deben subirse al repositorio
+*.pem
+*.key
+*.p12
+*.pfx
